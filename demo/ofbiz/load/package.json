@@ -1,0 +1,9 @@
+{
+  "name": "@kanopai/demo-ofbiz-load",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "kanopai-demo-ofbiz-mcp": "./mcp.ts"
+  }
+}

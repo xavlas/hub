@@ -1,0 +1,10 @@
+# Anchors submitted at every server start when they do not exist yet, by steward and approved by steward-2 (decision
+# D16). Empty as shipped: "kanopai app add <name>" creates application:<name> and repository:<name> through the MCP.
+# Add items here only for anchors the hub must always have (format: docs/DESIGN.md 10.5).
+title: Operator seed of the field hub
+evidence_catalog:
+  seed:
+    family: human
+    target: { uri: "file:///config/seed-anchors.yaml" }
+    note: Anchors seeded by the operator of the field hub.
+items: []

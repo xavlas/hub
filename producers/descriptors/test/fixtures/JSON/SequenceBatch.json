@@ -1,0 +1,19 @@
+{
+    "nom": "SequenceBatch",
+    "si": "",
+    "table": "",
+    "fonctions": [
+        {
+            "nom": "GetSequenceBatchFile",
+            "pcFonction": "PCSQGetBatchFileSequence",
+            "params": [],
+            "sortie": "int"
+        },
+        {
+            "nom": "GetSequenceBatch",
+            "pcFonction": "PCSQGetBatchSequence",
+            "params": [],
+            "sortie": "int"
+        }
+    ]
+}

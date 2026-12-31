@@ -1,0 +1,57 @@
+{
+  "element_id": "n-f4914a2d48c2696f26f8829f",
+  "locator": {},
+  "supports": [
+    {
+      "id": "e-27c918abd612a958c79f6c01",
+      "family": "inference",
+      "declared_family": "document",
+      "polarity": "supports",
+      "resolution": "unresolved",
+      "target": { "uri": "file:applications/order/src/docs/asciidoc/order.adoc" },
+      "target_element_id": null,
+      "citation": "Business Purpose: the sales order document is created in the system with a unique reference number (lines 40-44)",
+      "note": null,
+      "overrules": [],
+      "overruled_by": null,
+      "shared": false,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "at": "2026-10-22T12:45:44.127Z"
+      }
+    },
+    {
+      "id": "e-d30426c67f1542b7efb97618",
+      "family": "inference",
+      "declared_family": "document",
+      "polarity": "supports",
+      "resolution": "unresolved",
+      "target": { "uri": "file:applications/order/src/docs/asciidoc/_include/order-status-diagrams.adoc" },
+      "target_element_id": null,
+      "citation": "Order Status: Created (lines 24-27)",
+      "note": null,
+      "overrules": [],
+      "overruled_by": null,
+      "shared": false,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "at": "2026-10-22T12:45:44.127Z"
+      }
+    }
+  ],
+  "contradicts": [],
+  "overruled": [],
+  "last_reaffirmed": {
+    "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+    "at": "2026-10-22T12:45:44.318Z",
+    "tool": "kanopai-process",
+    "tool_version": "0.1.0",
+    "evidence_ids": []
+  },
+  "next_cursor": null,
+  "applying_graphs": []
+}

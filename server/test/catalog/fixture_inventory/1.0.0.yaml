@@ -1,0 +1,40 @@
+# Test fixture of the anchor-scoped replace (docs/DESIGN.md 5.1). Grammar: docs/DESIGN.md section 3.1.
+# It never leaves server/test/catalog/: the tests load it next to catalog/ with catalogFromFiles.
+kanopai_ontology: 1
+ontology: fixture_inventory
+version: 1.0.0
+status: published
+description: >
+  Test fixture: the components of one application, each anchored on the application, on one of its
+  repositories, or on nothing (then anchored by the graph scope). A producer replaces the components of
+  one anchor at a time with replace_scope set to anchor ids.
+
+graph:
+  scope_anchor_types: [application]
+  cardinality: one_per_scope
+  id_pattern: "inventory/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: anchors
+
+node_types:
+  component:
+    description: A deployable component.
+    anchor: optional
+    anchor_types: [application, repository]
+    gap: never
+    label_attribute: name
+    natural_key: { template: "component:{name}", example: "component:api", pattern: "^component:[a-z0-9_-]+$" }
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name: { type: string, required: true }
+
+link_types:
+  uses:
+    class: depends_on
+    description: The source component calls the target component.
+    source: [component]
+    target: [component]
+    gap: never

@@ -1,0 +1,7 @@
+orders:
+  topic: orders.placed
+  purge:
+    cron: "0 0 3 * * *"
+---
+orders:
+  topic: other-profile

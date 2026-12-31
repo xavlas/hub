@@ -1,0 +1,3 @@
+# Dev branding (format: branding.yaml.example). A neutral client name and no logo: no client name in the repository.
+client_name: "[Nom du client]"
+accent: "#1DB8F2"

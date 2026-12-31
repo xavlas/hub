@@ -1,0 +1,154 @@
+/* Design tokens of the mockups (docs/FRONTEND-BUILD-BRIEF.md section 4, docs/BRAND-TOKENS.md): the Capgemini
+   palette as custom properties, then the status, audience, button and text classes the screens share. */
+:root {
+  --cg-blue: #0058ab;
+  --cg-light-blue: #1db8f2;
+  --cg-dark-blue: #121a38;
+  --cg-white: #ffffff;
+  --cg-turquoise: #00d5d0;
+  --cg-yellow: #feb100;
+  --cg-orange: #ff816e;
+  --cg-lilac: #d4d3f1;
+  --cg-teal: #00828e;
+  --cg-terracotta: #be4d00;
+  --cg-deep-red: #8f3237;
+  --cg-purple: #71609e;
+
+  --bg: #f2f2f2;
+  --surface: #ffffff;
+  --text: var(--cg-dark-blue);
+  --muted: #4b5168;
+  --line: #dcdde3;
+  --link: var(--cg-blue);
+
+  --sidebar-width: 240px;
+  --sidebar-bg: var(--cg-dark-blue);
+  --sidebar-active: rgba(255, 255, 255, 0.12);
+  --gradient-bar: linear-gradient(180deg, #0058ab, #1db8f2, #00d5d0);
+  --client-accent: var(--cg-light-blue);
+
+  --radius-card: 10px;
+  --radius-button: 6px;
+  --page-padding: 28px 32px;
+
+  --font: Ubuntu, Verdana, sans-serif;
+  --font-mono: "Ubuntu Mono", Menlo, monospace;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg);
+}
+a {
+  color: var(--link);
+}
+a:hover {
+  color: var(--cg-dark-blue);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.st-asserted {
+  background: #0058ab;
+  color: #ffffff;
+}
+.st-confirmed {
+  background: #00828e;
+  color: #ffffff;
+}
+.st-hypothesis {
+  background: #d4d3f1;
+  color: #121a38;
+}
+.st-contradiction {
+  background: #ff816e;
+  color: #121a38;
+}
+.st-refuted {
+  background: #8f3237;
+  color: #ffffff;
+}
+.st-gap {
+  background: #feb100;
+  color: #121a38;
+}
+.st-to_confirm {
+  background: #71609e;
+  color: #ffffff;
+}
+.st-neutral {
+  background: #f2f2f2;
+  color: #121a38;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-button);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: #0058ab;
+  color: #ffffff;
+  border: 1px solid #0058ab;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #121a38;
+}
+.btn-secondary {
+  background: #ffffff;
+  color: #0058ab;
+  border: 1px solid #0058ab;
+}
+.btn-ghost {
+  background: transparent;
+  color: #0058ab;
+  border: 1px solid transparent;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #4b5168;
+  font-weight: 500;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.muted {
+  color: #4b5168;
+}
+
+/* BPMN node colours, for the bpmn-js screens: confirmed border, asserted border, hypothesis fill, open question. */
+:root {
+  --bpmn-confirmed-border: #00828e;
+  --bpmn-asserted-border: #0058ab;
+  --bpmn-hypothesis-fill: #d4d3f1;
+  --bpmn-question-badge: #ff816e;
+}

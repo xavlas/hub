@@ -1,0 +1,91 @@
+# Example requests per ontology (docs/AGENTIC-BRIEF.md decision 16): two or three requests a person can give the agent,
+# in the language of the tower (French), shown in the Catalog screen with a copy button. `needs` lists the ontologies
+# whose graphs the request reads: the hub answers it when each of them has at least one graph here, and the screen
+# greys it otherwise, naming what to load. Kept next to audiences.yaml and not in the ontology files, so that adding or
+# rewording an example never changes a published ontology (its file and its sha256). An ontology created at a client
+# gets its examples here, by its name. Loaded at every read of GET /app/catalog; an absent file means no example.
+kanopai_examples: 1
+examples:
+  anchors:
+    - request: "Quelles applications compte cette plateforme, et quels dépôts portent leur code ?"
+      needs: [anchors]
+    - request: "Quelle équipe est responsable de cette application ?"
+      needs: [anchors]
+  landscape:
+    - request: "Dessine la carte des applications de la plateforme et des appels entre elles."
+      needs: [landscape, web_ui]
+    - request: "Quelles applications utilisent la bibliothèque partagée ?"
+      needs: [landscape]
+    - request: "Quelles applications sont construites mais jamais déployées ?"
+      needs: [landscape]
+  technical:
+    - request: "Qui appelle cette méthode, directement ou par d'autres méthodes ?"
+      needs: [technical]
+    - request: "Quels types contient cette application, du plus utilisé au moins utilisé ?"
+      needs: [technical, landscape]
+    - request: "Quels fichiers de ce dépôt le lecteur de code n'a-t-il pas pu lire ?"
+      needs: [technical]
+  web_ui:
+    - request: "Quels écrans appellent ce service, en passant par la passerelle ?"
+      needs: [web_ui]
+    - request: "Quelles routes de la passerelle ne mènent à aucun service ?"
+      needs: [web_ui]
+    - request: "Quels points d'entrée HTTP n'ont aucun code derrière eux ?"
+      needs: [web_ui, technical]
+  data_access:
+    - request: "Quelles applications écrivent dans cette table ?"
+      needs: [data_access, technical]
+    - request: "Quelles requêtes SQL du code nomment une table que le schéma ne connaît pas ?"
+      needs: [data_access, database]
+  database:
+    - request: "Quelles tables ne sont reliées à aucune autre par une clé étrangère ?"
+      needs: [database]
+    - request: "Quelles procédures stockées touchent cette table ?"
+      needs: [database]
+  chain:
+    - request: "Depuis cet écran, quelles tables sont atteintes ?"
+      needs: [chain, web_ui, database]
+    - request: "Quelle part des points d'entrée atteint une table ?"
+      needs: [chain]
+  batch:
+    - request: "Quels traitements planifiés tournent, et quel code lancent-ils ?"
+      needs: [batch, technical]
+    - request: "Qui publie dans cette file de messages, et qui l'écoute ?"
+      needs: [batch]
+  functional:
+    - request: "Quelles règles métier n'ont encore aucun code qui les réalise ?"
+      needs: [functional, technical]
+    - request: "Quels documents décrivent cet écran ?"
+      needs: [functional]
+    - request: "Où deux documents se contredisent-ils sur une règle ?"
+      needs: [functional]
+  process:
+    - request: "Dessine ce processus métier, avec ses acteurs et ses étapes."
+      needs: [process]
+    - request: "Quelles étapes du processus n'ont ni écran ni code ?"
+      needs: [process]
+  transaction_engine:
+    - request: "Quelles vérifications peuvent refuser une demande dans cette transaction ?"
+      needs: [transaction_engine]
+    - request: "Quel code exécute chaque étape de cette transaction ?"
+      needs: [transaction_engine, technical]
+  initiative:
+    - request: "Quel périmètre de l'existant cette initiative touche-t-elle ?"
+      needs: [initiative]
+    - request: "Quels besoins de l'initiative n'ont encore aucun impact identifié ?"
+      needs: [initiative]
+  workshop:
+    - request: "Quelles questions restent sans réponse après le dernier atelier ?"
+      needs: [workshop]
+    - request: "Qu'a répondu l'expert sur cette règle ?"
+      needs: [workshop]
+  governance:
+    - request: "Quelles propositions d'ontologie attendent une décision ?"
+      needs: [governance]
+    - request: "Quelles versions d'ontologie ont été publiées, et quand ?"
+      needs: [governance]
+  view:
+    - request: "Quelles vues ont été écrites pour cette mission ?"
+      needs: [view]
+    - request: "Fais-moi une vue des applications les plus appelées de la plateforme."
+      needs: [view, landscape, web_ui]

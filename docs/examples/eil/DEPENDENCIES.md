@@ -1,0 +1,97 @@
+# Dependencies of Cancel only an open order that is not invoiced
+
+Rule highlighted in red. Elements at one and two hops of the rule, as of functional/toyapp v1, process/toyapp v1, web_ui/toyapp v1, transaction_engine/toyapp v1, data_access/toyapp v1, database/toyapp v1, database/toyapp-audit v1, technical/toyapp v1. The map holds 32 elements and 37 links; not cut.
+
+```mermaid
+flowchart LR
+  n_check_validateorderstep_customeractivecheck["check: CustomerActiveCheck"]
+  n_class_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck["class: com.toyapp.engine.checks::CustomerActiveCheck"]
+  n_class_src_main_java_com_toyapp_service_orderservice_java_com_toyapp_service_orderservice["class: com.toyapp.service::OrderService"]
+  n_class_src_main_java_com_toyapp_web_orderresource_java_com_toyapp_web_orderresource["class: com.toyapp.web::OrderResource"]
+  n_column_customer_is_active["column: CUSTOMER.IS_ACTIVE"]
+  n_column_orders_status["column: ORDERS.STATUS"]
+  n_component_src_main_webapp_js_components_orderstatus_vue_src_main_webapp_js_components_orderstatus_vue_orderstatus["component: src/main/webapp/js/components/OrderStatus.vue::OrderStatus"]
+  n_entry_point_post_ws_orders_id_cancel["entry_point: POST /ws/orders/{id}/cancel"]
+  n_field_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck_customers["field: com.toyapp.engine.checks::CustomerActiveCheck::customers"]
+  n_field_src_main_java_com_toyapp_model_customer_java_com_toyapp_model_customer_active["field: com.toyapp.model::Customer::active"]
+  n_field_src_main_java_com_toyapp_model_order_java_com_toyapp_model_order_status["field: com.toyapp.model::Order::status"]
+  n_method_src_main_java_com_toyapp_dao_orderdao_java_com_toyapp_dao_orderdao_findopen["method: com.toyapp.dao::OrderDao::findOpen"]
+  n_method_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck_setcustomers["method: com.toyapp.engine.checks::CustomerActiveCheck::setCustomers"]
+  n_method_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck_verify["method: com.toyapp.engine.checks::CustomerActiveCheck::verify"]
+  n_method_src_main_java_com_toyapp_service_orderservice_java_com_toyapp_service_orderservice_cancel["method: com.toyapp.service::OrderService::cancel"]
+  n_method_src_main_java_com_toyapp_web_orderresource_java_com_toyapp_web_orderresource_cancel["method: com.toyapp.web::OrderResource::cancel"]
+  n_namespace_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks["namespace: com.toyapp.engine.checks"]
+  n_requirement_toy_can_010["requirement: TOY-CAN-010"]
+  n_requirement_toy_can_020["requirement: TOY-CAN-020"]
+  n_requirement_toy_can_030["requirement: TOY-CAN-030"]
+  n_requirement_toy_opn_010["requirement: TOY-OPN-010"]
+  n_requirement_toy_scr_020["requirement: TOY-SCR-020"]
+  n_requirement_toy_trt_020["requirement: TOY-TRT-020"]
+  n_rule_open_orders_only_open_orders_are_listed["business_rule: Only open orders are listed"]
+  n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced["business_rule: Cancel only an open order that is not invoiced"]
+  n_screen_order_details["screen: Order details"]
+  n_table_customer["table: CUSTOMER"]
+  n_table_orders["table: ORDERS"]
+  n_treatment_order_cancel["treatment: ORDER_CANCEL"]
+  n_treatment_order_create["treatment: ORDER_CREATE"]
+  n_unresolved_class_orderopencheck["unresolved_reference: OrderOpenCheck"]
+  n_unresolved_column_orders_invoiced_at["unresolved_reference: ORDERS.INVOICED_AT"]
+  n_class_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck -->|"code_implements"| n_check_validateorderstep_customeractivecheck
+  n_class_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck -->|"contains"| n_field_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck_customers
+  n_class_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck -->|"contains"| n_method_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck_setcustomers
+  n_class_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck -->|"contains"| n_method_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck_verify
+  n_class_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck -->|"code_implements"| n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced
+  n_class_src_main_java_com_toyapp_service_orderservice_java_com_toyapp_service_orderservice -->|"contains"| n_method_src_main_java_com_toyapp_service_orderservice_java_com_toyapp_service_orderservice_cancel
+  n_class_src_main_java_com_toyapp_web_orderresource_java_com_toyapp_web_orderresource -->|"contains"| n_method_src_main_java_com_toyapp_web_orderresource_java_com_toyapp_web_orderresource_cancel
+  n_component_src_main_webapp_js_components_orderstatus_vue_src_main_webapp_js_components_orderstatus_vue_orderstatus -->|"code_implements"| n_screen_order_details
+  n_field_src_main_java_com_toyapp_model_customer_java_com_toyapp_model_customer_active -->|"row_mapping"| n_column_customer_is_active
+  n_field_src_main_java_com_toyapp_model_order_java_com_toyapp_model_order_status -->|"row_mapping"| n_column_orders_status
+  n_method_src_main_java_com_toyapp_dao_orderdao_java_com_toyapp_dao_orderdao_findopen -->|"embedded_sql"| n_column_orders_status
+  n_method_src_main_java_com_toyapp_service_orderservice_java_com_toyapp_service_orderservice_cancel -->|"code_implements"| n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced
+  n_method_src_main_java_com_toyapp_service_orderservice_java_com_toyapp_service_orderservice_cancel -->|"code_implements"| n_treatment_order_cancel
+  n_method_src_main_java_com_toyapp_web_orderresource_java_com_toyapp_web_orderresource_cancel -->|"code_implements"| n_entry_point_post_ws_orders_id_cancel
+  n_method_src_main_java_com_toyapp_web_orderresource_java_com_toyapp_web_orderresource_cancel -->|"code_implements"| n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced
+  n_method_src_main_java_com_toyapp_web_orderresource_java_com_toyapp_web_orderresource_cancel -->|"code_implements"| n_screen_order_details
+  n_namespace_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks -->|"contains"| n_class_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck
+  n_requirement_toy_can_010 -->|"concerns"| n_column_orders_status
+  n_requirement_toy_can_010 -->|"concerns"| n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced
+  n_requirement_toy_can_020 -->|"concerns"| n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced
+  n_requirement_toy_can_020 -->|"concerns"| n_unresolved_column_orders_invoiced_at
+  n_requirement_toy_can_030 -->|"concerns"| n_column_customer_is_active
+  n_requirement_toy_can_030 -->|"concerns"| n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced
+  n_requirement_toy_opn_010 -->|"concerns"| n_column_orders_status
+  n_requirement_toy_scr_020 -->|"concerns"| n_screen_order_details
+  n_requirement_toy_trt_020 -->|"concerns"| n_treatment_order_cancel
+  n_rule_open_orders_only_open_orders_are_listed -->|"uses_data"| n_column_orders_status
+  n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced -->|"uses_data"| n_column_customer_is_active
+  n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced -->|"uses_data"| n_column_orders_status
+  n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced -->|"uses_data"| n_unresolved_column_orders_invoiced_at
+  n_screen_order_details -->|"realizes_rule"| n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced
+  n_table_customer -->|"contains"| n_column_customer_is_active
+  n_table_orders -->|"contains"| n_column_orders_status
+  n_treatment_order_cancel -->|"uses_data"| n_column_orders_status
+  n_treatment_order_cancel -->|"realizes_rule"| n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced
+  n_treatment_order_create -->|"uses_data"| n_column_orders_status
+  n_unresolved_class_orderopencheck -->|"code_implements"| n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced
+  classDef rule fill:#fff4d6,stroke:#b7791f,color:#1a1a1a
+  classDef screen fill:#e0f0ff,stroke:#2b6cb0,color:#1a1a1a
+  classDef entry_point fill:#e6ffed,stroke:#2f855a,color:#1a1a1a
+  classDef transaction fill:#f3e8ff,stroke:#6b46c1,color:#1a1a1a
+  classDef step fill:#f3e8ff,stroke:#6b46c1,color:#1a1a1a
+  classDef check fill:#ffe9e0,stroke:#c05621,color:#1a1a1a
+  classDef code fill:#edf2f7,stroke:#4a5568,color:#1a1a1a
+  classDef table fill:#e2f7f5,stroke:#2c7a7b,color:#1a1a1a
+  classDef column fill:#f0fbfa,stroke:#2c7a7b,color:#1a1a1a
+  classDef other fill:#ffffff,stroke:#718096,color:#1a1a1a
+  classDef highlight stroke:#e53e3e,stroke-width:4px
+  class n_rule_open_orders_only_open_orders_are_listed,n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced rule
+  class n_screen_order_details screen
+  class n_entry_point_post_ws_orders_id_cancel entry_point
+  class n_check_validateorderstep_customeractivecheck check
+  class n_class_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck,n_class_src_main_java_com_toyapp_service_orderservice_java_com_toyapp_service_orderservice,n_class_src_main_java_com_toyapp_web_orderresource_java_com_toyapp_web_orderresource,n_method_src_main_java_com_toyapp_dao_orderdao_java_com_toyapp_dao_orderdao_findopen,n_method_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck_setcustomers,n_method_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck_verify,n_method_src_main_java_com_toyapp_service_orderservice_java_com_toyapp_service_orderservice_cancel,n_method_src_main_java_com_toyapp_web_orderresource_java_com_toyapp_web_orderresource_cancel code
+  class n_table_customer,n_table_orders table
+  class n_column_customer_is_active,n_column_orders_status column
+  class n_component_src_main_webapp_js_components_orderstatus_vue_src_main_webapp_js_components_orderstatus_vue_orderstatus,n_field_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks_customeractivecheck_customers,n_field_src_main_java_com_toyapp_model_customer_java_com_toyapp_model_customer_active,n_field_src_main_java_com_toyapp_model_order_java_com_toyapp_model_order_status,n_namespace_src_main_java_com_toyapp_engine_checks_customeractivecheck_java_com_toyapp_engine_checks,n_requirement_toy_can_010,n_requirement_toy_can_020,n_requirement_toy_can_030,n_requirement_toy_opn_010,n_requirement_toy_scr_020,n_requirement_toy_trt_020,n_treatment_order_cancel,n_treatment_order_create,n_unresolved_class_orderopencheck,n_unresolved_column_orders_invoiced_at other
+  class n_rule_order_details_cancel_only_an_open_order_that_is_not_invoiced highlight
+
+```

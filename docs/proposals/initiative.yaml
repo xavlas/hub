@@ -1,0 +1,263 @@
+# KanopAI ontology proposal: initiative (docs/FIELD-BRIEF.md, decisions 2, 5, 6 and 7).
+# Grammar: docs/DESIGN.md section 3.1. Draft for the field chantier: the governance path sends it to propose, then
+# publishes it as catalog/initiative/1.0.0.yaml with "proposal: <proposal key>" added. It refers to the ontologies
+# web_ui, transaction_engine, process, functional, technical, database, data_access and workshop: publish web_ui,
+# transaction_engine and process 1.1.0 first.
+#
+# Publication: catalog/initiative/1.0.0.yaml is a copy of this draft, committed before the proposal path ran (the cloud
+# session that wrote it has no hub); it receives its "proposal:" line once the product owner has run the proposal path
+# on the local hub (docs/proposals/README.md, "Proposal 11: initiative").
+#
+# An initiative is a change the business asks for: a brief states its need; an assessment turns the brief into
+# impacts on the existing application (hypotheses on its screens, steps, checks, tables), the gaps of the assessment
+# and the questions for a workshop; gates are the decisions that let it move on. The graph is scoped on the project
+# anchor of the initiative, not on an application: one initiative may touch several applications, and its impacts
+# reach their graphs by cross-graph links.
+#
+# Why the brief is a node of this graph and not a document of functional: a functional graph is the knowledge of one
+# application, written per specification document; a brief belongs to a project, may concern several applications, and
+# is assessed, gated and closed with the initiative. A functional document of kind brief would put a project's record
+# in one application's graph and leave the other applications without it. The brief node resolves document evidence,
+# as functional/document does, so the facts read in it are verified, not declared (VISION 6.2).
+#
+# Evidence rules (the producer deposits evidence, the kernel derives the level; VISION 6.2, 6.3):
+# - What the brief states is family document and targets the brief node, {element: {key: "brief:<reference>"}}, with
+#   the section in citation. Level hypothesis: an impact read from a brief is a hypothesis until someone confirms it.
+# - An element the agent matched in the hub (search_existing, find_elements, a stored view) adds inference with a note
+#   saying which search found it. Level hypothesis.
+# - A workshop confirms with human evidence (the consultant's person key), citing the workshop answer; a gate decided
+#   by a person carries human evidence too.
+# - Gaps: an element the brief names that the hub does not hold (a screen, a step, a table, an application) is an
+#   unresolved_reference with the name kept, and the impact_on link to it is a declared gap: the work list of the
+#   assessment.
+kanopai_ontology: 1
+ontology: initiative
+version: 1.0.0
+status: published
+audience: [business, governance]
+description: >
+  One initiative of a transformation project: the business brief that asks for a change, the needs it states, the
+  impacts the change has on the existing applications (hypotheses on their screens, entry points, process steps,
+  transactions, checks, code and tables, until a workshop confirms them), the gates that let the initiative move on,
+  and the workshop sessions where its questions were put. One graph per project anchor (initiative/<project>), written
+  over time by several contributors (an agent assessing each version of the brief, the consultant recording workshops
+  and gates): submit pure deltas and retire with remove items; replace_scope "graph" exists only to migrate the graph
+  to a newer version of this ontology, and such a submission is reviewed. Search before create: needs and impacts are
+  restated by every assessment of a new version of the brief; find them first with find_elements and re-submit them
+  whole with your evidence added. Keys never hold a position: a need or an impact is keyed by a slug of its title,
+  a brief by its reference. Labels, statements and descriptions are in the client's language; keys, types and enum
+  values stay in English. Evidence: what the brief states is family document and targets the brief node of this graph
+  (document is resolvable: a document evidence that targets a URI is downgraded to inference), with the section in
+  citation; a match the agent made in the hub is inference; a workshop confirms with human evidence. Both cap the
+  impacts at hypothesis until a person confirms them. An element the brief names that the hub does not hold is an
+  unresolved_reference gap with the name kept, and the impact_on link to it is a declared gap. Traversal: from an
+  impact, concerns out (impact_on) to the elements it changes, then the neighbourhood of each element in its own graph
+  (view initiative_impact_perimeter); from an element of any graph, incoming concerns from impact_on finds the
+  initiatives that change it.
+
+graph:
+  scope_anchor_types: [project]
+  cardinality: one_per_scope
+  id_pattern: "initiative/{project}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+type_groups:
+  part: [brief, need, impact, gate]
+
+# Holders for YAML merge keys; top-level keys starting with "x-" are ignored by the loader.
+x-element: &element
+  anchor: inherit
+  gap: never
+  form: []
+  fallback_keys: []
+  locator: []
+  label_attribute: title
+
+node_types:
+  initiative:
+    <<: *element
+    description: >
+      The initiative itself, one per graph: what the project changes and where it stands. Contains its briefs, needs,
+      impacts and gates.
+    natural_key: { template: "initiative:{project}", example: "initiative:order-tracking", pattern: '^initiative:[a-z0-9][a-z0-9._-]{0,62}$' }
+    attributes:
+      title:   { type: string, required: true, max_length: 300 }
+      summary: { type: text, description: "What the initiative changes and why, in a few sentences." }
+      sponsor: { type: string, description: "Who asks for it, as the brief names them." }
+      state:   { type: enum, values: [draft, assessed, approved, in_delivery, delivered, abandoned], required: true, description: "draft: the brief is being read; assessed: impacts, gaps and questions are written; approved: a gate let it into delivery." }
+
+  brief:
+    <<: *element
+    description: >
+      A version of the business brief of the initiative (the document that asks for the change). The target of every
+      document evidence of this graph; its version is the latest one read, earlier versions are in its history.
+    natural_key: { template: "brief:{reference}", example: "brief:BR-2026-014", pattern: '^brief:[A-Za-z0-9][A-Za-z0-9._-]*$' }
+    resolves_evidence: [document]
+    duplicate_check: true
+    locator: [file_name]
+    attributes:
+      reference: { type: string, required: true, description: "Reference as the brief gives it, else the file stem." }
+      title:     { type: string, required: true, max_length: 300 }
+      version:   { type: string, required: true, description: "Version of the brief read, as written." }
+      issued_on: { type: date }
+      authors:   { type: "string[]" }
+      file_name: { type: string, required: true, description: "File name of the brief as delivered (never its content)." }
+      sha256:    { type: string, volatile: true, description: "sha256 of the file read." }
+
+  need:
+    <<: *element
+    description: >
+      A business need the brief states: what the business wants and why, in its words. The impacts serve it.
+    natural_key: { template: "need:{norm(title)}", example: "need:track-order-status", pattern: '^need:[a-z0-9][a-z0-9-]*$' }
+    duplicate_check: true
+    attributes:
+      title:           { type: string, required: true, max_length: 300 }
+      statement:       { type: text, required: true, description: "The need as the brief states it." }
+      beneficiary:     { type: string, description: "Who benefits (a team, a customer segment, a role)." }
+      success_measure: { type: text, description: "How the brief says success is measured." }
+      priority:        { type: enum, values: [must, should, could, unknown] }
+
+  impact:
+    description: >
+      A change the initiative makes to the existing application, as a hypothesis: a screen to modify, a step to add,
+      a check to change, a table to extend. It concerns the elements it changes (impact_on) and serves a need. Read
+      from a brief it is a hypothesis; a workshop confirms or refutes it. An impact on one application carries that
+      application's anchor in anchor_ref.
+    natural_key: { template: "impact:{norm(title)}", example: "impact:order-list-shows-status", pattern: '^impact:[a-z0-9][a-z0-9-]*$' }
+    label_attribute: title
+    anchor: optional
+    anchor_types: [application]
+    gap: never
+    duplicate_check: true
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      title:       { type: string, required: true, max_length: 300 }
+      description: { type: text }
+      change_kind: { type: enum, values: [create, modify, remove, unknown], required: true }
+      layer:       { type: enum, values: [screen, process, rule, data, interface, batch, document, other], required: true, description: "What kind of element changes: a screen, a process step, a business rule (a check), data, an interface with another system, a batch, a document." }
+
+  gate:
+    <<: *element
+    description: >
+      A decision gate of the initiative: scoping, feasibility, design, build, acceptance or release. It examines needs
+      and impacts; its outcome is written by the person who decides, with human evidence.
+    natural_key: { template: "gate:{norm(title)}", example: "gate:feasibility", pattern: '^gate:[a-z0-9][a-z0-9-]*$' }
+    attributes:
+      title:      { type: string, required: true, max_length: 300 }
+      gate_kind:  { type: enum, values: [scoping, feasibility, design, build, acceptance, release, other], required: true }
+      planned_on: { type: date }
+      outcome:    { type: enum, values: [pending, passed, passed_with_conditions, failed, deferred], required: true }
+      decided_on: { type: date }
+      decided_by: { type: string, description: "Who decided, as the decision names them." }
+      conditions: { type: text, description: "The conditions of a passed_with_conditions outcome, or why it failed." }
+
+  unresolved_reference:
+    description: >
+      A name the brief cites that resolves to nothing in the graphs searched: a screen, a step, a transaction, a table,
+      an application the hub does not hold. Always a gap (unresolved_target; external_dependency for a system outside
+      the hub). The impact_on link that cites it is declared a gap too, so the gap list is the list of names to find.
+    natural_key: { template: "unresolved:{expected_kind}:{name}", example: "unresolved:screen:order tracking page", pattern: '^unresolved:(screen|entry_point|process|task|transaction|check|rule|class|table|column|application|external_system|other):.+$' }
+    anchor: inherit
+    gap: always
+    label_attribute: name
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name:            { type: string, required: true, description: "As written in the brief." }
+      expected_kind:   { type: enum, values: [screen, entry_point, process, task, transaction, check, rule, class, table, column, application, external_system, other], required: true }
+      searched_graphs: { type: "string[]", description: "Graphs searched before declaring the gap." }
+      hint:            { type: text, description: "What the brief says about it, in a few words." }
+
+link_types:
+  contains:
+    class: contains
+    description: The initiative holds this brief, need, impact or gate.
+    source: [initiative]
+    target: ["@part"]
+    gap: never
+
+  serves:
+    class: implements
+    description: The impact realizes (part of) this need.
+    source: [impact]
+    target: [need]
+    gap: never
+
+  impact_on:
+    class: concerns
+    description: >
+      The impact changes this element of another graph: a template or entry point (web_ui), a transaction, step,
+      check or action (transaction_engine), a process step (process), a screen, rule or requirement (functional), a
+      class or method (technical), a table or column (database), a data access (data_access), or a whole application
+      or external system (anchors). An element the hub does not hold is an unresolved_reference, and the link is a
+      declared gap.
+    source: [impact]
+    target: ["web_ui/*", "transaction_engine/*", "process/*", "functional/*", "technical/*", "database/*",
+             "data_access/*", "anchors/application", "anchors/external_system", unresolved_reference]
+    gap: allowed
+    typical: ["impact->web_ui/template", "impact->web_ui/entry_point", "impact->transaction_engine/check",
+              "impact->process/task", "impact->database/table", "impact->database/column", "impact->unresolved_reference"]
+    attributes:
+      basis: { type: string, description: "How the element was found (the brief section that names it, the search or the view that matched it)." }
+
+  examines:
+    class: concerns
+    description: The gate examines this need, impact or brief.
+    source: [gate]
+    target: [need, impact, brief]
+    gap: never
+
+  gate_order:
+    class: precedes
+    description: The source gate comes before the target gate.
+    source: [gate]
+    target: [gate]
+    gap: never
+
+  targets:
+    class: concerns
+    description: >
+      The initiative or the need aims at this target process of the process graph of an application (a process with
+      target true); the view process_target_coverage compares it with the as-is process.
+    source: [initiative, need]
+    target: ["process/process"]
+    gap: never
+
+  discussed_in:
+    class: concerns
+    description: >
+      The initiative, a need, an impact or a gate was discussed in this workshop session, question or answer (the
+      initiative's workshops). Stored here because workshop@1.0.0 questions cannot point to the elements of this
+      graph: the answer's text, its question and the human evidence deposited on the element tell what was decided.
+    source: [initiative, need, impact, gate]
+    target: ["workshop/session", "workshop/question", "workshop/answer"]
+    gap: never
+
+constraints:
+  - id: parts_are_in_the_initiative
+    kind: node_has_link_of_class
+    node_types: ["@part"]
+    class: contains
+    direction: in
+    description: Every brief, need, impact and gate is held by the initiative.
+  - id: impacts_serve_a_need
+    kind: node_has_link_of_class
+    node_types: [impact]
+    class: implements
+    direction: out
+    description: Every impact serves at least one need of the brief.
+  - id: impacts_are_located
+    kind: node_has_link_of_class
+    node_types: [impact]
+    class: concerns
+    direction: out
+    description: Every impact names at least one element it changes (impact_on), or a declared gap to an unresolved_reference.
+  - id: impact_targets_resolved_or_gap
+    kind: link_target_resolved_or_gap
+    link_types: [impact_on]
+    description: Every element an impact changes resolves to an active node, or the link is a declared gap. A violation is an element a re-index or a replace removed since the assessment.

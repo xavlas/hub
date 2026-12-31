@@ -1,0 +1,40 @@
+{
+  "view": {
+    "id": "n-392a896075ca5efe7a03d2f7",
+    "natural_key": "view:process_bpmn",
+    "name": "Process diagram",
+    "presentation": "bpmn",
+    "scope": "graph",
+    "parameters": [
+      {
+        "name": "graph",
+        "type": "graph",
+        "optional": false
+      }
+    ]
+  },
+  "columns": ["process_id", "label", "status", "process"],
+  "rows": [
+    [
+      "order-to-cash",
+      "Order to cash",
+      "hypothesis",
+      {
+        "id": "n-ef5f9bd0346cfe5b37a7c5f2",
+        "kind": "node",
+        "graph_id": "process/ofbiz-order",
+        "type": "process",
+        "natural_key": "process:order-to-cash",
+        "label": "Order to cash",
+        "status": "hypothesis",
+        "source_id": null,
+        "target_id": null
+      }
+    ]
+  ],
+  "truncated": false,
+  "next_cursor": null,
+  "elapsed_ms": 20,
+  "applying_graphs": [],
+  "process_ids": ["order-to-cash"]
+}

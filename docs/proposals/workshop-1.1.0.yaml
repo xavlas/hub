@@ -1,0 +1,245 @@
+# KanopAI ontology proposal: workshop 1.1.0 (docs/PRE-FIELD-BRIEF.md, decision 1), a minor version of workshop@1.0.0.
+# Grammar: docs/DESIGN.md section 3.1. Draft for the pre-field chantier: the governance path sends it to propose with
+# enriches "workshop", then publishes it as catalog/workshop/1.1.0.yaml with "proposal: <proposal key>" added. It refers
+# to the ontologies process, functional, technical, database, data_access, web_ui, transaction_engine and initiative,
+# all published.
+#
+# Publication: catalog/workshop/1.1.0.yaml is a copy of this draft, committed before the proposal path ran (the
+# session that wrote it has no hub); it receives its "proposal:" line once the product owner has run the proposal path
+# on the local hub (docs/proposals/README.md, "Proposal 12: workshop 1.1.0").
+#
+# What 1.1.0 adds to 1.0.0, every 1.0.0 type and constraint being otherwise unchanged: the links written from a
+# question, a note or an answer to an element of another graph (concerns, decides, contradicts) also reach the screens
+# and entry points of web_ui, the transactions, steps, checks and actions of transaction_engine, and the elements of
+# initiative (an impact above all: the brief assessment validates its impacts in a workshop). The typical shapes add a
+# question or a note on a gateway, a template, an entry point, a check and an impact.
+#
+# Versions: a graph changes ontology version only by a replace submission, and this ontology forbids replacing
+# (replace: none). A workshop/<application> graph written in 1.0.0 therefore stays in 1.0.0: the session package
+# (packages/workshop-session) writes to an existing graph in that graph's version, and a new graph starts at 1.1.0.
+# A question of a 1.0.0 graph cannot concern a screen, a transaction or an impact (validate_delta refuses it).
+#
+# The four answers (what the closure writes):
+# - yes: an answer node with a decides link to the element, and a human evidence of polarity supports deposited on
+#   the element by a separate evidence-only submission on the element's graph (add_evidence, target the answer
+#   node, citation "<session key> <question id>"): the element rises to confirmed.
+# - no: an answer node with a contradicts link to the element and the correction in its text. The element becomes a
+#   contradiction without being settled (a human evidence of polarity contradicts would be an arbitration, which
+#   refutes): it returns to the queue with the correction, and a consultant arbitrates later with human evidence.
+#   The contradicts link makes the session submission introduce a contradiction, so it is reviewed by a second
+#   person (DESIGN 5.6); sessions without a "no" auto-approve.
+# - unknown: an answer node and an open note of reason expert_to_find; nothing on the element.
+# - free: an answer node and an open note of reason free_answer for an agent; nothing on the element in session. The
+#   agent's delta on the element's graph later cites the session as human evidence, then closes the note.
+# Evidence: every element of a session cites one shared human evidence whose target is the session URI
+# (kanopai-workshop:<session id>), so the session record is confirmed by the person who closed it.
+kanopai_ontology: 1
+ontology: workshop
+version: 1.1.0
+status: published
+audience: [business, governance]
+description: >
+  The workshop sessions held on one application with its experts, as one graph per application
+  (workshop/<application>). A session is a node of this graph, not an anchor: the anchor type workshop of anchors@1.0.0
+  stays for series of workshops and for projects. A session holds the questions put to the expert (each one the pending
+  decision it came from: the element of another graph it concerns and the nature of the queue item), the expert's
+  answers and the notes left for the agents. There are four answers. A yes is an answer with a decides link to the
+  element; the producer also deposits a human evidence of polarity supports on the element through a separate
+  evidence-only submission on the element's graph (citation naming the session key and the question id), so the
+  element rises to confirmed. A no is an answer with a contradicts link to the element and the correction in its text:
+  the element becomes a contradiction without being settled, returns to the queue, and a consultant arbitrates later
+  with human evidence; the session submission then introduces a contradiction and is reviewed by a second person. An
+  unknown is an answer and an open note of reason expert_to_find. A free answer is an answer and an open note of reason
+  free_answer: an agent reads the note, writes its delta on the element's graph citing the session as human evidence,
+  then re-sends the note whole with state handled. A session is a pure delta: nothing is ever replaced by a later
+  session, and a note is closed by a delta. Labels, texts and notes are written in the client's language; keys,
+  identifiers, types and enum values stay in English. Every element of a session cites one shared human evidence that
+  targets the session URI (kanopai-workshop:<session id>). Since 1.1.0 a question, a note or an answer may also
+  concern a screen or an entry point (web_ui), a transaction, step, check or action (transaction_engine) and an
+  element of an initiative (an impact to confirm or refute); a graph written in 1.0.0 stays in 1.0.0 (no replace).
+
+graph:
+  scope_anchor_types: [application]
+  cardinality: one_per_scope
+  id_pattern: "workshop/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: none
+
+# Holders for YAML merge keys; top-level keys starting with "x-" are ignored by the loader.
+x-element: &element
+  anchor: inherit
+  gap: never
+  form: []
+  fallback_keys: []
+  locator: []
+
+x-in-session: &in_session
+  session: { type: string, required: true, description: "Id of the session the element belongs to (the part after 'session:')." }
+
+x-element-ref: &element_ref
+  element_graph:     { type: string, description: "Graph of the element concerned (process/pilot)." }
+  element_key:       { type: string, description: "Natural key of the element concerned in its graph." }
+  element_link_type: { type: string, description: "Link type, when the element concerned is a link (a link is never a link endpoint, so no concerns link is written for it)." }
+  element_id:        { type: string, description: "Kernel id of the element, when it was given by id." }
+
+node_types:
+  session:
+    <<: *element
+    label_attribute: title
+    description: >
+      A workshop session with an expert of the application, on one date. A node of this graph, not an anchor (the
+      anchor type workshop of anchors@1.0.0 stays for series of workshops and projects). Contains its questions and
+      its notes. Written once, at its closure, with state closed.
+    natural_key: { template: "session:{session}", example: "session:pilot-2026-10-15-1", pattern: '^session:[a-z0-9][a-z0-9-]*-[0-9]{4}-[0-9]{2}-[0-9]{2}-[1-9][0-9]*$' }
+    attributes:
+      session:  { type: string, required: true, description: "Session id: <application>-<date>-<n>, n counting the sessions of that day." }
+      title:    { type: string, required: true, max_length: 300, description: "Title of the session, in the client's language." }
+      audience: { type: enum, values: [business, technical, governance], required: true, description: "Who the session is for." }
+      expert:   { type: string, required: true, description: "The expert who answered." }
+      date:     { type: date, required: true }
+      state:    { type: enum, values: [open, closed], required: true }
+
+  question:
+    <<: *element
+    label_attribute: text
+    description: >
+      A question put to the expert in a session: the pending decision it came from, as a reference to the element
+      of another graph (concerns link when the element is a node) and the nature of the queue item, and its state
+      (to_do: not answered; answered: yes or free answer; contradiction: the expert said no; expert_to_find: the
+      expert did not know).
+    natural_key: { template: "question:{session}/{question_id}", example: "question:pilot-2026-10-15-1/q4", pattern: '^question:[a-z0-9][a-z0-9-]*-[0-9]{4}-[0-9]{2}-[0-9]{2}-[1-9][0-9]*/q[1-9][0-9]*$' }
+    attributes:
+      <<: [*in_session, *element_ref]
+      question_id: { type: string, required: true, description: "q1, q2, ... in the order of the session." }
+      text:        { type: text, required: true, description: "The question as put to the expert, in the client's language." }
+      nature:      { type: enum, values: [question_to_ask, material_to_provide, agent_work, governance_decision], required: true, description: "Nature of the queue item the question came from." }
+      reason:      { type: string, description: "One-line reason of the queue item." }
+      state:       { type: enum, values: [to_do, answered, contradiction, expert_to_find], required: true }
+
+  answer:
+    <<: *element
+    label_attribute: text
+    description: >
+      The expert's answer to a question: yes (decides link to the element, and a human evidence deposited on the
+      element by a separate submission), no (contradicts link to the element, the correction in text), unknown (an
+      open note expert_to_find) or free (an open note free_answer for an agent).
+    natural_key: { template: "answer:{session}/{question_id}", example: "answer:pilot-2026-10-15-1/q4", pattern: '^answer:[a-z0-9][a-z0-9-]*-[0-9]{4}-[0-9]{2}-[0-9]{2}-[1-9][0-9]*/q[1-9][0-9]*$' }
+    attributes:
+      <<: *in_session
+      question_id:      { type: string, required: true }
+      verdict:          { type: enum, values: ["yes", "no", unknown, free], required: true }
+      text:             { type: text, description: "What the expert said: the correction for a no, the answer for a free answer, in the client's language." }
+      by:               { type: string, required: true, description: "Who answered (the expert)." }
+      at:               { type: date, required: true, description: "When (date or date-time)." }
+      cites_submission: { type: string, description: "An applied submission that already carries this answer as human evidence (no evidence is re-deposited)." }
+
+  note:
+    <<: *element
+    label_attribute: text
+    description: >
+      A note left for the agents (state open), closed by an agent once handled (state handled, re-sent whole by a
+      delta). Reason expert_to_find (the expert did not know: someone else must answer), free_answer (a free answer
+      to turn into a delta on the element's graph, citing the session as human evidence) or follow_up (anything else
+      raised in session). Concerns the element (when it is a node) and the question it comes from.
+    natural_key: { template: "note:{session}/{note_id}", example: "note:pilot-2026-10-15-1/n1", pattern: '^note:[a-z0-9][a-z0-9-]*-[0-9]{4}-[0-9]{2}-[0-9]{2}-[1-9][0-9]*/n[1-9][0-9]*$' }
+    attributes:
+      <<: [*in_session, *element_ref]
+      note_id:      { type: string, required: true, description: "n1, n2, ... in the order of the session." }
+      text:         { type: text, required: true, description: "The note, in the client's language." }
+      reason:       { type: enum, values: [expert_to_find, free_answer, follow_up], required: true }
+      state:        { type: enum, values: [open, handled], required: true }
+      question_id:  { type: string, description: "The question the note comes from, if any." }
+      handled_text: { type: text, description: "How the note was handled (the submission, what changed), in the client's language." }
+      handled_at:   { type: date }
+
+link_types:
+  contains:
+    class: contains
+    description: The session contains this question or note; the question contains its answer.
+    source: [session, question]
+    target: [question, answer, note]
+    gap: never
+    typical: ["session->question", "session->note", "question->answer"]
+
+  concerns:
+    class: concerns
+    description: >
+      The question or note is about this element of another graph (a process step or decision, a requirement, a table,
+      a code symbol, a data access, a screen or an entry point, a transaction or a check, an initiative impact), or the
+      note comes from this question. Never written for an element that is a link.
+    source: [question, note]
+    target:
+      - question
+      - "process/*"
+      - "functional/*"
+      - "technical/*"
+      - "database/*"
+      - "data_access/*"
+      - "web_ui/*"
+      - "transaction_engine/*"
+      - "initiative/*"
+    gap: never
+    typical:
+      - "note->question"
+      - "question->process/task"
+      - "note->process/task"
+      - "question->process/gateway"
+      - "note->process/gateway"
+      - "question->web_ui/template"
+      - "note->web_ui/template"
+      - "question->web_ui/entry_point"
+      - "note->web_ui/entry_point"
+      - "question->transaction_engine/check"
+      - "note->transaction_engine/check"
+      - "question->initiative/impact"
+      - "note->initiative/impact"
+
+  decides:
+    class: decides
+    description: >
+      A yes: the answer settles the element as the question put it. The human evidence on the element itself is
+      deposited by a separate evidence-only submission on the element's graph that cites the session.
+    source: [answer]
+    target:
+      - "process/*"
+      - "functional/*"
+      - "technical/*"
+      - "database/*"
+      - "data_access/*"
+      - "web_ui/*"
+      - "transaction_engine/*"
+      - "initiative/*"
+    gap: never
+
+  contradicts:
+    class: contradicts
+    description: >
+      A no: the expert says the element is wrong, the correction is in the answer text. The element becomes a
+      contradiction without being settled and returns to the queue; a consultant arbitrates later with human
+      evidence. The session submission is reviewed (it introduces a contradiction).
+    source: [answer]
+    target:
+      - "process/*"
+      - "functional/*"
+      - "technical/*"
+      - "database/*"
+      - "data_access/*"
+      - "web_ui/*"
+      - "transaction_engine/*"
+      - "initiative/*"
+    gap: never
+
+constraints:
+  - id: questions_are_in_a_session
+    kind: node_has_link_of_class
+    node_types: [question, note]
+    class: contains
+    direction: in
+    description: Every question and note is contained by a session.
+  - id: answers_are_in_a_question
+    kind: node_has_link_of_class
+    node_types: [answer]
+    class: contains
+    direction: in
+    description: Every answer is contained by its question.

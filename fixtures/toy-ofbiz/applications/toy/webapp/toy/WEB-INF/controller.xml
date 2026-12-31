@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<site-conf xmlns="http://ofbiz.apache.org/Site-Conf">
+    <description>Toy Site Configuration File</description>
+
+    <request-map uri="main">
+        <security https="true" auth="true"/>
+        <response name="success" type="view" value="main"/>
+    </request-map>
+    <request-map uri="findToys">
+        <security https="true" auth="true"/>
+        <event type="service" invoke="findToys"/>
+        <response name="success" type="view" value="main"/>
+        <response name="error" type="view" value="toyDetail"/>
+    </request-map>
+    <request-map uri="updateToy">
+        <security https="true" auth="true"/>
+        <event type="java" path="org.apache.ofbiz.toy.ToyEvents" invoke="updateToy"/>
+        <response name="success" type="request" value="findToys"/>
+        <response name="error" type="view" value="noSuchView"/>
+    </request-map>
+
+    <view-map name="main" type="screen" page="component://toy/widget/ToyScreens.xml#ToyList"/>
+    <view-map name="toyDetail" type="ftl" page="component://toy/webapp/toy/template/detail.ftl"/>
+</site-conf>

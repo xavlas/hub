@@ -1,0 +1,180 @@
+# Field zips of the KanopAI hub (docs/DELIVERY-BRIEF.md 5). One zip per platform, built on a runner of that platform,
+# unzipped in a temporary directory and smoke-tested there (start, whoami, /app, app add, index, submit, stop), then
+# attached to the release.
+#   push of a tag v*    builds the three zips and publishes the release of that tag;
+#   workflow_dispatch   the same from any branch; the release stays a draft, tagged with the input or dev-<run number>.
+# No artifact and no cache (docs/DECISIONS.md 26.2): the release is created as a draft first, each platform's job
+# attaches its zip to it once its smoke test passed, and the last job publishes it. Release files do not count in the
+# account's Actions storage, which three zips of about 330 MB each exceeded (500 MB on a private repository); a cache
+# keyed on a tag was never restored by the next tag. The downloads (Node, Neo4j, Temurin JRE, CodeGraph) are fetched
+# again on each run (scripts/package/platforms.ts holds the versions).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the draft release (empty: dev-<run number>)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "24.18.0"
+  PNPM_VERSION: "9.15.9"
+  DO_NOT_TRACK: "1"
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - id: tag
+        run: echo "tag=${{ github.ref_type == 'tag' && github.ref_name || inputs.tag || format('dev-{0}', github.run_number) }}" >> "$GITHUB_OUTPUT"
+      - name: Create the release as a draft, or keep it when it exists (a new run attaches the zips again)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "release $TAG exists"
+            exit 0
+          fi
+          cat > notes.md <<'NOTES'
+          Field zips of the KanopAI hub, one per platform (win-x64, darwin-arm64, linux-x64). Each one runs on a
+          client PC without podman or docker: unzip it near the root of a drive, then `kanopai.cmd start` (Windows)
+          or `./kanopai.sh start`. `docs/README-FIRST.md` inside the zip says the rest.
+
+          Each zip was built and smoke-tested natively on its own platform before it was attached to this release
+          (start, whoami, /app, app add, index, submit, stop).
+          NOTES
+          echo "Commit $GITHUB_SHA." >> notes.md
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md
+
+  zip:
+    name: zip (${{ matrix.platform }})
+    needs: draft
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, platform: win-x64 }
+          - { os: macos-latest, platform: darwin-arm64 }
+          - { os: ubuntu-latest, platform: linux-x64 }
+    env:
+      PLATFORM: ${{ matrix.platform }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # git describe names the zip
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare "pnpm@${PNPM_VERSION}" --activate
+          pnpm --version
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Name the version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then VERSION="$GITHUB_REF_NAME"; else VERSION="$(git describe --tags --always)"; fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "zip: kanopai-$VERSION-$PLATFORM.zip"
+
+      - name: Build the zip
+        run: node scripts/package/main.ts --platform "$PLATFORM" --out dist --version "$VERSION"
+
+      - name: Unzip in a temporary directory
+        run: |
+          ROOT="$RUNNER_TEMP/ks"
+          rm -rf "$ROOT"
+          mkdir -p "$ROOT"
+          ZIP="dist/kanopai-$VERSION-$PLATFORM.zip"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            # bsdtar reads zip files; the tar of Git Bash does not
+            /c/Windows/System32/tar.exe -xf "$ZIP" -C "$ROOT"
+          else
+            unzip -q "$ZIP" -d "$ROOT"
+          fi
+          echo "SMOKE_DIR=$ROOT/kanopai-$VERSION-$PLATFORM" >> "$GITHUB_ENV"
+
+      - name: Smoke test the unzipped folder
+        run: |
+          # three free ports given by the operating system, so that nothing on the runner can collide with the hub
+          read -r PORT BOLT_PORT HTTP_PORT <<< "$(node --input-type=module -e '
+          import { createServer } from "node:net";
+          const open = () => new Promise((resolve, reject) => {
+            const s = createServer();
+            s.once("error", reject);
+            s.listen(0, "127.0.0.1", () => resolve(s));
+          });
+          const servers = [await open(), await open(), await open()];
+          const ports = servers.map((s) => s.address().port);
+          await Promise.all(servers.map((s) => new Promise((done) => s.close(done))));
+          console.log(ports.join(" "));
+          ')"
+          SAMPLE="$RUNNER_TEMP/sample"
+          rm -rf "$SAMPLE"
+          cp -R packages/bpmn/src "$SAMPLE"
+          status=0
+          node scripts/package/smoke.ts "$SMOKE_DIR" \
+            --port "$PORT" --bolt-port "$BOLT_PORT" --http-port "$HTTP_PORT" --sample "$SAMPLE" || status=$?
+          mkdir -p smoke-logs
+          cp -R "$SMOKE_DIR/data/logs/." smoke-logs/ 2>/dev/null || true
+          exit "$status"
+
+      - name: Keep the hub logs of a failed smoke test
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-logs-${{ matrix.platform }}
+          path: smoke-logs
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Attach the zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.draft.outputs.tag }}
+        run: gh release upload "$TAG" "dist/kanopai-$VERSION-$PLATFORM.zip" --repo "$GITHUB_REPOSITORY" --clobber
+
+  publish:
+    needs: [draft, zip]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the release, its three zips attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.draft.outputs.tag }}
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
+          n=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '[.assets[] | select(.name | endswith(".zip"))] | length')
+          [ "$n" -eq 3 ] || { echo "expected 3 zips, found $n"; exit 1; }
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest

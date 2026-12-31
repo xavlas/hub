@@ -1,0 +1,385 @@
+#define SQLCA_STORAGE_CLASS extern
+#include <sqlca.h>
+#define ORACA_STORAGE_CLASS extern
+#include <oraca.h>
+#include <string.h>
+#include <plsdll.h>
+#ifndef SERVER
+  #include <sqlproto.h>
+#endif
+#ifndef ORACLE
+#include <SI_org.h>
+#include <SAI_org.h>
+#endif
+#include "PCorg.h"
+// Table de reference: donnees lues par les programmes batch
+
+ EXEC SQL BEGIN DECLARE SECTION;
+   #include <SI_org.h>
+   #include <SAI_org.h>
+   static SI_org    sHost;                  // simple structure for ORACLE access
+   static SAI_org   tHost;                  // array structure for ORACLE access
+   static char     cHostQuery[LGMAX_QUERY]; // string holding the query
+   static char     cHostRowid[LGMAX_ROWID];     // string holding the rowid
+   static int      nHostCount;               // integer receiving a count
+   static SC_org    rHostCle;                 // structure holding the key of the table
+ EXEC SQL END DECLARE SECTION;
+
+ EXEC SQL DECLARE STA_ORG STATEMENT; // dynamic SQL statement
+ EXEC SQL DECLARE CUR_ORG CURSOR FOR STA_ORG; // cursor of the statement
+ EXEC SQL DECLARE STA_ORG_BATCH STATEMENT; // dynamic SQL statement
+ EXEC SQL DECLARE CUR_ORG_BATCH CURSOR FOR STA_ORG_BATCH; // cursor of the statement
+
+ static int nStatus;   // integer receiving the ORACLE status of the queries
+
+EXEC SQL WHENEVER SQLERROR DO sqlerror((int)sqlca.sqlcode, sqlstm.stmt,sqlstm.sqhstv,sqlstm.sqhstl,sqlstm.arrsiz,cHostQuery,cHostRowid);
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGInitStruct
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Initialises a variable of type SI_: numeric fields
+//  to zero, strings to the empty string.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGInitStruct(SI_org &rCible)
+{
+   rCible.org_iden = 0;
+   strcpy(rCible.org_name, EMPTY_STRING);
+   strcpy(rCible.org_type, EMPTY_STRING);
+   strcpy(rCible.org_date, EMPTY_STRING);
+   strcpy(rCible.org_actif, EMPTY_STRING);
+   rCible.i_org_iden = 0;
+   rCible.i_org_name = 0;
+   rCible.i_org_type = 0;
+   rCible.i_org_date = 0;
+   rCible.i_org_actif = 0;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGInitArray
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Initialises a variable of type SAI_ (array of rows).
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGInitArray(SAI_org &tCible)
+{
+   for (int i = 0; i < NB_ROWS_MAX; i++) {
+      tCible.org_iden[i] = 0;
+      strcpy(tCible.org_name[i], EMPTY_STRING);
+      strcpy(tCible.org_type[i], EMPTY_STRING);
+      strcpy(tCible.org_date[i], EMPTY_STRING);
+      strcpy(tCible.org_actif[i], EMPTY_STRING);
+   }
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGSelectRowid
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its rowid.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGSelectRowid(char *sRowid, SI_org &rHost)
+{
+   strcpy(cHostRowid, sRowid);
+   EXEC SQL SELECT org_iden, org_name, org_type, org_date, org_actif
+     INTO :sHost.org_iden:i_org_iden, :sHost.org_name:i_org_name, :sHost.org_type:i_org_type, :sHost.org_date:i_org_date, :sHost.org_actif:i_org_actif
+      FROM ORG
+      WHERE ROWID = :cHostRowid;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGSelectCle
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its key.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGSelectCle(SC_org &rCle, SI_org &rHost)
+{
+   rHostCle = rCle;
+   EXEC SQL SELECT org_iden, org_name, org_type, org_date, org_actif
+     INTO :sHost.org_iden:i_org_iden, :sHost.org_name:i_org_name, :sHost.org_type:i_org_type, :sHost.org_date:i_org_date, :sHost.org_actif:i_org_actif
+      FROM ORG
+      WHERE org_iden = :rHostCle.org_iden;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGOpen
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Opens the cursor on a dynamic query.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGOpen(char *cTables, char *cWhere)
+{
+   sprintf(cHostQuery, "SELECT %s FROM %s WHERE %s", "org_iden, org_name, org_type, org_date, org_actif", cTables, cWhere);
+   EXEC SQL PREPARE STA_ORG FROM :cHostQuery;
+   EXEC SQL OPEN CUR_ORG;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGFetch
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Fetches the next row of the cursor.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGFetch(int &nFetche, SI_org &rHost)
+{
+   EXEC SQL FETCH CUR_ORG
+      INTO :sHost.org_iden:i_org_iden, :sHost.org_name:i_org_name, :sHost.org_type:i_org_type, :sHost.org_date:i_org_date, :sHost.org_actif:i_org_actif;
+   nFetche = (sqlca.sqlcode == 0) ? 1 : 0;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGClose
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Closes the cursor.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGClose()
+{
+   EXEC SQL CLOSE CUR_ORG;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGUpdate
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Updates one row.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGUpdate(SI_org &rHost)
+{
+   sHost = rHost;
+   EXEC SQL UPDATE ORG
+      SET org_name = :sHost.org_name:i_org_name, org_type = :sHost.org_type:i_org_type, org_date = :sHost.org_date:i_org_date, org_actif = :sHost.org_actif:i_org_actif
+      WHERE ROWID = :sHost.rowid;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGInsert
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Inserts one row.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGInsert(SI_org &rHost)
+{
+   sHost = rHost;
+   EXEC SQL INSERT INTO ORG (org_iden, org_name, org_type, org_date, org_actif)
+      VALUES (:sHost.org_iden:i_org_iden, :sHost.org_name:i_org_name, :sHost.org_type:i_org_type, :sHost.org_date:i_org_date, :sHost.org_actif:i_org_actif);
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGDeleteRowid
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Deletes one row by its rowid.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGDeleteRowid(char *sRowid)
+{
+   strcpy(cHostRowid, sRowid);
+   EXEC SQL DELETE FROM ORG WHERE ROWID = :cHostRowid;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGDeleteCle
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Deletes one row by its key.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGDeleteCle(SC_org &rCle)
+{
+   rHostCle = rCle;
+   EXEC SQL DELETE FROM ORG WHERE org_iden = :rHostCle.org_iden;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGSelockRowid
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its rowid and locks it.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGSelockRowid(char *sRowid, SI_org &rHost)
+{
+   strcpy(cHostRowid, sRowid);
+   EXEC SQL SELECT org_iden, org_name, org_type, org_date, org_actif
+     INTO :sHost.org_iden:i_org_iden, :sHost.org_name:i_org_name, :sHost.org_type:i_org_type, :sHost.org_date:i_org_date, :sHost.org_actif:i_org_actif
+      FROM ORG
+      WHERE ROWID = :cHostRowid FOR UPDATE NOWAIT;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGSelockCle
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its key and locks it.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGSelockCle(SC_org &rCle, SI_org &rHost)
+{
+   rHostCle = rCle;
+   EXEC SQL SELECT org_iden, org_name, org_type, org_date, org_actif
+     INTO :sHost.org_iden:i_org_iden, :sHost.org_name:i_org_name, :sHost.org_type:i_org_type, :sHost.org_date:i_org_date, :sHost.org_actif:i_org_actif
+      FROM ORG
+      WHERE org_iden = :rHostCle.org_iden FOR UPDATE NOWAIT;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGExiste
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Tells whether a row exists for the key.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+int PCORGExiste(SC_org &rCle)
+{
+   rHostCle = rCle;
+   EXEC SQL SELECT COUNT(*) INTO :nHostCount FROM ORG WHERE org_iden = :rHostCle.org_iden;
+   return nHostCount > 0;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGCommit
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Commits the transaction.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGCommit()
+{
+   EXEC SQL COMMIT;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGTrim
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Removes the trailing spaces of the strings.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGTrim(SI_org &rHost)
+{
+   PlString::Trim(rHost.org_name);
+   PlString::Trim(rHost.org_type);
+   PlString::Trim(rHost.org_date);
+   PlString::Trim(rHost.org_actif);
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGValidate
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Counts the mandatory strings left empty.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+int PCORGValidate(SI_org &rHost)
+{
+   int nErrors = 0;
+   if (strlen(rHost.org_name) == 0)
+      nErrors++;
+   if (strlen(rHost.org_type) == 0)
+      nErrors++;
+   if (strlen(rHost.org_date) == 0)
+      nErrors++;
+   if (strlen(rHost.org_actif) == 0)
+      nErrors++;
+   return nErrors;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCORGRollback
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Rolls the transaction back.
+//                                                                      //
+// Table ORG :
+//----------------------------------------------------------------------//
+void PCORGRollback()
+{
+   EXEC SQL ROLLBACK;
+}

@@ -1,0 +1,38 @@
+{
+  "id": "n-d305f035da220a9826eb2aac",
+  "kind": "node",
+  "graph_id": "process/ofbiz-order",
+  "ontology": "process",
+  "type": "gateway",
+  "natural_key": "gateway:order-to-cash/after-packing",
+  "label": "Shipment packed",
+  "status": "hypothesis",
+  "confidence": "hypothesis",
+  "explanation": {
+    "level_basis": "inference",
+    "caps": [],
+    "status_rule": "hypothesis",
+    "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+  },
+  "attributes": {
+    "description": "Packing completes the order items and starts invoicing in parallel with the shipping.",
+    "title": "Shipment packed",
+    "process": "order-to-cash",
+    "kind": "parallel"
+  },
+  "evidence_count": 2,
+  "origin": {
+    "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+    "principal": "process",
+    "team": "project",
+    "person": "operator",
+    "tool": "process",
+    "tool_version": "0.1.0",
+    "graph_version": 1,
+    "at": "2026-10-22T12:45:44.127Z",
+    "imported_from": null
+  },
+  "updated_at": "2026-10-22T12:45:44.127Z",
+  "retired": false,
+  "applying_graphs": []
+}

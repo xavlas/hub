@@ -1,0 +1,28 @@
+{
+  "name": "kanopai",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=24.18 <25"
+  },
+  "scripts": {
+    "lint": "biome check . && tsc --noEmit -p tsconfig.json && tsc --noEmit -p frontend/tsconfig.json",
+    "format": "biome check --write .",
+    "test": "vitest run --project unit --project frontend --project integration",
+    "test:unit": "vitest run --project unit --project frontend",
+    "test:integration": "vitest run --project integration",
+    "test:browser": "vitest run --project browser",
+    "test:scale": "vitest run --project scale",
+    "test:coverage-meta": "vitest run --project unit --coverage.enabled --coverage.include=server/src/core/meta.ts --coverage.thresholds.branches=100 --coverage.thresholds.lines=100",
+    "smoke": "node producers/codegraph/src/smoke.ts",
+    "kanopai": "node server/src/cli/main.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.14",
+    "@types/node": "24.19.0",
+    "@vitest/coverage-v8": "4.1.11",
+    "typescript": "5.9.3",
+    "vitest": "4.1.11"
+  }
+}

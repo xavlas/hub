@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<service-eca xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <!-- the action service is a service of the component: a next_step is written -->
+  <eca service="createToyOrder" event="commit">
+    <condition field-name="statusId" operator="equals" value="TOY_OPEN"/>
+    <action service="notifyToyOrder" mode="async"/>
+  </eca>
+  <!-- the action service is defined nowhere in the graph: named in the action only -->
+  <eca service="createToyOrder" event="return" run-on-error="true">
+    <action service="externalAudit" mode="sync" run-as-user="system"/>
+  </eca>
+  <!-- the trigger is no service of the repository: counted, not written -->
+  <eca service="vanishedToyService" event="invoke">
+    <action service="notifyToyOrder" mode="sync"/>
+  </eca>
+</service-eca>

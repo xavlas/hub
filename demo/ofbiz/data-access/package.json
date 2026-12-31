@@ -1,0 +1,14 @@
+{
+  "name": "@kanopai/demo-ofbiz-data-access",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "kanopai-demo-ofbiz-data-access": "./src/main.ts"
+  },
+  "dependencies": {
+    "@kanopai/producer-data-access": "workspace:*",
+    "@kanopai/producer-database": "workspace:*",
+    "@kanopai/server": "workspace:*"
+  }
+}

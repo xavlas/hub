@@ -1,0 +1,205 @@
+#define SQLCA_STORAGE_CLASS extern
+#include <sqlca.h>
+#define ORACA_STORAGE_CLASS extern
+#include <oraca.h>
+#include <string.h>
+#include <plsdll.h>
+#ifndef SERVER
+  #include <sqlproto.h>
+#endif
+#ifndef ORACLE
+#include <SI_veligmob.h>
+#include <SAI_veligmob.h>
+#endif
+#include "PCveligmob.h"
+// Table de référence: données lues par les programmes batch
+
+ EXEC SQL BEGIN DECLARE SECTION;
+   #include <SI_veligmob.h>
+   #include <SAI_veligmob.h>
+   static SI_veligmob    sHost;                  // simple structure for ORACLE access
+   static SAI_veligmob   tHost;                  // array structure for ORACLE access
+   static char     cHostQuery[LGMAX_QUERY]; // string holding the query
+   static char     cHostRowid[LGMAX_ROWID];     // string holding the rowid
+   static int      nHostCount;               // integer receiving a count
+   static SC_veligmob    rHostCle;                 // structure holding the key of the table
+ EXEC SQL END DECLARE SECTION;
+
+ EXEC SQL DECLARE STA_VELIGMOB STATEMENT; // dynamic SQL statement
+ EXEC SQL DECLARE CUR_VELIGMOB CURSOR FOR STA_VELIGMOB; // cursor of the statement
+ EXEC SQL DECLARE STA_VELIGMOB_BATCH STATEMENT; // dynamic SQL statement
+ EXEC SQL DECLARE CUR_VELIGMOB_BATCH CURSOR FOR STA_VELIGMOB_BATCH; // cursor of the statement
+
+ static int nStatus;   // integer receiving the ORACLE status of the queries
+
+EXEC SQL WHENEVER SQLERROR DO sqlerror((int)sqlca.sqlcode, sqlstm.stmt,sqlstm.sqhstv,sqlstm.sqhstl,sqlstm.arrsiz,cHostQuery,cHostRowid);
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCVELIGMOBInitStruct
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Initialises a variable of type SI_: numeric fields
+//  to zero, strings to the empty string.
+//                                                                      //
+// Table VELIGMOB :
+//----------------------------------------------------------------------//
+void PCVELIGMOBInitStruct(SI_veligmob &rCible)
+{
+   rCible.elig_iden = 0;
+   strcpy(rCible.elig_ctrl, EMPTY_STRING);
+   strcpy(rCible.elig_mobi, EMPTY_STRING);
+   rCible.i_elig_iden = 0;
+   rCible.i_elig_ctrl = 0;
+   rCible.i_elig_mobi = 0;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCVELIGMOBInitArray
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Initialises a variable of type SAI_ (array of rows).
+//                                                                      //
+// Table VELIGMOB :
+//----------------------------------------------------------------------//
+void PCVELIGMOBInitArray(SAI_veligmob &tCible)
+{
+   for (int i = 0; i < NB_ROWS_MAX; i++) {
+      tCible.elig_iden[i] = 0;
+      strcpy(tCible.elig_ctrl[i], EMPTY_STRING);
+      strcpy(tCible.elig_mobi[i], EMPTY_STRING);
+   }
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCVELIGMOBSelectCle
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its key.
+//                                                                      //
+// Table VELIGMOB :
+//----------------------------------------------------------------------//
+void PCVELIGMOBSelectCle(SC_veligmob &rCle, SI_veligmob &rHost)
+{
+   rHostCle = rCle;
+   EXEC SQL SELECT elig_iden, elig_ctrl, elig_mobi
+     INTO :sHost.elig_iden:i_elig_iden, :sHost.elig_ctrl:i_elig_ctrl, :sHost.elig_mobi:i_elig_mobi
+      FROM VELIGMOB
+      WHERE elig_iden = :rHostCle.elig_iden;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCVELIGMOBExiste
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Tells whether a row exists for the key.
+//                                                                      //
+// Table VELIGMOB :
+//----------------------------------------------------------------------//
+int PCVELIGMOBExiste(SC_veligmob &rCle)
+{
+   rHostCle = rCle;
+   EXEC SQL SELECT COUNT(*) INTO :nHostCount FROM VELIGMOB WHERE elig_iden = :rHostCle.elig_iden;
+   return nHostCount > 0;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCVELIGMOBUpdate
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Updates one row.
+//                                                                      //
+// Table VELIGMOB :
+//----------------------------------------------------------------------//
+void PCVELIGMOBUpdate(SI_veligmob &rHost)
+{
+   sHost = rHost;
+   EXEC SQL UPDATE VELIGMOB
+      SET elig_ctrl = :sHost.elig_ctrl:i_elig_ctrl, elig_mobi = :sHost.elig_mobi:i_elig_mobi
+      WHERE ROWID = :sHost.rowid;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCVELIGMOBCommit
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Commits the transaction.
+//                                                                      //
+// Table VELIGMOB :
+//----------------------------------------------------------------------//
+void PCVELIGMOBCommit()
+{
+   EXEC SQL COMMIT;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCVELIGMOBTrim
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Removes the trailing spaces of the strings.
+//                                                                      //
+// Table VELIGMOB :
+//----------------------------------------------------------------------//
+void PCVELIGMOBTrim(SI_veligmob &rHost)
+{
+   PlString::Trim(rHost.elig_ctrl);
+   PlString::Trim(rHost.elig_mobi);
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCVELIGMOBValidate
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Counts the mandatory strings left empty.
+//                                                                      //
+// Table VELIGMOB :
+//----------------------------------------------------------------------//
+int PCVELIGMOBValidate(SI_veligmob &rHost)
+{
+   int nErrors = 0;
+   if (strlen(rHost.elig_ctrl) == 0)
+      nErrors++;
+   if (strlen(rHost.elig_mobi) == 0)
+      nErrors++;
+   return nErrors;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCVELIGMOBGetKey
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Extracts the key of a row.
+//                                                                      //
+// Table VELIGMOB :
+//----------------------------------------------------------------------//
+void PCVELIGMOBGetKey(SI_veligmob &rHost, SC_veligmob &rCle)
+{
+   rCle.elig_iden = rHost.elig_iden;
+}

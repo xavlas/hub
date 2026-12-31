@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+  "http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+<hibernate-mapping package="com.toyapp.model">
+  <class name="Order" table="ORDERS">
+    <id name="id" column="ORDER_ID" type="string">
+      <generator class="sequence">
+        <param name="sequence">SEQ_ORDERS</param>
+      </generator>
+    </id>
+    <property name="customerId" column="CUSTOMER_ID" type="string"/>
+    <property name="amount" type="big_decimal">
+      <column name="AMOUNT" precision="12" scale="2"/>
+    </property>
+    <property name="status"/>
+    <!-- the column is named in the mapping but not in the DDL: a gap -->
+    <property name="note" column="DELIVERY_NOTE"/>
+  </class>
+</hibernate-mapping>

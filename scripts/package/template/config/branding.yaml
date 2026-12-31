@@ -1,0 +1,6 @@
+# Client branding of the frontend, read at every call of GET /app/branding (no restart needed). Every key is optional;
+# this file as shipped is the neutral branding (KanopAI only).
+#
+# client_name: "Client name"   # shown in the sidebar header
+# accent: "#1DB8F2"            # one #RRGGBB colour
+# logo: client-logo.svg        # a file in this directory (svg, png, jpg or webp)

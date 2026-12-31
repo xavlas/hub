@@ -1,0 +1,97 @@
+# KanopAI ontology: landscape 1.1.0 (docs/AGENTIC-BRIEF.md section 8.5), a minor version of landscape@1.0.0.
+#
+# What 1.1.0 adds to 1.0.0, every 1.0.0 type, attribute and link being otherwise unchanged: one optional attribute of
+# part, components, the components the survey declares inside an application (a monolith keeps one application; its
+# components are what the control tower draws, in the client's words). Written by the launcher from the survey's
+# applications.json (kanopai app add --from), with the part.
+#
+# Encoding: one string per component, "name|document|path|path...", fields separated by "|" (a character the launcher
+# refuses in a name, a document reference or a path): the name, the reference of the client document the component
+# comes from (empty when none), then its paths relative to the repository root, forward slashes, no trailing "/". A
+# shipped view splits it in Cypher (split(c, '|')) without any procedure. A file belongs to the component whose path is
+# its longest prefix; a file under no component path belongs to none.
+#
+# The launcher writes 1.1.0 only when a part carries components (or the graph is already in 1.1.0): a landscape without
+# components keeps exactly its 1.0.0. A graph of 1.0.0 moves to 1.1.0 by the launcher's replace submission (reviewed:
+# ontology_version_change, approved by the launcher's steward as every launcher submission).
+#
+# From 1.0.0: the map of a platform's parts, the applications it is made of (whatever starts on its own) and the
+# libraries they share, with where their code is. A new ontology, not an anchors 1.2.0: the anchors graph can never change version.
+#
+# Who writes: "kanopai app add --from applications.json" (the launcher, principal landscape) writes the parts and the
+# uses_library links from the survey's list, as one replace of the graph; an agent writes talks_to for a channel no
+# reader reads. The replace keeps the agent's links (keep_contributions). How the parts talk through what the readers
+# read (HTTP calls, queues, gateway routes) is not copied here: it comes from the readers' graphs, grouped by the
+# attribute application their elements carry.
+#
+# What it serves: the paths of the parts are the map every reader receives (APPLICATION_PATHS, built by the launcher
+# from this graph), so the hub is the one place they live; "kanopai status --parts" reads them with view:parts_status.
+kanopai_ontology: 1
+ontology: landscape
+version: 1.1.0
+status: published
+audience: technical
+description: >
+  The map of the parts of one platform (the macro application): one node per part, an application (service, front,
+  batch, worker, function, cli or server) or a shared library, with the paths of its code in its repository, its
+  technologies, whether it is built and deployed, and (since 1.1.0) the components the survey declares inside an
+  application; uses_library from an application to the libraries it uses;
+  talks_to, written by an agent only, for a way two parts talk that no reader reads (a hypothesis). Written by the
+  launcher from the survey's applications.json (kanopai app add --from), replaced as a whole at each run.
+
+graph:
+  scope_anchor_types: [application]
+  cardinality: one_per_scope
+  id_pattern: "landscape/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+node_types:
+  part:
+    description: >
+      A part of the platform, keyed by the survey's slug (part:<slug>). An application points to its anchor
+      (application:<slug>); a library has no anchor. paths are relative to the repository root, with forward slashes;
+      a file belongs to the part whose path is its longest prefix.
+    natural_key: { template: "part:{slug}", example: "part:order-service", pattern: '^part:[a-z0-9][a-z0-9._-]{0,62}$' }
+    label_attribute: name
+    anchor: optional
+    anchor_types: [application]
+    gap: never
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name:           { type: string, required: true, max_length: 200, description: "Display name, as people say it." }
+      kind:           { type: enum, values: [service, front, batch, worker, function, cli, server, library], required: true, description: "What the part is: the survey's application kinds, or library." }
+      paths:          { type: "string[]", required: true, description: "Folders or files of the part, relative to the repository root." }
+      repository:     { type: string, required: true, description: "The repository id of the survey; its anchor is repository:<id>." }
+      technologies:   { type: "string[]", description: "Technology ids of the survey (java, spring-mvc, jpa...)." }
+      built:          { type: enum, values: ["yes", "no", unknown], description: "Built by the repository's build." }
+      deployed:       { type: enum, values: ["yes", "no", unknown], description: "Started by a current deployment." }
+      survey_status:  { type: enum, values: [proposed, confirmed, kept], description: "The line's status in applications.json when it was applied." }
+      merged_from:    { type: "string[]", description: "Slugs of the survey's lines the consultant merged into this part." }
+      aliases:        { type: "string[]", description: "Other names of the part (deployment or image names)." }
+      evidence_files: { type: "string[]", description: "Files that prove the part exists (build, deployment, entry point), relative to the repository." }
+      components:     { type: "string[]", description: "Since 1.1.0. The components of an application as the survey declares them, one string per component: name|document|path|path... (document empty when the component comes from no client document; paths relative to the repository root). A file belongs to the component whose path is its longest prefix." }
+
+link_types:
+  uses_library:
+    class: depends_on
+    gap: never
+    description: The application uses this shared library (the survey's used_by). Its calls into the library are real links of the code graphs; calls to another application it does not depend on are not.
+    source: [part]
+    target: [part]
+
+  talks_to:
+    class: depends_on
+    gap: never
+    description: >
+      The part talks to another part or to an external system by a channel no reader reads (a file drop, a shared
+      table, a protocol without a reader). Written by an agent only, with inference evidence: a hypothesis until a
+      person confirms it.
+    source: [part]
+    target: [part, "anchors/external_system"]
+    attributes:
+      channel: { type: enum, values: [http, queue, gateway, shared_database, file, other], required: true, description: "How the two talk." }
+      note:    { type: text, description: "What was seen, with the file that shows it." }

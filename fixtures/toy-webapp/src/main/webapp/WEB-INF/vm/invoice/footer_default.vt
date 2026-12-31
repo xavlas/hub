@@ -1,0 +1,2 @@
+## Footer delivered only as the default of the loader's fallback
+<div class="footer">Thank you, $invoice.order.customer.name</div>

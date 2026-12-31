@@ -1,0 +1,39 @@
+# Test codebase, never committed
+codebasetest/
+codebases/
+
+# Local tooling
+.codegraph/
+.DS_Store
+node_modules
+dist/
+.env
+*.log
+
+# Field launcher (scripts/package): the generated config/kanopai.env holds passwords and one key per principal
+kanopai.env
+
+# Test scratch data and coverage reports (pnpm test:coverage-meta)
+server/test/.tmp/
+coverage/
+
+# Workflow worktrees
+.claude/worktrees/
+
+# Pilot: agent-produced deltas may contain client document text
+producers/functional/runs/
+
+# Pilot: elevation runs cite client code and functional keys
+producers/elevation/runs/
+
+# Process producer: deltas and generated pages hold client process text
+producers/process/runs/
+
+# Workshop producer: session files hold the client's questions, answers and notes
+producers/workshop/runs/
+
+# Client material of the field tests (PDF, analyses, client-side instructions): never committed
+local/
+
+# Project skills written on site by the consultant (the hub's own folder, offered to the teams by the run kit)
+/project-skills/

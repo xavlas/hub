@@ -1,0 +1,36 @@
+{
+  "view": {
+    "id": "n-0e0260cb590ef5dcd44d64eb",
+    "natural_key": "view:application_layers",
+    "name": "Layers of an application",
+    "presentation": "diagram",
+    "scope": "anchor",
+    "parameters": [{ "name": "application", "type": "anchor", "optional": false }]
+  },
+  "columns": ["source", "target", "label", "count", "kind"],
+  "rows": [
+    ["check", null, "check", 1473, "transaction_engine"],
+    ["column", null, "column", 12995, "database"],
+    ["entry_point", null, "entry_point", 7012, "web_ui"],
+    ["method", null, "method", 15812, "technical"],
+    ["step", null, "step", 3564, "transaction_engine"],
+    ["table", null, "table", 852, "database"],
+    ["template", null, "template", 3969, "web_ui"],
+    ["transaction", null, "transaction", 3564, "transaction_engine"],
+    ["entry_point", "entry_point", "navigates", 330, "depends_on"],
+    ["entry_point", "template", "renders", 3929, "depends_on"],
+    ["entry_point", "transaction", "runs_service", 3349, "depends_on"],
+    ["method", "entry_point", "code_implements", 358, "implements"],
+    ["method", "table", "embedded_sql", 1690, "depends_on"],
+    ["step", "check", "has_check", 1473, "contains"],
+    ["table", "column", "contains", 5543, "contains"],
+    ["template", "entry_point", "navigates", 2682, "depends_on"],
+    ["template", "entry_point", "submits_to", 1486, "depends_on"],
+    ["template", "method", "calls_code", 214, "depends_on"],
+    ["transaction", "step", "has_step", 3564, "contains"]
+  ],
+  "truncated": false,
+  "next_cursor": null,
+  "elapsed_ms": 398,
+  "applying_graphs": []
+}

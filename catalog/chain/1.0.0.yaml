@@ -1,0 +1,110 @@
+# KanopAI ontology: chain 1.0.0 (docs/SOLO-BRIEF.md, lot L5; use case 3 "from the click to the data").
+#
+# One derived link, reaches_data: from an HTTP entry point of a web_ui graph to a table, view or materialized view of a
+# database graph, when the code that implements the entry point reaches an access to that relation through the links
+# the hub already holds: code_implements (web_ui), calls and the other executed-code links of the technical graph
+# (the bounded traversal of producers/elevation), descriptor_binding, then embedded_sql, row_mapping or
+# header_constant (data_access), and one step through the database graph (a routine or view to what it names). It also
+# follows a calls_remote link (an HTTP call from the code of one repository to an entry point of another) when the hub
+# holds one, and then the reaches_data links of the called entry point.
+#
+# Why a graph of its own: the link is a fact computed from three to five other graphs, by a deterministic program (no
+# agent), recomputed at each re-read for free. None of the graphs it reads may hold it: each is replaced as a whole by
+# its own reader (technical, web_ui, data_access, database), and a link written there by another producer would be
+# retired at the next replace. Here it is replaced as a whole by the chain producer only (replace_scope "graph"), and a
+# replace of the web_ui or database graph classifies it intact, derived or orphaned like any cross-graph link.
+#
+# Why a link and not a read tool: an entry point to its tables is then one hop for a stored view
+# (view:entry_point_chain, view:table_writers), with the path in the link's attributes, where a traverse loop is capped
+# at depth 4 and costs tokens at every question.
+#
+# Evidence rules (the producer deposits evidence, the kernel derives the level):
+# - The link carries code evidence on the node that holds the access (the technical method, function, class, field or
+#   file whose data_access link names the relation; or the Pro*C unindexed_file), with the access's citation
+#   "path:line" and the path in the note: it resolves while the node exists, level asserted. When a re-index removes
+#   the node, the evidence stops resolving and the next chain run recomputes the link.
+# - When one link of the path is a hypothesis (a code_implements, an access matched by a guess, a calls_remote, or a
+#   called entry point's own reaches_data at hypothesis), the evidence is inference instead: level hypothesis. A path
+#   is never stronger than its weakest link.
+# - Nothing is written for an entry point whose chain breaks (no code, or code that reaches no access): the producer's
+#   report lists them by reason, the chain_run node counts them, and view:entry_point_chain shows them with an empty
+#   table and the reason.
+kanopai_ontology: 1
+ontology: chain
+version: 1.0.0
+status: published
+audience: technical
+description: >
+  The chain from the click to the data of one application: a derived link reaches_data from each HTTP entry point
+  (web_ui graph) to each table, view or materialized view (database graph) that the code implementing it reaches
+  through the links the hub already holds (code_implements, calls and the other executed-code links of the technical
+  graph, the accesses of the data_access graph, one step in the database graph, and calls_remote to an entry point of
+  another repository when the hub holds one). Computed by a deterministic producer (producers/elevation, command
+  chain), with the number of hops and the path in the link's attributes; replaced as a whole on every run
+  (replace_scope "graph"). A link carries code evidence on the node that holds the access (asserted while it
+  resolves), or inference when one link of its path is a hypothesis.
+
+graph:
+  scope_anchor_types: [application]
+  cardinality: one_per_scope
+  id_pattern: "chain/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+node_types:
+  chain_run:
+    description: >
+      The run that wrote the graph, one node per graph (key chain_run:<application>): how many entry points the
+      application has and how many have a complete chain (at least one relation reached), how many break and where (no
+      code implements them; their code reaches no access; their code lies in a technical graph the run did not read),
+      the bounds of the traversal and whether they stopped it. A summary computed by the program from the hub, written
+      with inference evidence: it is a count, not a claim on the code.
+    natural_key: { template: "chain_run:{application}", example: "chain_run:toyapp", pattern: '^chain_run:[a-z0-9][a-z0-9_.-]*$' }
+    anchor: inherit
+    gap: never
+    label_attribute: application
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      application:   { type: string, required: true, description: "The application the run read (its anchor without the prefix)." }
+      entry_points:  { type: integer, required: true, volatile: true, description: "Entry points of the web_ui graph read." }
+      complete:      { type: integer, required: true, volatile: true, description: "Entry points with at least one reaches_data link." }
+      no_code:       { type: integer, required: true, volatile: true, description: "Entry points no code_implements link starts from." }
+      no_data:       { type: integer, required: true, volatile: true, description: "Entry points whose code reaches no access to a relation within the bounds." }
+      code_elsewhere: { type: integer, volatile: true, description: "Entry points implemented only by code of another technical graph than the one read." }
+      links:         { type: integer, required: true, volatile: true, description: "reaches_data links written." }
+      remote_calls:  { type: integer, volatile: true, description: "calls_remote links followed." }
+      remote_without_chain: { type: integer, volatile: true, description: "Called entry points of another repository with no reaches_data yet (run their chain first)." }
+      max_depth:     { type: integer, required: true, description: "Hops of the traversal in the technical graph." }
+      exhausted:     { type: integer, volatile: true, description: "Entry points whose traversal stopped on the node budget." }
+      graphs:        { type: "string[]", required: true, volatile: true, description: "Graphs read, in order: web_ui, technical, data_access, database graphs, graphs of calls_remote." }
+
+link_types:
+  reaches_data:
+    class: depends_on
+    gap: never
+    locator: [path]
+    description: >
+      The code that implements this entry point reaches an access to this relation. One path is kept: an asserted one
+      before a guessed one, then one that ends on a write (when the code writes the relation), then the shortest:
+      hops counts every link from the entry point to the relation (code_implements, each executed-code hop, the
+      access, a step in the database graph, a calls_remote and the hops of the called entry point); path lists the
+      natural keys of its elements in order, from the entry point to the relation, and via the link type of each hop
+      (one fewer than path). operations gathers the SQL operations of every access to the relation the code reaches,
+      by any path (select, insert, update, delete, merge, call...), so that the writers of a table are the links whose
+      operations hold a write.
+    source: ["web_ui/entry_point"]
+    target: ["database/table", "database/view", "database/materialized_view"]
+    typical: ["web_ui/entry_point->database/table", "web_ui/entry_point->database/view"]
+    attributes:
+      hops:        { type: integer, required: true, description: "Links from the entry point to the relation, on the path kept." }
+      path:        { type: "string[]", required: true, volatile: true, description: "Natural keys of the path, from the entry point to the relation." }
+      via:         { type: "string[]", required: true, volatile: true, description: "Link type of each hop of the path, in order." }
+      holder:      { type: string, required: true, volatile: true, description: "Key of the node that holds the access on the path kept (the evidence target)." }
+      citation:    { type: string, volatile: true, description: "path:line of that access." }
+      access:      { type: "string[]", required: true, description: "Access link types that reach the relation, by any path (embedded_sql, row_mapping, header_constant)." }
+      operations:  { type: "string[]", description: "SQL operations of those accesses, sorted (empty when no statement says it, as for a row mapping)." }
+      remote_hops: { type: integer, description: "calls_remote links on the path kept (0 inside one repository)." }
+      paths:       { type: integer, volatile: true, description: "Distinct holders of an access to the relation that the code reaches." }

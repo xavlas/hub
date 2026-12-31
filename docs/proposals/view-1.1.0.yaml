@@ -1,0 +1,79 @@
+# KanopAI ontology proposal: view 1.1.0 (docs/TRIAGE-MAPS-BRIEF.md, decision 4), a minor version of view@1.0.0.
+# Grammar: docs/DESIGN.md section 3.1. Draft for the triage and maps chantier: the governance path sends it to propose
+# with enriches "view", then publishes it as catalog/view/1.1.0.yaml with "proposal: <proposal key>" added.
+#
+# Publication: catalog/view/1.1.0.yaml is a copy of this draft, committed before the proposal path ran (the chantier
+# that wrote it has no hub); it receives its "proposal:" line once the product owner has run the proposal path on the
+# demo hub (docs/proposals/README.md, "Proposal 18: view 1.1.0"); until then propose it, a draft issue "version already
+# in the catalog" being expected.
+#
+# What 1.1.0 adds to 1.0.0, every 1.0.0 node type, link type, constraint and graph rule being otherwise unchanged: one
+# value of the enum presentation, diagram, the sentence of the description of the view node type that says how a query
+# may be written, and the way the rows of a diagram are read. A view of presentation diagram returns the rows of a
+# graph of named things, not of elements of the hub: source, target, label, count, kind (what each column holds is in
+# the description of presentation). run_view treats it as a table (rows, columns, truncated, cursor, nothing more); the
+# frontend draws the rows as nodes and edges and exports them as a Mermaid flowchart. The elements of a map are hub
+# elements (a bounded map of at most 200 nodes returned with the rows); the things of a diagram are applications,
+# layers or other groupings that the query computes, which is why the presentation does not reuse map.
+#
+# Why a presentation of its own: the platform views of the OFBiz demonstrator draw a system (the applications of a
+# platform and what links them) and an application (its layers and what links them), which are counts over many links
+# and not elements the hub holds. A table of those rows is a list of numbers; the diagram is what a person asked for.
+#
+# Versions: the views graph is single and replace is none, so a graph written in 1.0.0 stays in 1.0.0 (a version change
+# needs a replace submission, which this ontology does not allow); a new views graph starts at the latest published
+# version. A hub that must hold a view of presentation diagram starts its views graph at 1.1.0 (the demonstrator's hub
+# is reloaded from scratch; a field hub keeps its 1.0.0 views until its graph is recreated).
+kanopai_ontology: 1
+ontology: view
+version: 1.1.0
+status: published
+audience: [technical, governance]
+description: >
+  Stored views of the hub, as one global graph "views": a view is a named, read-only Cypher query with typed
+  parameters and a presentation (table, paths, map, diagram, bpmn) that the MCP operation run_view executes on the read-layer
+  account (docs/READ-LAYER.md is the schema it addresses). Every submission to the graph is reviewed by a human
+  (always_review): a new or changed view is read and approved before it can run. Parameters are declared as
+  "name:type" (types string, integer, boolean, anchor, graph; a trailing "?" makes one optional, bound to null when
+  absent) and are bound as $name when the query runs, never interpolated into the text. The query must start from
+  the partition (VISION 4.5): an index seek with an equality on graph_id, anchor_ref or id, or the Graph label,
+  never a scan of the whole hub. Before running a view, run_view asks Neo4j for the plan (EXPLAIN) and refuses it when the plan holds
+  a writing operator (Create, Merge, Delete, Set, Remove, Foreach, CALL IN TRANSACTIONS, schema commands), LoadCSV,
+  a procedure call, or a leaf that is not such a seek (AllNodesScan, a label scan of Node even filtered on graph_id,
+  any index scan, a range or prefix seek); it then runs it in a read transaction with a 10 second timeout and at
+  most 1,000 rows. Seed views are written in English; views created for a client are written in the client's
+  language (name and description; identifiers, keys, parameters and Cypher stay in English). An application-specific
+  view carries the application anchor in anchor_ref; a view for every application carries none. Since 1.1.0 a query
+  may use a CALL { } subquery (a plain read, planned and checked like the rest) but never the call of a procedure; a
+  view of presentation diagram returns the rows of a graph (source, target, label, count, kind).
+
+graph:
+  scope_anchor_types: []
+  cardinality: single
+  id_pattern: views
+  default_owner: "role:steward"
+  always_review: true
+  replace: none
+
+node_types:
+  view:
+    description: >
+      A stored, read-only Cypher query with its declared parameters and presentation. run_view executes it after a
+      plan check; the frontend's explorer lists the views and shows their Cypher read-only (no free Cypher from the
+      frontend). Keyed by a slug in English: view:<slug>.
+    natural_key: { template: "view:{slug}", example: "view:process_bpmn", pattern: '^view:[a-z0-9][a-z0-9_-]{0,62}$' }
+    label_attribute: name
+    anchor: optional
+    anchor_types: [application]
+    gap: never
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name:         { type: string, required: true, max_length: 200, description: "Display name, in the language of the view." }
+      description:  { type: text, required: true, description: "What the view shows and how to read it, in the language of the view." }
+      cypher:       { type: text, required: true, description: "Read-only Cypher. Starts from an index seek on graph_id, anchor_ref or id (or on cross_graph_source or cross_graph_target); uses the parameters as $name; bounded with LIMIT. Never a writing clause, LOAD CSV or the call of a procedure (a CALL { } subquery is a plain read and is allowed)." }
+      parameters:   { type: "string[]", description: "Declared parameters, 'name:type' with type string, integer, boolean, anchor or graph; 'name:type?' is optional (bound to null when absent). Every $name of the query is declared here." }
+      presentation: { type: enum, values: [table, paths, map, diagram, bpmn], required: true, description: "table: rows; paths: task to code to table chains (node and link references); map: a bounded node map (200 nodes); diagram (since 1.1.0): rows source, target, label, count, kind, drawn as a graph of named things (applications, layers) and exported as Mermaid, run_view treating it as a table: one row per edge (source and target are the names of the two ends, label what the edge is, count how many links it sums up, kind the relation class of the links) and one row per node that has to show on its own (target null, label the display name, count the elements it holds, kind what the node is); bpmn: process ids drawn from the process producer's export." }
+      scope:        { type: enum, values: [anchor, graph, hub], required: true, description: "What the view reads: one anchor (an anchor parameter), one graph (a graph parameter), or a fixed hub-wide partition such as the anchors graph." }
+      language:     { type: string, description: "Language of name and description (BCP 47, 'en' when absent). Seed views are in English, client views in the client's language." }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:task="http://www.springframework.org/schema/task">
+    <bean id="loader" class="shop.billing.Loader"/>
+    <task:scheduled-tasks>
+        <task:scheduled ref="loader" method="reload" fixed-delay="60000"/>
+    </task:scheduled-tasks>
+    <bean id="closeDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+        <property name="jobClass" value="shop.billing.CloseJob"/>
+    </bean>
+    <bean id="closeTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="closeDetail"/>
+        <property name="cronExpression" value="0 0 1 * * ?"/>
+    </bean>
+</beans>

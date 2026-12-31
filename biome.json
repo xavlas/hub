@@ -1,0 +1,56 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!!**/codebasetest",
+      "!!**/node_modules",
+      "!!**/.codegraph",
+      "!!docs/design-candidates",
+      "!!producers/codegraph/test/fixtures",
+      "!!producers/descriptors/test/fixtures",
+      "!!fixtures/toy-webapp",
+      "!!frontend/public"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double"
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["server/src/contract/**", "docs/**"],
+      "formatter": {
+        "enabled": false
+      }
+    },
+    {
+      "includes": ["producers/web-ui/test/**", "producers/transaction-engine/test/**", "producers/batch/test/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noTemplateCurlyInString": "off"
+          }
+        }
+      }
+    }
+  ]
+}

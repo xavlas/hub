@@ -1,0 +1,407 @@
+# KanopAI ontology proposal: initiative 1.1.0 (docs/FDV-BRIEF.md, decisions 1, 2 and 4), a minor version of
+# initiative@1.0.0. Grammar: docs/DESIGN.md section 3.1. Draft for the Fast Design View chantier: the governance path
+# sends it to propose with enriches "initiative", then publishes it as catalog/initiative/1.1.0.yaml with
+# "proposal: <proposal key>" added. It refers to the ontologies process, web_ui, transaction_engine, technical and
+# database, all published.
+#
+# Publication: catalog/initiative/1.1.0.yaml is a copy of this draft, committed before the proposal path ran (the
+# session that wrote it has no hub); it receives its "proposal:" line once the product owner has run the proposal path
+# on a hub (docs/proposals/README.md, "Proposal 14: initiative 1.1.0").
+#
+# What 1.1.0 adds to 1.0.0, every 1.0.0 node type, link type and constraint being otherwise unchanged: the Fast Design
+# View of a target process. For each function (a task) of the target process of an application, the architect asks where
+# it anchors in the back end and what scenario realises it; the epics group the target steps and break down into user
+# stories. Three node types: anchoring_point (a dependency of a target function on the back end: a service, a procedure,
+# a rule, a table, an interface), epic and user_story. Six link types: anchors_on (the anchoring point to the legacy
+# element it depends on), equivalent_to (to the element of another application that covers it, or to an
+# unresolved_reference), concerns_step (to the task of the target process it serves), groups (an epic to the target
+# tasks it groups), breaks_down (an epic to its user stories) and delivers (a user story to what it builds).
+#
+# Versions: an initiative graph written in 1.0.0 stays in 1.0.0 until a replace submission migrates it (the kernel never
+# auto-approves a version change, ontology_version_change); a new initiative graph starts at 1.1.0.
+#
+# Evidence rules (the producer deposits evidence, the kernel derives the level; VISION 6.2, 6.3), as for the impacts of
+# 1.0.0:
+# - What the brief or the target process states is family document and targets the brief node of this graph,
+#   {element: {key: "brief:<reference>"}}, with the section in citation. Level hypothesis.
+# - What the agent found in the hub (the transaction engine, the data access, the technical graph of another
+#   application) is family inference, with a note saying which search or view found it. Level hypothesis. The three new
+#   node types resolve no evidence family of their own: document evidence resolves on the brief only.
+# - The architect's workshop confirms with human evidence (the person's key), citing the workshop answer. Until then
+#   every anchoring point, epic and user story stays at hypothesis.
+# - Gaps: the legacy element or the equivalent that the hub does not hold is an unresolved_reference with the name kept,
+#   and the anchors_on or equivalent_to link to it is a declared gap. An anchoring point whose coverage is none has no
+#   equivalent_to link at all: that is a finding, not a gap.
+kanopai_ontology: 1
+ontology: initiative
+version: 1.1.0
+status: published
+audience: [business, governance]
+description: >
+  One initiative of a transformation project: the business brief that asks for a change, the needs it states, the
+  impacts the change has on the existing applications (hypotheses on their screens, entry points, process steps,
+  transactions, checks, code and tables, until a workshop confirms them), the gates that let the initiative move on,
+  and the workshop sessions where its questions were put. One graph per project anchor (initiative/<project>), written
+  over time by several contributors (an agent assessing each version of the brief, the consultant recording workshops
+  and gates): submit pure deltas and retire with remove items; replace_scope "graph" exists only to migrate the graph
+  to a newer version of this ontology, and such a submission is reviewed. Search before create: needs and impacts are
+  restated by every assessment of a new version of the brief; find them first with find_elements and re-submit them
+  whole with your evidence added. Keys never hold a position: a need or an impact is keyed by a slug of its title,
+  a brief by its reference. Labels, statements and descriptions are in the client's language; keys, types and enum
+  values stay in English. Evidence: what the brief states is family document and targets the brief node of this graph
+  (document is resolvable: a document evidence that targets a URI is downgraded to inference), with the section in
+  citation; a match the agent made in the hub is inference; a workshop confirms with human evidence. Both cap the
+  impacts at hypothesis until a person confirms them. An element the brief names that the hub does not hold is an
+  unresolved_reference gap with the name kept, and the impact_on link to it is a declared gap. Traversal: from an
+  impact, concerns out (impact_on) to the elements it changes, then the neighbourhood of each element in its own graph
+  (view initiative_impact_perimeter); from an element of any graph, incoming concerns from impact_on finds the
+  initiatives that change it.
+  Since 1.1.0 an initiative also holds the Fast Design View of its target process: the anchoring points (for each
+  function of the target process, the back-end element it depends on, the equivalent that may already cover it in the
+  target-side application, the coverage and the scenario that realises it: port to the front, use an existing service,
+  extend a service, write a new service or procedure), the epics that group the target steps with their acceptance
+  criteria, and the user stories each epic breaks down into (screen, BFF, service, batch), each with its change kind and
+  complexity. An agent writes them from a confirmed initiative and a target process (views initiative_anchoring and
+  initiative_epics), every one at hypothesis on inference or document evidence; the architect's workshop confirms or
+  corrects them. Keys never hold a position: an anchoring point, an epic and a user story are keyed by a slug of their
+  title, the order of the epics is an attribute. An initiative written in 1.0.0 keeps its types; a graph migrates by a
+  reviewed replace.
+
+graph:
+  scope_anchor_types: [project]
+  cardinality: one_per_scope
+  id_pattern: "initiative/{project}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+type_groups:
+  part: [brief, need, impact, gate, anchoring_point, epic]
+
+# Holders for YAML merge keys; top-level keys starting with "x-" are ignored by the loader.
+x-element: &element
+  anchor: inherit
+  gap: never
+  form: []
+  fallback_keys: []
+  locator: []
+  label_attribute: title
+
+node_types:
+  initiative:
+    <<: *element
+    description: >
+      The initiative itself, one per graph: what the project changes and where it stands. Contains its briefs, needs,
+      impacts and gates.
+    natural_key: { template: "initiative:{project}", example: "initiative:order-tracking", pattern: '^initiative:[a-z0-9][a-z0-9._-]{0,62}$' }
+    attributes:
+      title:   { type: string, required: true, max_length: 300 }
+      summary: { type: text, description: "What the initiative changes and why, in a few sentences." }
+      sponsor: { type: string, description: "Who asks for it, as the brief names them." }
+      state:   { type: enum, values: [draft, assessed, approved, in_delivery, delivered, abandoned], required: true, description: "draft: the brief is being read; assessed: impacts, gaps and questions are written; approved: a gate let it into delivery." }
+
+  brief:
+    <<: *element
+    description: >
+      A version of the business brief of the initiative (the document that asks for the change). The target of every
+      document evidence of this graph; its version is the latest one read, earlier versions are in its history.
+    natural_key: { template: "brief:{reference}", example: "brief:BR-2026-014", pattern: '^brief:[A-Za-z0-9][A-Za-z0-9._-]*$' }
+    resolves_evidence: [document]
+    duplicate_check: true
+    locator: [file_name]
+    attributes:
+      reference: { type: string, required: true, description: "Reference as the brief gives it, else the file stem." }
+      title:     { type: string, required: true, max_length: 300 }
+      version:   { type: string, required: true, description: "Version of the brief read, as written." }
+      issued_on: { type: date }
+      authors:   { type: "string[]" }
+      file_name: { type: string, required: true, description: "File name of the brief as delivered (never its content)." }
+      sha256:    { type: string, volatile: true, description: "sha256 of the file read." }
+
+  need:
+    <<: *element
+    description: >
+      A business need the brief states: what the business wants and why, in its words. The impacts serve it.
+    natural_key: { template: "need:{norm(title)}", example: "need:track-order-status", pattern: '^need:[a-z0-9][a-z0-9-]*$' }
+    duplicate_check: true
+    attributes:
+      title:           { type: string, required: true, max_length: 300 }
+      statement:       { type: text, required: true, description: "The need as the brief states it." }
+      beneficiary:     { type: string, description: "Who benefits (a team, a customer segment, a role)." }
+      success_measure: { type: text, description: "How the brief says success is measured." }
+      priority:        { type: enum, values: [must, should, could, unknown] }
+
+  impact:
+    description: >
+      A change the initiative makes to the existing application, as a hypothesis: a screen to modify, a step to add,
+      a check to change, a table to extend. It concerns the elements it changes (impact_on) and serves a need. Read
+      from a brief it is a hypothesis; a workshop confirms or refutes it. An impact on one application carries that
+      application's anchor in anchor_ref.
+    natural_key: { template: "impact:{norm(title)}", example: "impact:order-list-shows-status", pattern: '^impact:[a-z0-9][a-z0-9-]*$' }
+    label_attribute: title
+    anchor: optional
+    anchor_types: [application]
+    gap: never
+    duplicate_check: true
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      title:       { type: string, required: true, max_length: 300 }
+      description: { type: text }
+      change_kind: { type: enum, values: [create, modify, remove, unknown], required: true }
+      layer:       { type: enum, values: [screen, process, rule, data, interface, batch, document, other], required: true, description: "What kind of element changes: a screen, a process step, a business rule (a check), data, an interface with another system, a batch, a document." }
+
+  gate:
+    <<: *element
+    description: >
+      A decision gate of the initiative: scoping, feasibility, design, build, acceptance or release. It examines needs
+      and impacts; its outcome is written by the person who decides, with human evidence.
+    natural_key: { template: "gate:{norm(title)}", example: "gate:feasibility", pattern: '^gate:[a-z0-9][a-z0-9-]*$' }
+    attributes:
+      title:      { type: string, required: true, max_length: 300 }
+      gate_kind:  { type: enum, values: [scoping, feasibility, design, build, acceptance, release, other], required: true }
+      planned_on: { type: date }
+      outcome:    { type: enum, values: [pending, passed, passed_with_conditions, failed, deferred], required: true }
+      decided_on: { type: date }
+      decided_by: { type: string, description: "Who decided, as the decision names them." }
+      conditions: { type: text, description: "The conditions of a passed_with_conditions outcome, or why it failed." }
+
+  anchoring_point:
+    description: >
+      A dependency of a function of the target process on the back end, as a hypothesis: the service, procedure, rule,
+      table or interface the function needs, with what already covers it on the target side and the scenario that
+      realises it. It concerns the target task it serves (concerns_step), the legacy element it depends on
+      (anchors_on) and, when there is one, the element of the target-side application that covers it (equivalent_to).
+      One anchoring point per dependency and per function: the same legacy element needed by two functions is two
+      anchoring points, told apart by their titles. An anchoring point on one application carries that application's
+      anchor in anchor_ref. Read from the hub it is a hypothesis; the architect's workshop confirms or corrects it.
+    natural_key: { template: "anchoring_point:{norm(title)}", example: "anchoring_point:cancel-order-checks-open-shipments", pattern: '^anchoring_point:[a-z0-9][a-z0-9-]*$' }
+    label_attribute: title
+    anchor: optional
+    anchor_types: [application]
+    gap: never
+    duplicate_check: true
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      title:     { type: string, required: true, max_length: 300 }
+      kind:      { type: enum, values: [service, procedure, rule, table, interface], required: true, description: "What the function depends on: a service, a stored or batch procedure, a business rule, a table, an interface with another system." }
+      coverage:  { type: enum, values: [full, partial, none, unknown], required: true, description: "How far the target side already covers it: full, partial, none, or unknown while the equivalent has not been looked for." }
+      scenario:  { type: enum, values: [port_to_front, existing_service, extend_service, new_service, new_procedure, unknown], required: true, description: "What realises it: port the logic to the front end, call an existing service, extend a service, write a new service, write a new procedure; unknown until the architect decides." }
+      rationale: { type: text, description: "Why this dependency, what was found and where, and why this scenario is proposed, in the client's language." }
+
+  epic:
+    <<: *element
+    description: >
+      A coherent group of target steps to deliver together, with its acceptance criteria. It groups the tasks of the
+      target process (groups) and breaks down into user stories (breaks_down). Ordered by its order attribute, never by
+      its key.
+    natural_key: { template: "epic:{norm(title)}", example: "epic:cancel-an-order-online", pattern: '^epic:[a-z0-9][a-z0-9-]*$' }
+    duplicate_check: true
+    attributes:
+      title:               { type: string, required: true, max_length: 300 }
+      description:         { type: text, description: "What the epic delivers, in the client's language." }
+      acceptance_criteria: { type: text, description: "The criteria that close the epic, one per line." }
+      order:               { type: integer, description: "Rank of the epic in the delivery, from 1." }
+
+  user_story:
+    <<: *element
+    description: >
+      A unit of delivery inside an epic: a screen, a back-for-front (BFF) endpoint, a service, a batch or something
+      else. It delivers (delivers) the target step, the screen or entry point or the transaction-engine element it
+      builds or changes, and the complexity is the architect's estimate: S, M, C (complex) or VC (very complex).
+    natural_key: { template: "user_story:{norm(title)}", example: "user_story:cancel-button-on-the-order-page", pattern: '^user_story:[a-z0-9][a-z0-9-]*$' }
+    duplicate_check: true
+    attributes:
+      title:       { type: string, required: true, max_length: 300 }
+      kind:        { type: enum, values: [screen, bff, service, batch, other], required: true }
+      change_kind: { type: enum, values: [create, modify, impact], required: true, description: "create: new; modify: an existing element changes; impact: unchanged itself but affected by the change (to retest)." }
+      complexity:  { type: enum, values: [S, M, C, VC, unknown], description: "The architect's estimate; absent until estimated, unknown when it cannot be told yet." }
+      description: { type: text, description: "What the story builds, in the client's language." }
+
+  unresolved_reference:
+    description: >
+      A name the brief cites that resolves to nothing in the graphs searched: a screen, a step, a transaction, a table,
+      an application the hub does not hold. Always a gap (unresolved_target; external_dependency for a system outside
+      the hub). The impact_on link that cites it is declared a gap too, so the gap list is the list of names to find.
+    natural_key: { template: "unresolved:{expected_kind}:{name}", example: "unresolved:screen:order tracking page", pattern: '^unresolved:(screen|entry_point|process|task|transaction|check|rule|class|table|column|application|external_system|other):.+$' }
+    anchor: inherit
+    gap: always
+    label_attribute: name
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name:            { type: string, required: true, description: "As written in the brief." }
+      expected_kind:   { type: enum, values: [screen, entry_point, process, task, transaction, check, rule, class, table, column, application, external_system, other], required: true }
+      searched_graphs: { type: "string[]", description: "Graphs searched before declaring the gap." }
+      hint:            { type: text, description: "What the brief says about it, in a few words." }
+
+link_types:
+  contains:
+    class: contains
+    description: The initiative holds this brief, need, impact, gate, anchoring point or epic.
+    source: [initiative]
+    target: ["@part"]
+    gap: never
+
+  serves:
+    class: implements
+    description: The impact realizes (part of) this need.
+    source: [impact]
+    target: [need]
+    gap: never
+
+  impact_on:
+    class: concerns
+    description: >
+      The impact changes this element of another graph: a template or entry point (web_ui), a transaction, step,
+      check or action (transaction_engine), a process step (process), a screen, rule or requirement (functional), a
+      class or method (technical), a table or column (database), a data access (data_access), or a whole application
+      or external system (anchors). An element the hub does not hold is an unresolved_reference, and the link is a
+      declared gap.
+    source: [impact]
+    target: ["web_ui/*", "transaction_engine/*", "process/*", "functional/*", "technical/*", "database/*",
+             "data_access/*", "anchors/application", "anchors/external_system", unresolved_reference]
+    gap: allowed
+    typical: ["impact->web_ui/template", "impact->web_ui/entry_point", "impact->transaction_engine/check",
+              "impact->process/task", "impact->database/table", "impact->database/column", "impact->unresolved_reference"]
+    attributes:
+      basis: { type: string, description: "How the element was found (the brief section that names it, the search or the view that matched it)." }
+
+  examines:
+    class: concerns
+    description: The gate examines this need, impact, brief, anchoring point or epic (a design gate examines the epics and the anchoring points).
+    source: [gate]
+    target: [need, impact, brief, anchoring_point, epic]
+    gap: never
+
+  gate_order:
+    class: precedes
+    description: The source gate comes before the target gate.
+    source: [gate]
+    target: [gate]
+    gap: never
+
+  targets:
+    class: concerns
+    description: >
+      The initiative or the need aims at this target process of the process graph of an application (a process with
+      target true); the view process_target_coverage compares it with the as-is process.
+    source: [initiative, need]
+    target: ["process/process"]
+    gap: never
+
+  discussed_in:
+    class: concerns
+    description: >
+      The initiative, a need, an impact, a gate, an anchoring point, an epic or a user story was discussed in this workshop session, question or answer (the
+      initiative's workshops). Stored here because workshop@1.0.0 questions cannot point to the elements of this
+      graph: the answer's text, its question and the human evidence deposited on the element tell what was decided.
+    source: [initiative, need, impact, gate, anchoring_point, epic, user_story]
+    target: ["workshop/session", "workshop/question", "workshop/answer"]
+    gap: never
+
+  anchors_on:
+    class: concerns
+    description: >
+      The anchoring point depends on this element of the legacy application: a transaction, step, check or action
+      (transaction_engine), a class, method or file (technical), a table or column (database), a template or entry
+      point (web_ui). An element the architect names that the hub does not hold is an unresolved_reference, and the
+      link is a declared gap.
+    source: [anchoring_point]
+    target: ["transaction_engine/*", "technical/*", "database/*", "web_ui/*", unresolved_reference]
+    gap: allowed
+    typical: ["anchoring_point->transaction_engine/transaction", "anchoring_point->transaction_engine/step",
+              "anchoring_point->transaction_engine/check", "anchoring_point->database/table",
+              "anchoring_point->technical/method", "anchoring_point->web_ui/entry_point",
+              "anchoring_point->unresolved_reference"]
+    attributes:
+      basis: { type: string, description: "How the element was found (the search or the view that matched it, the document section that names it)." }
+
+  equivalent_to:
+    class: concerns
+    description: >
+      The element of the target side that already covers the anchoring point, in the technical graph of another
+      application (a class, a method, a route); or an unresolved_reference when the equivalent is expected but the hub
+      does not hold it (a declared gap). An anchoring point whose coverage is none has no such link.
+    source: [anchoring_point]
+    target: ["technical/*", unresolved_reference]
+    gap: allowed
+    typical: ["anchoring_point->technical/method", "anchoring_point->technical/class", "anchoring_point->technical/route",
+              "anchoring_point->unresolved_reference"]
+    attributes:
+      basis: { type: string, description: "How the equivalent was found, and what part of the dependency it leaves uncovered when coverage is partial." }
+
+  concerns_step:
+    class: concerns
+    description: The anchoring point serves this task of the target process (a process flagged target in the process graph of an application).
+    source: [anchoring_point]
+    target: ["process/task"]
+    gap: never
+    typical: ["anchoring_point->process/task"]
+
+  groups:
+    class: contains
+    description: The epic groups this task of the target process.
+    source: [epic]
+    target: ["process/task"]
+    gap: never
+    typical: ["epic->process/task"]
+
+  breaks_down:
+    class: contains
+    description: The epic breaks down into this user story.
+    source: [epic]
+    target: [user_story]
+    gap: never
+    typical: ["epic->user_story"]
+
+  delivers:
+    class: implements
+    description: >
+      The user story builds or changes this task of the target process, screen template or entry point (web_ui), or
+      element of the transaction engine (a transaction, step, check or action).
+    source: [user_story]
+    target: ["process/task", "web_ui/template", "web_ui/entry_point", "transaction_engine/*"]
+    gap: never
+    typical: ["user_story->process/task", "user_story->web_ui/template", "user_story->web_ui/entry_point",
+              "user_story->transaction_engine/transaction", "user_story->transaction_engine/step"]
+
+constraints:
+  - id: parts_are_in_the_initiative
+    kind: node_has_link_of_class
+    node_types: ["@part"]
+    class: contains
+    direction: in
+    description: Every brief, need, impact and gate is held by the initiative.
+  - id: impacts_serve_a_need
+    kind: node_has_link_of_class
+    node_types: [impact]
+    class: implements
+    direction: out
+    description: Every impact serves at least one need of the brief.
+  - id: impacts_are_located
+    kind: node_has_link_of_class
+    node_types: [impact]
+    class: concerns
+    direction: out
+    description: Every impact names at least one element it changes (impact_on), or a declared gap to an unresolved_reference.
+  - id: impact_targets_resolved_or_gap
+    kind: link_target_resolved_or_gap
+    link_types: [impact_on]
+    description: Every element an impact changes resolves to an active node, or the link is a declared gap. A violation is an element a re-index or a replace removed since the assessment.
+  - id: anchoring_points_are_located
+    kind: node_has_link_of_class
+    node_types: [anchoring_point]
+    class: concerns
+    direction: out
+    description: Every anchoring point names the target task it serves or the legacy element it depends on (concerns_step, anchors_on), or a declared gap to an unresolved_reference.
+  - id: user_stories_are_in_an_epic
+    kind: node_has_link_of_class
+    node_types: [user_story]
+    class: contains
+    direction: in
+    description: Every user story is broken down from an epic.

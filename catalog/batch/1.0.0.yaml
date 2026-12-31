@@ -1,0 +1,186 @@
+# KanopAI ontology: batch 1.0.0 (docs/AGENTIC-SETUP-DESIGN.md section 3; decisions 32.14 and L2.4).
+# Grammar: docs/DESIGN.md section 3.1.
+#
+# What starts the code of an application other than an HTTP request: scheduled jobs, message consumers, command-line
+# starts, and the message channels between the parts of a platform. A message consumer is a start point whose trigger
+# is a queue: one reader (producers/batch) writes the start points and the channels, so there is no handover.
+#
+# The chain a reader of the hub follows (producers/elevation, view requests):
+#   sender code  -publishes_to->  channel  <-listens_to-  start_point  <-code_implements-  consumer code
+#   scheduled or command code  -code_implements->  start_point  (the same direction as web_ui's code_implements,
+#   so that "what does this start run" is one incoming implements hop, from a start point as from an entry point)
+#   an OFBiz job: transaction_engine/transaction  -code_implements->  start_point (the service the job runs)
+#
+# Evidence rules (the producer deposits evidence, the kernel derives the level; VISION 6.2, 6.3):
+# - What the deterministic reader reads in the code and the configuration files (an annotation, a template call, an
+#   interface implemented, a data record, a crontab line, a CronJob manifest) cites its shared tool evidence: asserted.
+#   A channel name read from a literal, from a constant of the repository or from a configuration file the reader
+#   resolved (${...}) is asserted, the file cited in name_source.
+# - A link whose source or channel the reader inferred (a sender recognised by the name of its variable only, a
+#   channel name read from the default after ':' of a placeholder) cites the inference evidence ("<uri>#guess"):
+#   hypothesis.
+# - Gaps: a channel name computed at run time, a class or a service that no graph holds, a schedule the repository
+#   does not hold, a file the reader recognises and cannot read. The name is kept on an unresolved_reference, and the
+#   link that would have pointed to the real thing is a declared gap. An absence is never silent.
+kanopai_ontology: 1
+ontology: batch
+version: 1.0.0
+status: published
+audience: technical
+description: >
+  The start points of the code of one application and one repository that are not HTTP requests, and the message
+  channels its parts talk through. A start point is a scheduled job (Spring @Scheduled, Quartz, a crontab line, a
+  Kubernetes CronJob, a job declared as data as OFBiz does), a message consumer (@RabbitListener, @KafkaListener,
+  @JmsListener: trigger queue), a command (CommandLineRunner, ApplicationRunner, a script that starts a class) or a
+  main method. A channel is a queue, a topic or an exchange of a broker, one node per name for the whole platform,
+  shared by every part. Links: code_implements from the code (a technical method or class, or for an OFBiz job the
+  transaction_engine transaction of the service it runs) to the start point; listens_to from a consumer start point to
+  its channel; publishes_to from the sending code to the channel. Every element carries the application (or the
+  shared library) its file belongs to, from the map of the platform's parts. One graph per scope
+  (batch/<application>), replaced as a whole by its reader (replace_scope "graph"). What the reader recognises and
+  cannot read (a name computed at run time, a schedule outside the repository) is an unresolved_reference gap with
+  the name kept. Traversal: from a channel, incoming publishes_to to the senders and incoming listens_to to the
+  consumers, then incoming implements to their code, then depends_on through the technical and data_access graphs.
+
+graph:
+  scope_anchor_types: [application, repository]
+  cardinality: one_per_scope
+  id_pattern: "batch/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+x-placed: &placed
+  application: { type: string, description: "The application (part slug) the declaring file belongs to, from the map of the platform's parts; absent when the map is empty or the file is under no part." }
+  library:     { type: string, description: "The shared library (part slug) the declaring file belongs to, instead of an application." }
+
+node_types:
+  start_point:
+    description: >
+      Something that starts code of the application without an HTTP request. trigger says what starts it: schedule (a
+      time), queue (a message), command (a run of the program or of a script), main (a main method), job (a job record
+      of the application's own scheduler, such as an OFBiz JobSandbox). framework says how it is declared. The code it
+      runs points to it with code_implements. A start point whose schedule or code the repository does not hold is a
+      declared gap (the start exists, what it needs is not read).
+    natural_key: { template: "start_point:{trigger}:{path}#{name}[~n]", example: "start_point:queue:delivery/src/main/java/delivery/mq/RabbitReceive.java#RabbitReceive.process", pattern: '^start_point:(schedule|queue|command|main|job):.+#.+$' }
+    anchor: inherit
+    gap: allowed
+    label_attribute: name
+    resolves_evidence: [configuration]
+    form: []
+    fallback_keys:
+      - [framework, name]
+    locator: [path, first_line]
+    attributes:
+      <<: *placed
+      name:         { type: string, required: true, description: "Class.method for code, the job id or name for a job record, the CronJob name, the script and the class it starts." }
+      trigger:      { type: enum, values: [schedule, queue, command, main, job], required: true }
+      framework:    { type: enum, values: [spring_scheduled, quartz, spring_task_xml, cron, kubernetes_cronjob, rabbit, kafka, jms, command_line_runner, application_runner, script, ofbiz_job, ofbiz_startup, main], required: true }
+      schedule:     { type: string, description: "The cron expression, rate or delay as written (fixedRate=5000), resolved when it was a placeholder; for a job record its recurrence (MINUTELY x2) or temporal expression id." }
+      channel_name: { type: string, description: "For a consumer, the channel names it listens to, comma-separated as resolved." }
+      command:      { type: string, description: "For a crontab line, a CronJob or a script: the command as written (at most 500 characters)." }
+      service:      { type: string, description: "For a job record: the service it runs." }
+      path:         { type: string, required: true, description: "File that declares the start point, relative to the repository root." }
+      first_line:   { type: integer, volatile: true, description: "Line of the declaration (citation)." }
+
+  channel:
+    description: >
+      A queue, a topic or an exchange of a message broker, named as the code or the configuration names it. One node
+      per broker and name for the whole platform: the senders of every part publish to it and the consumers of every
+      part listen to it, so the link between two parts is read through it. declared_in lists the files that declare
+      it (a Queue bean, a NewTopic), when there are some.
+    natural_key: { template: "channel:{broker}:{name}", example: "channel:rabbitmq:email", pattern: '^channel:(rabbitmq|kafka|jms|other):.+$' }
+    anchor: inherit
+    gap: never
+    label_attribute: name
+    resolves_evidence: [configuration]
+    form: []
+    fallback_keys: []
+    locator: [declared_in]
+    attributes:
+      name:        { type: string, required: true, description: "The resolved name." }
+      broker:      { type: enum, values: [rabbitmq, kafka, jms, other], required: true }
+      kind:        { type: enum, values: [queue, topic, exchange, destination], required: true, description: "destination when JMS does not say whether it is a queue or a topic." }
+      declared_in: { type: "string[]", volatile: true, description: "path:line of the declarations read (at most 8)." }
+      name_source: { type: string, description: "Where the name was read when not a literal: the constant (Class.field) or the configuration file and key." }
+
+  unresolved_reference:
+    description: >
+      A name the reader read and could not resolve: a channel name computed at run time (expected_kind channel), a
+      class or file whose code no technical graph holds (code), a service no transaction_engine graph holds (service),
+      a schedule the repository does not hold (schedule), a file it recognises and cannot read (file). Always a gap;
+      the link that would have pointed to the real thing points to it and is declared a gap too.
+    natural_key: { template: "unresolved:{expected_kind}:{name}", example: "unresolved:channel:topicFor(order)", pattern: '^unresolved:(channel|code|service|schedule|file):.+$' }
+    anchor: inherit
+    gap: always
+    label_attribute: name
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name:          { type: string, required: true, description: "As written in the code or the configuration (an expression, a class name, a service name, a path)." }
+      expected_kind: { type: enum, values: [channel, code, service, schedule, file], required: true }
+      searched:      { type: "string[]", description: "What was searched before declaring the gap." }
+      occurrences:   { type: integer, volatile: true }
+      hint:          { type: text, description: "Why the reader could not resolve it." }
+
+link_types:
+  code_implements:
+    class: implements
+    gap: allowed
+    locator: [first_line]
+    description: >
+      This code runs when the start point fires: the annotated method, the run method of a runner, the execute method
+      of a Quartz job, the main method a script names, the method a Spring XML task names, or for an OFBiz job the
+      service (transaction_engine/transaction) it runs. Stored from the code to the start point, as code_implements in
+      web_ui, so that "what does this start run" is one incoming implements hop. Code no graph holds is an
+      unresolved_reference and the link a declared gap.
+    source: ["technical/method", "technical/function", "technical/class", "technical/file", "transaction_engine/transaction", unresolved_reference]
+    target: [start_point]
+    typical: ["technical/method->start_point", "transaction_engine/transaction->start_point", "unresolved_reference->start_point"]
+    attributes:
+      first_line: { type: integer, volatile: true, description: "Line of the code in its file (citation)." }
+
+  listens_to:
+    class: depends_on
+    gap: allowed
+    locator: []
+    description: >
+      This consumer start point receives the messages of the channel. A name computed at run time ends on an
+      unresolved_reference (expected_kind channel) and the link is a declared gap.
+    source: [start_point]
+    target: [channel, unresolved_reference]
+    typical: ["start_point->channel", "start_point->unresolved_reference"]
+    attributes: {}
+
+  publishes_to:
+    class: depends_on
+    gap: allowed
+    locator: [first_line, sites]
+    description: >
+      This code sends messages to the channel (RabbitTemplate or AmqpTemplate convertAndSend, KafkaTemplate send, a
+      ProducerRecord, JmsTemplate convertAndSend or send). The source is the innermost technical method holding the
+      call, else the file node. A name computed at run time ends on an unresolved_reference (expected_kind channel)
+      and the link is a declared gap.
+    source: ["technical/method", "technical/function", "technical/class", "technical/file", unresolved_reference]
+    target: [channel, unresolved_reference]
+    typical: ["technical/method->channel", "technical/method->unresolved_reference"]
+    attributes:
+      mechanisms:  { type: "string[]", required: true, description: "rabbit_template, kafka_template, producer_record, jms_template." }
+      occurrences: { type: integer, required: true, volatile: true }
+      first_line:  { type: integer, volatile: true }
+      sites:       { type: "string[]", volatile: true, description: "Up to 8 occurrences 'path:line'." }
+      application: { type: string, description: "The application of the sending file." }
+      library:     { type: string, description: "The shared library of the sending file." }
+
+constraints:
+  - id: start_points_have_code
+    kind: node_has_link_of_class
+    node_types: [start_point]
+    class: implements
+    direction: in
+    description: Every start point has the code (or the service) it runs, or a declared gap from an unresolved_reference.
+  - id: channels_resolved_or_gap
+    kind: link_target_resolved_or_gap
+    link_types: [listens_to, publishes_to]
+    description: Every channel a consumer listens to or a sender publishes to resolves to a channel node, or the link is a declared gap.

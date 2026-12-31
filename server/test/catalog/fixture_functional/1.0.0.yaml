@@ -1,0 +1,60 @@
+# Test fixture of the VISION 10 re-index scenario (docs/DESIGN.md 12.3). Grammar: docs/DESIGN.md section 3.1.
+# It never leaves server/test/catalog/: the tests load it next to catalog/ with catalogFromFiles.
+kanopai_ontology: 1
+ontology: fixture_functional
+version: 1.0.0
+status: published
+description: >
+  Test fixture: the business rules of one application, each realised by technical callables of the
+  application's technical graph. The links live in this graph and point to the technical graph.
+
+graph:
+  scope_anchor_types: [application]
+  cardinality: one_per_scope
+  id_pattern: "functional/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+node_types:
+  rule:
+    description: A business rule of the application.
+    anchor: optional
+    anchor_types: [application]
+    gap: allowed
+    label_attribute: name
+    natural_key: { template: "rule:{id}", example: "rule:R1", pattern: "^rule:[A-Za-z0-9_.-]+$" }
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name: { type: string, required: true }
+      statement: { type: text }
+
+link_types:
+  implements_rule:
+    class: implements
+    description: A technical callable realises the rule.
+    source: ["technical/@callable"]
+    target: [rule]
+    gap: never
+  rule_concerns:
+    class: concerns
+    description: The rule concerns an external system of the anchor registry (or its unresolved_anchor stand-in).
+    source: [rule]
+    target: ["anchors/external_system"]
+    gap: never
+  rules_conflict:
+    class: contradicts
+    description: The two rules cannot both hold (VISION 5.3).
+    source: [rule]
+    target: [rule]
+    gap: never
+
+constraints:
+  - id: rules_are_implemented
+    kind: node_has_link_of_class
+    node_types: [rule]
+    class: implements
+    direction: in
+    description: Every rule is realised by something technical.

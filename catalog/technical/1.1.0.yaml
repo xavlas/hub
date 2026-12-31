@@ -1,0 +1,287 @@
+# KanopAI catalog: technical 1.1.0, a minor version of technical@1.0.0 (docs/KERNEL-FRESHNESS-BRIEF.md, point 1).
+# Grammar: docs/DESIGN.md section 3.1. Mapping from the CodeGraph SQLite schema: section 8.
+#
+# What 1.1.0 adds to 1.0.0, every 1.0.0 type, attribute, link type and constraint being otherwise unchanged:
+# - the symbol attribute body_hash (string, optional, volatile): a fingerprint of the symbol's body computed by the
+#   producer (lines start_line..end_line, whitespace and blank lines ignored, sha256, 24 hex characters);
+# - "fingerprint: body_hash" on every symbol type and "fingerprint: content_hash" on file: when the stored and the new
+#   value both exist and differ, the kernel marks the links of other graphs to the node derived, cause code_changed
+#   ("to review"), without counting them as breaks.
+# Migration of a 1.0.0 graph: its next reader run at 1.1.0, reviewed once for ontology_version_change; every symbol is
+# rewritten once without an event and no link is flagged (no fingerprint before). Body changes flag from the next run.
+kanopai_ontology: 1
+ontology: technical
+version: 1.1.0
+status: published
+description: >
+  Technical graph of one application and one repository, produced by CodeGraph 1.6.2
+  (SQLite schema 11, extraction 27) and frozen as is: one node type per CodeGraph node kind,
+  one link type per CodeGraph edge kind, plus gap types for what CodeGraph could not resolve
+  or read. A graph of this ontology is replaced as a whole on every re-index
+  (replace_scope "graph"). Every link of this ontology joins two nodes of the same graph:
+  a technical graph never contains a link to another application (VISION 4.3).
+  Natural keys are composed by the producer: "<kind>:<file_path>#<qualified_name>" for symbols,
+  with "~<n>" appended for the n-th further symbol that shares kind, file and qualified name
+  (C++ overloads), ordered by position in the file; "file:<path>" for files;
+  "unresolved:<reference_name>" for names CodeGraph saw but could not resolve.
+  Line numbers and the CodeGraph id are citations stored as attributes, never identity.
+  Evidence: CodeGraph's run is "tool" evidence (level asserted); references resolved by name
+  matching below confidence 0.6, fuzzy matching or heuristic synthesis are "inference"
+  (level hypothesis).
+
+graph:
+  scope_anchor_types: [application, repository]
+  cardinality: one_per_scope
+  id_pattern: "technical/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+type_groups:
+  symbol: [module, class, struct, interface, trait, protocol, function, method, property, field, variable,
+           constant, enum, enum_member, type_alias, namespace, parameter, import, export, route, component, union]
+  code: ["@symbol", file]
+  type_like: [class, struct, interface, trait, protocol, enum, union, type_alias]
+  callable: [function, method, route, component]
+  container: [file, module, namespace, class, struct, interface, trait, protocol, enum, union, function, method, component]
+
+# Holders for YAML merge keys; top-level keys starting with "x-" are ignored by the loader.
+x-symbol-attributes: &symbol_attributes
+  name:            { type: string, required: true, description: "Short name as CodeGraph gives it." }
+  qualified_name:  { type: string, required: true, description: "Qualified name (Class::member, package.Class.member)." }
+  file_path:       { type: string, required: true, description: "Path of the declaring file, relative to the repository root, with '/' separators." }
+  language:        { type: string, required: true, description: "cpp, c, java, typescript, javascript, python, ... as CodeGraph gives it." }
+  key_ordinal:     { type: integer, description: "n of the '~n' natural-key suffix; absent for the first symbol of its (kind, file, qualified name)." }
+  signature:       { type: string, description: "Empty for most C and C++ symbols in CodeGraph 1.6.2." }
+  return_type:     { type: string }
+  visibility:      { type: string, description: "public, protected, private, or absent." }
+  is_exported:     { type: boolean }
+  is_async:        { type: boolean }
+  is_static:       { type: boolean }
+  is_abstract:     { type: boolean }
+  decorators:      { type: "string[]" }
+  type_parameters: { type: "string[]" }
+  docstring:       { type: text, max_length: 4000, description: "Truncated to 4000 characters. Latin-1 sources show U+FFFD here." }
+  start_line:      { type: integer, required: true, volatile: true, description: "First line of the declaration. A citation, never identity." }
+  end_line:        { type: integer, required: true, volatile: true }
+  start_column:    { type: integer, volatile: true }
+  end_column:      { type: integer, volatile: true }
+  codegraph_id:    { type: string, required: true, volatile: true, description: "CodeGraph node id, kind:sha256(file:kind:name:start_line); changes on every line shift." }
+  body_hash:       { type: string, volatile: true, description: "Fingerprint of the body: lines start_line..end_line trimmed, blank lines dropped, joined by newlines, sha256, first 24 hex characters. Absent when the producer could not read the file CodeGraph read." }
+
+x-symbol: &symbol
+  anchor: inherit
+  gap: never
+  label_attribute: qualified_name
+  resolves_evidence: [code]
+  natural_key:
+    template: "{kind}:{file_path}#{qualified_name}[~{n}]"
+    example: "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+  form: [signature, return_type, visibility, is_static, is_abstract, is_async, type_parameters]
+  fingerprint: body_hash
+  fallback_keys:
+    - [qualified_name]
+    - [file_path, start_line]
+  locator: [file_path, start_line, end_line]
+  attributes: *symbol_attributes
+
+x-edge-attributes: &edge_attributes
+  occurrences:        { type: integer, required: true, volatile: true, description: "Number of CodeGraph edge rows (call sites) merged into this link." }
+  strong_occurrences: { type: integer, required: true, volatile: true, description: "Occurrences resolved deterministically: provenance not heuristic, resolvedBy not fuzzy, and confidence absent or >= 0.6." }
+  max_confidence:     { type: number, description: "Highest CodeGraph metadata.confidence among the occurrences; absent for structural edges." }
+  min_confidence:     { type: number }
+  resolved_by:        { type: "string[]", description: "Distinct CodeGraph metadata.resolvedBy values among the occurrences." }
+  provenance:         { type: string, description: "'heuristic' when at least one occurrence was synthesized by CodeGraph." }
+  first_line:         { type: integer, volatile: true, description: "First occurrence line in the source file (citation)." }
+  sites:              { type: "string[]", volatile: true, description: "Up to 8 occurrences 'line:col' in the source file (citations)." }
+
+x-edge: &edge
+  source: ["@code"]
+  target: ["@code"]
+  gap: never
+  locator: [first_line, sites]
+  attributes: *edge_attributes
+
+x-unresolved-attributes: &unresolved_attributes
+  reference_kind: { type: string, required: true, description: "CodeGraph unresolved_refs.reference_kind." }
+  occurrences:    { type: integer, required: true, volatile: true, description: "Number of unresolved_refs rows merged into this link." }
+  first_line:     { type: integer, volatile: true }
+  sites:          { type: "string[]", volatile: true, description: "Up to 8 occurrences 'line:col' (citations)." }
+  candidates:     { type: "string[]", description: "CodeGraph candidates, at most 10 (always empty in 1.6.2 on pilot)." }
+
+x-unresolved: &unresolved
+  source: ["@code"]
+  target: [unresolved_reference]
+  gap: always
+  locator: [first_line, sites]
+  attributes: *unresolved_attributes
+
+node_types:
+  file:
+    description: >
+      A source file seen by CodeGraph. A file CodeGraph could not read (size_exceeded, parse_error)
+      is a declared gap of reason unsupported_format or parse_failure: it exists, its content is not represented.
+    anchor: inherit
+    gap: allowed
+    label_attribute: path
+    resolves_evidence: [code, configuration]
+    natural_key: { template: "file:{path}", example: "file:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp" }
+    form: []
+    fingerprint: content_hash
+    fallback_keys:
+      - [content_hash]
+    locator: [path]
+    attributes:
+      path:         { type: string, required: true, description: "Path relative to the repository root." }
+      language:     { type: string, required: true }
+      content_hash: { type: string, required: true, volatile: true, description: "sha256 of the file read as UTF-8 by CodeGraph." }
+      size:         { type: integer, volatile: true }
+      node_count:   { type: integer, volatile: true }
+      generated:    { type: boolean, description: "CodeGraph flags the file as generated code." }
+      index_errors: { type: "string[]", description: "CodeGraph error codes for this file (size_exceeded, parse_error)." }
+      codegraph_id: { type: string, volatile: true, description: "CodeGraph file id ('file:' + path); absent when CodeGraph produced no file node." }
+
+  module:      { <<: *symbol, description: "A module." }
+  class:       { <<: *symbol, description: "A class. Many pilot C++ classes have no class node: their export macro defeats the C++ grammar; their methods are contained by the file." }
+  struct:      { <<: *symbol, description: "A struct." }
+  interface:   { <<: *symbol, description: "An interface." }
+  trait:       { <<: *symbol, description: "A trait." }
+  protocol:    { <<: *symbol, description: "A protocol." }
+  function:    { <<: *symbol, description: "A free function." }
+  method:      { <<: *symbol, description: "A method, including out-of-line C++ definitions (qualified name Class::method)." }
+  property:    { <<: *symbol, description: "A property." }
+  field:       { <<: *symbol, description: "A field." }
+  variable:    { <<: *symbol, description: "A variable." }
+  constant:    { <<: *symbol, description: "A constant." }
+  enum:        { <<: *symbol, description: "An enumeration." }
+  enum_member: { <<: *symbol, description: "An enumeration member." }
+  type_alias:  { <<: *symbol, description: "A type alias (typedef, using)." }
+  namespace:   { <<: *symbol, description: "A namespace or package." }
+  parameter:   { <<: *symbol, description: "A parameter." }
+  import:      { <<: *symbol, description: "One import or #include statement; name and qualified name are the imported text." }
+  export:      { <<: *symbol, description: "An export statement." }
+  route:       { <<: *symbol, description: "A framework route (HTTP or UI)." }
+  component:   { <<: *symbol, description: "A UI component." }
+  union:       { <<: *symbol, description: "A union." }
+
+  unresolved_reference:
+    description: >
+      A name the code refers to that CodeGraph could not resolve to a symbol of this repository.
+      Always a gap. Reason external_dependency when no symbol of the repository has this short name
+      (C library, MFC, JDK, third-party code: outside the indexed perimeter); reason unresolved_target
+      when a symbol with this short name exists but CodeGraph could not tell which one is meant.
+    anchor: inherit
+    gap: always
+    label_attribute: reference_name
+    natural_key: { template: "unresolved:{reference_name}", example: "unresolved:strcmp" }
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      reference_name:         { type: string, required: true, description: "The unresolved name as written (may be qualified)." }
+      name_tail:              { type: string, description: "Last segment of the name." }
+      reference_kinds:        { type: "string[]", required: true, description: "Distinct reference kinds under which the name was seen." }
+      languages:              { type: "string[]" }
+      declared_in_repository: { type: boolean, required: true, description: "True when some symbol of the repository has name_tail as its short name." }
+      occurrences:            { type: integer, required: true, volatile: true, description: "Number of unresolved_refs rows with this name." }
+      referencing_symbols:    { type: integer, required: true, volatile: true, description: "Number of distinct symbols that refer to this name." }
+
+link_types:
+  contains:
+    <<: *edge
+    class: contains
+    description: "CodeGraph 'contains': structural containment (file contains class, class contains method)."
+    typical: ["@container->@symbol"]
+  calls:
+    <<: *edge
+    class: depends_on
+    description: "CodeGraph 'calls': the source calls the target."
+    typical: ["@callable->@callable", "file->@callable", "variable->@callable", "field->@callable", "property->@callable"]
+  imports:
+    <<: *edge
+    class: depends_on
+    description: "CodeGraph 'imports': the source imports or includes the target."
+    typical: ["file->@code", "namespace->@code", "module->@code"]
+  exports:
+    <<: *edge
+    class: depends_on
+    description: "CodeGraph 'exports': a module needs what it exports."
+    typical: ["file->@code", "module->@code"]
+  extends:
+    <<: *edge
+    class: depends_on
+    description: "CodeGraph 'extends': inheritance. A subtype does not work without its base, so the class is depends_on."
+    typical: ["@type_like->@type_like"]
+  implements:
+    <<: *edge
+    class: implements
+    description: "CodeGraph 'implements': the source realises the target interface."
+    typical: ["@type_like->@type_like"]
+  references:
+    <<: *edge
+    class: depends_on
+    description: "CodeGraph 'references': the source refers to the target (value, type or function reference)."
+  type_of:
+    <<: *edge
+    class: depends_on
+    description: "CodeGraph 'type_of': the declared type of the source is the target."
+    typical: ["@symbol->@type_like"]
+  returns:
+    <<: *edge
+    class: depends_on
+    description: "CodeGraph 'returns': the source returns the target type."
+    typical: ["@callable->@type_like"]
+  instantiates:
+    <<: *edge
+    class: depends_on
+    description: "CodeGraph 'instantiates': the source creates an instance of the target."
+    typical: ["@code->@type_like", "@code->method"]
+  overrides:
+    <<: *edge
+    class: implements
+    description: "CodeGraph 'overrides': the source realises the member it overrides."
+    typical: ["@callable->@callable", "property->property", "field->field"]
+  decorates:
+    <<: *edge
+    class: depends_on
+    description: "CodeGraph 'decorates': source = decorated element, target = decorator or annotation; the decorated element depends on it."
+  navigates:
+    <<: *edge
+    class: depends_on
+    description: "CodeGraph 'navigates': a screen transition from the code that pushes a route to the route or screen."
+    typical: ["@callable->route", "@callable->component", "component->route"]
+
+  unresolved_calls:        { <<: *unresolved, class: depends_on, description: "An unresolved 'calls' reference. Always a gap." }
+  unresolved_imports:      { <<: *unresolved, class: depends_on, description: "An unresolved 'imports' reference (for example an #include of a header outside the repository). Always a gap." }
+  unresolved_exports:      { <<: *unresolved, class: depends_on, description: "An unresolved 'exports' reference. Always a gap." }
+  unresolved_extends:      { <<: *unresolved, class: depends_on, description: "An unresolved base type. Always a gap." }
+  unresolved_implements:   { <<: *unresolved, class: implements, description: "An unresolved implemented interface. Always a gap." }
+  unresolved_references:   { <<: *unresolved, class: depends_on, description: "An unresolved 'references' reference. Always a gap." }
+  unresolved_type_of:      { <<: *unresolved, class: depends_on, description: "An unresolved declared type. Always a gap." }
+  unresolved_returns:      { <<: *unresolved, class: depends_on, description: "An unresolved return type. Always a gap." }
+  unresolved_instantiates: { <<: *unresolved, class: depends_on, description: "An unresolved instantiated type. Always a gap." }
+  unresolved_overrides:    { <<: *unresolved, class: implements, description: "An unresolved overridden member. Always a gap." }
+  unresolved_decorates:    { <<: *unresolved, class: depends_on, description: "An unresolved decorator or annotation (for example a JPA annotation). Always a gap." }
+  unresolved_navigates:    { <<: *unresolved, class: depends_on, description: "An unresolved navigation target. Always a gap." }
+  unresolved_function_ref: { <<: *unresolved, class: depends_on, description: "An unresolved function reference (CodeGraph reference kind function_ref). Always a gap." }
+  unresolved_contains:     { <<: *unresolved, class: contains, description: "An unresolved container reference. Always a gap." }
+
+constraints:
+  - id: symbols_are_contained
+    kind: node_has_link_of_class
+    node_types: ["@symbol"]
+    class: contains
+    direction: in
+    description: Every symbol sits in a file or in another symbol.
+  - id: files_have_language
+    kind: node_has_attribute
+    node_types: [file]
+    attribute: language
+    description: Every file has a language.
+  - id: references_resolved_or_gap
+    kind: link_target_resolved_or_gap
+    link_types: [calls, imports, exports, extends, implements, references, type_of, returns, instantiates, overrides, decorates, navigates,
+                 unresolved_calls, unresolved_imports, unresolved_exports, unresolved_extends, unresolved_implements, unresolved_references,
+                 unresolved_type_of, unresolved_returns, unresolved_instantiates, unresolved_overrides, unresolved_decorates,
+                 unresolved_navigates, unresolved_function_ref, unresolved_contains]
+    description: Every outgoing reference has a resolved target or is a declared gap.

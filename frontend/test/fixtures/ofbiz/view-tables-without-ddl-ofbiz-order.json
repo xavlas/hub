@@ -1,0 +1,22 @@
+{
+  "view": {
+    "id": "n-6ac13b0f81d693da930242cb",
+    "natural_key": "view:tables_without_ddl",
+    "name": "Tables used without DDL",
+    "presentation": "table",
+    "scope": "anchor",
+    "parameters": [
+      {
+        "name": "application",
+        "type": "anchor",
+        "optional": false
+      }
+    ]
+  },
+  "columns": ["name", "type", "graph", "gap_reason", "users", "used_by"],
+  "rows": [],
+  "truncated": false,
+  "next_cursor": null,
+  "elapsed_ms": 7,
+  "applying_graphs": []
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+  "http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+<hibernate-mapping>
+  <class name="com.toyapp.model.Customer" table="CUSTOMER">
+    <id name="id" column="CUSTOMER_ID"/>
+    <property name="name" column="NAME" not-null="true"/>
+    <property name="active" column="IS_ACTIVE" type="yes_no"/>
+    <property name="creditLimit" column="CREDIT_LIMIT"/>
+  </class>
+</hibernate-mapping>

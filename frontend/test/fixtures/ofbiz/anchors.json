@@ -1,0 +1,347 @@
+{
+  "items": [
+    {
+      "id": "n-12154dddcf30a2eb513f20cf",
+      "kind": "node",
+      "graph_id": "anchors",
+      "ontology": "anchors",
+      "type": "application",
+      "natural_key": "application:ofbiz-workeffort",
+      "label": "OFBiz Work effort",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": { "level_basis": "human", "caps": [], "status_rule": "asserted", "next_step": null },
+      "attributes": {
+        "aliases": ["ofbiz-workeffort"],
+        "description": "Projets, tâches, calendriers, événements et feuilles de temps.",
+        "name": "OFBiz Work effort"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093144Z-7116573bf1bad841",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 2,
+        "at": "2026-10-22T09:31:45.572Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:31:45.572Z",
+      "retired": false
+    },
+    {
+      "id": "n-2180cda8526e27ee913a017d",
+      "kind": "node",
+      "graph_id": "anchors",
+      "ontology": "anchors",
+      "type": "application",
+      "natural_key": "application:ofbiz-product",
+      "label": "OFBiz Product",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": { "level_basis": "human", "caps": [], "status_rule": "asserted", "next_step": null },
+      "attributes": {
+        "aliases": ["ofbiz-product"],
+        "description": "Le catalogue produit : catégories, prix, caractéristiques, stocks, entrepôts et expéditions.",
+        "name": "OFBiz Product"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093144Z-7116573bf1bad841",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 2,
+        "at": "2026-10-22T09:31:45.572Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:31:45.572Z",
+      "retired": false
+    },
+    {
+      "id": "n-2d3f5b9408722c14faef5a04",
+      "kind": "node",
+      "graph_id": "anchors",
+      "ontology": "anchors",
+      "type": "application",
+      "natural_key": "application:ofbiz-party",
+      "label": "OFBiz Party",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": { "level_basis": "human", "caps": [], "status_rule": "asserted", "next_step": null },
+      "attributes": {
+        "aliases": ["ofbiz-party"],
+        "description": "Personnes, groupes et organisations : clients, fournisseurs, employés et leurs coordonnées.",
+        "name": "OFBiz Party"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093144Z-7116573bf1bad841",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 2,
+        "at": "2026-10-22T09:31:45.572Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:31:45.572Z",
+      "retired": false
+    },
+    {
+      "id": "n-508900a757ccdbdf5af39d8d",
+      "kind": "node",
+      "graph_id": "anchors",
+      "ontology": "anchors",
+      "type": "application",
+      "natural_key": "application:ofbiz-accounting",
+      "label": "OFBiz Accounting",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": { "level_basis": "human", "caps": [], "status_rule": "asserted", "next_step": null },
+      "attributes": {
+        "aliases": ["ofbiz-accounting"],
+        "description": "Factures, paiements, comptes clients, comptabilité générale et taxes.",
+        "name": "OFBiz Accounting"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093144Z-7116573bf1bad841",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 2,
+        "at": "2026-10-22T09:31:45.572Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:31:45.572Z",
+      "retired": false
+    },
+    {
+      "id": "n-519e73b79439155ae041e5a8",
+      "kind": "node",
+      "graph_id": "anchors",
+      "ontology": "anchors",
+      "type": "application",
+      "natural_key": "application:ofbiz-marketing",
+      "label": "OFBiz Marketing",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": { "level_basis": "human", "caps": [], "status_rule": "asserted", "next_step": null },
+      "attributes": {
+        "aliases": ["ofbiz-marketing"],
+        "description": "Campagnes marketing, listes de contacts, opportunités commerciales et codes de suivi.",
+        "name": "OFBiz Marketing"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093144Z-7116573bf1bad841",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 2,
+        "at": "2026-10-22T09:31:45.572Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:31:45.572Z",
+      "retired": false
+    },
+    {
+      "id": "n-67acf35a4cba7009da692fa0",
+      "kind": "node",
+      "graph_id": "anchors",
+      "ontology": "anchors",
+      "type": "application",
+      "natural_key": "application:ofbiz-humanres",
+      "label": "OFBiz Human resources",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": { "level_basis": "human", "caps": [], "status_rule": "asserted", "next_step": null },
+      "attributes": {
+        "aliases": ["ofbiz-humanres"],
+        "description": "Employés, postes, compétences, évaluations et données de paie.",
+        "name": "OFBiz Human resources"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093144Z-7116573bf1bad841",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 2,
+        "at": "2026-10-22T09:31:45.572Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:31:45.572Z",
+      "retired": false
+    },
+    {
+      "id": "n-686808a7b3fcefacb39766b5",
+      "kind": "node",
+      "graph_id": "anchors",
+      "ontology": "anchors",
+      "type": "application",
+      "natural_key": "application:ofbiz-order",
+      "label": "OFBiz Order",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": { "level_basis": "human", "caps": [], "status_rule": "asserted", "next_step": null },
+      "attributes": {
+        "aliases": ["ofbiz-order"],
+        "description": "Commandes de vente et d'achat, devis, paniers et retours, de la prise de commande à la livraison.",
+        "name": "OFBiz Order"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093144Z-7116573bf1bad841",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 2,
+        "at": "2026-10-22T09:31:45.572Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:31:45.572Z",
+      "retired": false
+    },
+    {
+      "id": "n-6c6a6a1899f767a39201b6de",
+      "kind": "node",
+      "graph_id": "anchors",
+      "ontology": "anchors",
+      "type": "application",
+      "natural_key": "application:ofbiz-framework",
+      "label": "OFBiz Framework",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": { "level_basis": "human", "caps": [], "status_rule": "asserted", "next_step": null },
+      "attributes": {
+        "aliases": ["ofbiz-framework"],
+        "description": "Les applications web du cadre (webtools, common) : outils d'entités et de services, et écrans partagés par tous les composants.",
+        "name": "OFBiz Framework"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093144Z-7116573bf1bad841",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 2,
+        "at": "2026-10-22T09:31:45.572Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:31:45.572Z",
+      "retired": false
+    },
+    {
+      "id": "n-ab550357f812679091acaa62",
+      "kind": "node",
+      "graph_id": "anchors",
+      "ontology": "anchors",
+      "type": "application",
+      "natural_key": "application:ofbiz",
+      "label": "Apache OFBiz",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": { "level_basis": "human", "caps": [], "status_rule": "asserted", "next_step": null },
+      "attributes": {
+        "aliases": ["ofbiz"],
+        "description": "Apache OFBiz, une suite open source de gestion d'entreprise en Java : le code du cadre commun, le modèle de données et les accès aux données sur lesquels reposent ses applications.",
+        "name": "Apache OFBiz"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093142Z-fe4f6d3ea5ec799a",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T09:31:43.196Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:31:43.196Z",
+      "retired": false
+    },
+    {
+      "id": "n-dda6787fb43c95e1b700609d",
+      "kind": "node",
+      "graph_id": "anchors",
+      "ontology": "anchors",
+      "type": "application",
+      "natural_key": "application:ofbiz-content",
+      "label": "OFBiz Content",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": { "level_basis": "human", "caps": [], "status_rule": "asserted", "next_step": null },
+      "attributes": {
+        "aliases": ["ofbiz-content"],
+        "description": "Contenus, documents, ressources de données et sites web.",
+        "name": "OFBiz Content"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093144Z-7116573bf1bad841",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 2,
+        "at": "2026-10-22T09:31:45.572Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:31:45.572Z",
+      "retired": false
+    },
+    {
+      "id": "n-ded5b19fb2346ce560d37b0d",
+      "kind": "node",
+      "graph_id": "anchors",
+      "ontology": "anchors",
+      "type": "application",
+      "natural_key": "application:ofbiz-manufacturing",
+      "label": "OFBiz Manufacturing",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": { "level_basis": "human", "caps": [], "status_rule": "asserted", "next_step": null },
+      "attributes": {
+        "aliases": ["ofbiz-manufacturing"],
+        "description": "Nomenclatures, gammes, ordres de fabrication et tâches de production.",
+        "name": "OFBiz Manufacturing"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093144Z-7116573bf1bad841",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 2,
+        "at": "2026-10-22T09:31:45.572Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:31:45.572Z",
+      "retired": false
+    }
+  ],
+  "next_cursor": null,
+  "applying_graphs": []
+}

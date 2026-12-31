@@ -1,0 +1,5 @@
+<div class="footer">
+  <a href="#top">Top</a>
+  <a href="mailto:support@example.com">Support</a>
+  <a href="${helpUrl}">Online help</a>
+</div>

@@ -1,0 +1,309 @@
+# KanopAI ontology proposal: web_ui 1.1.0 (docs/CXF-ENTRY-POINTS-BRIEF.md, decision 1), a minor version of
+# web_ui@1.0.0. Grammar: docs/DESIGN.md section 3.1. Draft for the CXF entry points chantier: the governance path sends
+# it to propose with enriches "web_ui", then publishes it as catalog/web_ui/1.1.0.yaml with "proposal: <proposal key>"
+# added. It refers to the ontology technical, published.
+#
+# Publication: catalog/web_ui/1.1.0.yaml is a copy of this draft, committed before the proposal path ran (the chantier
+# that wrote it has no hub). It receives its "proposal: <proposal key>" line after status once the product owner has run
+# propose, record_proposal_instruction and decide_proposal on a hub (docs/proposals/README.md, "Proposal 15: web_ui
+# 1.1.0"); until then propose it, a draft issue "version already in the catalog" being expected.
+#
+# What 1.1.0 adds to 1.0.0, every 1.0.0 node type, link type, constraint and graph rule being otherwise unchanged: the
+# kind of an entry point gains two values, jaxrs_route (a REST resource method of Apache CXF, annotated with JAX-RS:
+# @Path on the class and the method, @GET, @POST, @PUT, @DELETE, mounted by a CXFServlet of web.xml) and soap_operation
+# (an operation of a SOAP service annotated with JAX-WS: @WebService on an interface or a class). Both are read by
+# producers/web-ui from the Java sources and the CXF servlet's url-pattern, as the Spring routes are; their natural key
+# is the one of every entry point (entry_point:GET:/ws/orders/{id}/status, entry_point:POST:/ws/BillingPort#cancel).
+#
+# Versions: a web_ui graph written in 1.0.0 stays in 1.0.0 (the producer keeps the version of an existing graph and
+# writes no CXF entry point there) until a replace submission migrates it (the kernel never auto-approves a version
+# change, ontology_version_change); a new web_ui graph starts at 1.1.0.
+#
+# What CodeGraph 1.6.2 does not read in a server-rendered Java web application: the templates (JSP, JSPF, FreeMarker,
+# Velocity), the servlets of web.xml and the request parameter they dispatch on, and the URLs the templates request.
+# What it reads is never duplicated here: a Spring MVC route CodeGraph made a route node of is linked as
+# technical/route, a Vue single-file component it made a component node of is linked as technical/component, and the
+# Java code behind a template or an entry point is linked as a technical class or method.
+#
+# Evidence rules (the producer deposits evidence, the kernel derives the level; VISION 6.2, 6.3):
+# - What the deterministic reader producers/web-ui reads exactly (a template and its includes, a form action, a link
+#   or Ajax URL written as a literal, a web.xml mapping, a dispatch value compared in the servlet code, a scriptlet
+#   naming an imported or fully qualified class) cites its shared tool evidence, {family: tool, target: {uri:
+#   "kanopai-web-ui:<run id>?rev=<commit>"}}: a deterministic reading of formats the technical indexer does not cover,
+#   the regime of VISION 6.3 for tools. Level asserted.
+# - What needed a guess (a class named by its simple name with no import, resolved because one class of the
+#   repository has that name; a view name resolved through the configured view prefixes) cites the run's inference
+#   evidence ("<uri>#guess"). Level hypothesis.
+# - A template resolves code evidence (resolves_evidence: [code]): another producer (the elevation, an agent reading a
+#   scriptlet) cites the template node it read, as it cites a technical file.
+# - Gaps: a URL built at run time, a class, template or view that matches nothing is an unresolved_reference with the
+#   name kept as written, and the link to it is a declared gap (unresolved_target; external_dependency for another
+#   host or a library class). The pilot measured that a code reader resolves about 60 % of what templates call: the
+#   rest is a gap visible in the queue, never dropped.
+kanopai_ontology: 1
+ontology: web_ui
+version: 1.1.0
+status: published
+audience: technical
+description: >
+  The web user interface of one application and one repository, as a deterministic reader finds it in the code that
+  the technical indexer does not read: the templates (JSP, JSPF, FreeMarker, Velocity, and Vue single-file components
+  the technical graph has no node for), what they include, the forms they submit, the links they follow and the Ajax
+  calls they make, the HTTP entry points (servlets of web.xml, the values of the request parameter a servlet
+  dispatches on, Spring MVC routes the technical graph does not hold and, since 1.1.0, the REST resources and the SOAP
+  operations that Apache CXF mounts) and the templates each entry point renders, and the Java code that templates
+  call from scriptlets and that implements each entry point. One graph per application
+  (web_ui/<application>), replaced as a whole by its reader (replace_scope "graph"). It never duplicates the technical
+  graph: a Spring MVC route that CodeGraph read is the target technical/route, a Vue component it read is
+  technical/component, and code is a technical class or method; those links survive a re-index as intact, derived or
+  orphaned. Keys never hold a position: a template is keyed by its path, an entry point by its HTTP method, its URL and
+  its dispatch value; a JAX-RS route is keyed by its verb and its URL (the CXF mount, the class path, the method
+  path), a SOAP operation by POST and <mount>/<service>#<operation>. Default link keys are used, so one link holds every occurrence of one source requesting one
+  target, with the URLs as written, the first line and up to 8 sites. Evidence: an exact reading cites the reader's
+  shared tool evidence (asserted); a guess cites its inference evidence (hypothesis). What cannot be resolved (a URL
+  built at run time, a class or template that matches nothing) is an unresolved_reference gap with the name kept, and
+  the link to it is a declared gap. Traversal: from a template, depends_on out to the entry points it requests, then
+  incoming implements to the Java method behind each one (code_implements), then depends_on through the technical and
+  data_access graphs to the tables; from an entry point, depends_on out (renders) to the template it shows.
+
+graph:
+  scope_anchor_types: [application, repository]
+  cardinality: one_per_scope
+  id_pattern: "web_ui/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+type_groups:
+  request_target: [entry_point, template, unresolved_reference]
+
+# Holders for YAML merge keys; top-level keys starting with "x-" are ignored by the loader.
+x-occurrences: &occurrences
+  occurrences: { type: integer, required: true, volatile: true, description: "Occurrences merged into this link." }
+  first_line:  { type: integer, volatile: true, description: "First occurrence line in the source file (citation)." }
+  sites:       { type: "string[]", volatile: true, description: "Up to 8 occurrences 'path:line' (citations)." }
+
+x-request: &request
+  class: depends_on
+  gap: allowed
+  locator: [first_line, sites]
+  source: [template, "technical/component", "technical/function", "technical/method", "technical/file"]
+  target: ["@request_target", "technical/route"]
+
+node_types:
+  template:
+    description: >
+      A template of the user interface that the technical indexer does not read: a JSP page or fragment (.jsp,
+      .jspf, .tag), a FreeMarker template (.ftl), a Velocity template (.vm, .vt), or a Vue single-file component
+      (.vue) the technical graph has no node for. Role page: rendered as a page of its own; role fragment: included
+      in other templates (a .jspf or .tag, a template another one includes, a Vue component). A template that cannot
+      be read (an unreadable encoding, a parse failure) is a declared gap of reason parse_failure; what was read stays.
+    natural_key: { template: "template:{path}", example: "template:src/main/webapp/WEB-INF/jsp/order/list.jsp", pattern: '^template:[^/].*$' }
+    anchor: inherit
+    gap: allowed
+    label_attribute: path
+    resolves_evidence: [code]
+    form: []
+    fallback_keys:
+      - [content_hash]
+    locator: [path]
+    attributes:
+      path:         { type: string, required: true, description: "Path relative to the repository root, with '/' separators." }
+      engine:       { type: enum, values: [jsp, freemarker, velocity, vue], required: true }
+      role:         { type: enum, values: [page, fragment], required: true }
+      title:        { type: string, max_length: 300, description: "The page title as written (<title>, else the first <h1>), when it is a literal." }
+      encoding:     { type: enum, values: [utf-8, iso-8859-1] }
+      line_endings: { type: enum, values: [lf, crlf, mixed] }
+      content_hash: { type: string, required: true, volatile: true, description: "sha256 of the bytes." }
+      lines:        { type: integer, volatile: true }
+      forms:        { type: integer, volatile: true, description: "Forms found in the template." }
+      scriptlets:   { type: integer, volatile: true, description: "JSP scriptlets, expressions and declarations found." }
+
+  entry_point:
+    description: >
+      An HTTP entry point of the application that the technical graph does not hold as a route: a servlet mapping of
+      web.xml (kind servlet), one value of the request parameter that a servlet dispatches on to a method (kind
+      servlet_dispatch: task=save, command=list, action=print), a Spring MVC route that CodeGraph made no route
+      node for (kind spring_route), a method of a JAX-RS resource that a CXF servlet mounts (kind jaxrs_route: @Path
+      and @GET, @POST, @PUT, @DELETE or @PATCH) or an operation of a JAX-WS service (kind soap_operation: @WebService
+      on an interface or a class, the operation named by @WebMethod). Implemented by the Java method or class behind
+      it (code_implements: for a SOAP operation the implementation's method when the repository holds one); renders
+      the templates it forwards to.
+    natural_key: { template: "entry_point:{http_method}:{url}[?{parameter}={value}]", example: "entry_point:ANY:/order.do?task=save", pattern: '^entry_point:(ANY|GET|POST|PUT|DELETE|PATCH):/\S*$' }
+    anchor: inherit
+    gap: never
+    label_attribute: url
+    form: []
+    fallback_keys:
+      - [handler]
+    locator: [declared_in, line]
+    attributes:
+      kind:               { type: enum, values: [servlet, servlet_dispatch, spring_route, jaxrs_route, soap_operation], required: true }
+      url:                { type: string, required: true, description: "The URL pattern as declared (/order.do, *.do, /orders/{id}), with ?<parameter>=<value> for a dispatch value; for a JAX-RS route the CXF mount, the class and method paths (/ws/orders/{id}/status); for a SOAP operation <mount>/<service>#<operation> (/ws/BillingPort#cancel)." }
+      http_method:        { type: enum, values: [ANY, GET, POST, PUT, DELETE, PATCH], required: true, description: "ANY for a servlet and for a JAX-RS HEAD or OPTIONS method; POST for a SOAP operation." }
+      servlet_name:       { type: string }
+      servlet_class:      { type: string, description: "Fully qualified class name as web.xml writes it." }
+      dispatch_parameter: { type: string, description: "Request parameter the servlet dispatches on." }
+      dispatch_value:     { type: string }
+      handler:            { type: string, description: "The Java code that handles the request, as read: <qualified class>::<method>, or the class for a servlet; for a SOAP operation the implementation's method when the repository holds one, else the interface's." }
+      declared_in:        { type: string, required: true, description: "Path of the file that declares it (web.xml, the servlet, the controller, the resource or the service interface source)." }
+      line:               { type: integer, volatile: true }
+
+  unresolved_reference:
+    description: >
+      A name a template or an entry point uses that resolves to nothing: a URL built at run time or matching no entry
+      point, route or template; a Java class or method absent from the technical graph; an included template or a
+      rendered view that is not in the repository. Always a gap (unresolved_target; external_dependency for another
+      host or a library class). The link that would have pointed to the real thing points to it and is declared a
+      gap too, so the gap list is the list of names to find.
+    natural_key: { template: "unresolved:{expected_kind}:{name}", example: "unresolved:url:${ctx}/order/${action}.do", pattern: '^unresolved:(url|class|method|template|view|component|other):.+$' }
+    anchor: inherit
+    gap: always
+    label_attribute: name
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name:          { type: string, required: true, description: "As written in the source." }
+      expected_kind: { type: enum, values: [url, class, method, template, view, component, other], required: true }
+      searched:      { type: "string[]", description: "What was searched before declaring the gap (graphs, template roots, URL tables)." }
+      occurrences:   { type: integer, volatile: true }
+      referencing:   { type: integer, volatile: true, description: "Distinct sources that use the name." }
+      hint:          { type: text, description: "What the reader knows about it." }
+
+link_types:
+  includes:
+    class: contains
+    gap: allowed
+    locator: [first_line, sites]
+    description: >
+      The template includes this template: a JSP include directive or jsp:include, a tag that names a template
+      (a FreeMarker or Velocity template included from a JSP by a tag), a FreeMarker include or import, a Velocity
+      #parse or #include, a Vue component used by the template. The target is a template of this graph, the
+      technical component of a Vue component CodeGraph read, or an unresolved_reference (declared gap).
+    source: [template]
+    target: [template, "technical/component", unresolved_reference]
+    typical: ["template->template", "template->technical/component", "template->unresolved_reference"]
+    attributes:
+      <<: *occurrences
+      mechanisms: { type: "string[]", required: true, description: "jsp_directive, jsp_include, jsp_tag, freemarker_include, freemarker_import, velocity_parse, velocity_include, vue_component." }
+      written:    { type: "string[]", description: "The paths as written, up to 8." }
+
+  navigates:
+    <<: *request
+    description: >
+      The template (or the code of a Vue component or a script CodeGraph read) leads the browser to this entry point,
+      route or template: an href, a jsp:forward, a redirect written in a scriptlet, a location or window.open
+      assignment, a router link. The target is resolved by URL: a servlet dispatch value when the URL carries the
+      dispatch parameter, else the servlet mapping, a Spring route, a template path; a URL that matches nothing or
+      is built at run time is an unresolved_reference and the link a declared gap.
+    typical: ["template->entry_point", "template->template", "template->technical/route", "template->unresolved_reference"]
+    attributes:
+      <<: *occurrences
+      mechanisms: { type: "string[]", required: true, description: "href, forward, redirect, location, window_open, router." }
+      urls:       { type: "string[]", description: "The URLs as written, up to 8." }
+
+  submits_to:
+    <<: *request
+    description: >
+      A form of the template is submitted to this entry point, route or template (the form action, resolved by URL;
+      a hidden input named like the dispatch parameter selects the dispatch value). One link per target holds every
+      form of the template that submits there.
+    typical: ["template->entry_point", "template->technical/route", "template->unresolved_reference"]
+    attributes:
+      <<: *occurrences
+      http_methods: { type: "string[]", required: true, description: "GET, POST, as the forms declare (GET when absent)." }
+      forms:        { type: "string[]", description: "Names or ids of the forms, as written." }
+      fields:       { type: "string[]", description: "Names of the inputs, selects and text areas of the forms, sorted." }
+      urls:         { type: "string[]", description: "The actions as written, up to 8." }
+
+  calls_ajax:
+    <<: *request
+    description: >
+      The template, or the code of a Vue component or a script CodeGraph read, sends an Ajax request to this entry
+      point or route: jQuery ($.ajax, $.get, $.post, $.getJSON, load), fetch, XMLHttpRequest open, axios. Resolved by
+      URL as navigates.
+    typical: ["template->entry_point", "template->technical/route", "technical/component->entry_point",
+              "technical/component->technical/route", "template->unresolved_reference"]
+    attributes:
+      <<: *occurrences
+      mechanisms:   { type: "string[]", required: true, description: "jquery, fetch, xhr, axios." }
+      http_methods: { type: "string[]", description: "GET, POST, ... when the call says it." }
+      urls:         { type: "string[]", description: "The URLs as written, up to 8." }
+
+  calls_code:
+    class: depends_on
+    gap: allowed
+    locator: [first_line, sites]
+    description: >
+      Java code of the template names this class or method: a scriptlet, an expression or a declaration (new X(),
+      X.m(), a variable of type X whose methods are called), a jsp:useBean class. The class is resolved by its fully
+      qualified name, by the page imports, or (a guess, inference) by a simple name that one class of the repository
+      has; the target is the method when the technical graph holds it, else the class. java.lang classes and the JSP
+      implicit objects are not linked; another class absent from the technical graph is an unresolved_reference.
+    source: [template]
+    target: ["technical/class", "technical/interface", "technical/enum", "technical/method", unresolved_reference]
+    typical: ["template->technical/class", "template->technical/method", "template->unresolved_reference"]
+    attributes:
+      <<: *occurrences
+      mechanisms: { type: "string[]", required: true, description: "scriptlet, expression, declaration, use_bean." }
+      members:    { type: "string[]", description: "Members of the class called or read (method names), sorted." }
+      written:    { type: "string[]", description: "The class names as written, up to 8." }
+
+  renders:
+    class: depends_on
+    gap: allowed
+    locator: [first_line, sites]
+    description: >
+      The entry point (or a Spring route CodeGraph read) shows this template: a RequestDispatcher forward or include
+      in the servlet method, a view name returned by the controller method and resolved through the view prefixes and
+      suffixes the reader is configured with (inference), a ModelAndView. A view that matches no template is an
+      unresolved_reference (view) and the link a declared gap.
+    source: [entry_point, "technical/route"]
+    target: [template, unresolved_reference]
+    typical: ["entry_point->template", "technical/route->template", "entry_point->unresolved_reference"]
+    attributes:
+      <<: *occurrences
+      mechanisms: { type: "string[]", required: true, description: "forward, include, view_name, model_and_view." }
+      views:      { type: "string[]", description: "The view names or paths as written, up to 8." }
+
+  dispatches:
+    class: contains
+    gap: never
+    locator: []
+    description: The servlet entry point contains this dispatch value (the request parameter it compares, and the method it calls for it).
+    source: [entry_point]
+    target: [entry_point]
+    typical: ["entry_point->entry_point"]
+
+  code_implements:
+    class: implements
+    gap: never
+    locator: [first_line]
+    description: >
+      This Java code handles the entry point. Stored from the code to the web_ui node, as code_implements in functional
+      and implemented_by in process, so that "what implements X" is one incoming implements hop: the servlet class for
+      a servlet mapping, the method a dispatch value calls, the controller method of a Spring route (also toward a
+      technical/route CodeGraph read, so that the route reaches its method in one hop), the resource method of a
+      JAX-RS route, the implementation's method of a SOAP operation (the interface's method when no implementation
+      method is found, in the repository or in the technical graph).
+    source: ["technical/class", "technical/method"]
+    target: [entry_point, "technical/route"]
+    typical: ["technical/class->entry_point", "technical/method->entry_point", "technical/method->technical/route"]
+    attributes:
+      basis:      { type: string, description: "How the code was found: servlet-class of web.xml, the method called when the parameter equals the value, the annotated method, the implementation of the service interface." }
+      first_line: { type: integer, volatile: true }
+
+constraints:
+  - id: entry_points_are_implemented
+    kind: node_has_link_of_class
+    node_types: [entry_point]
+    class: implements
+    direction: in
+    description: Every entry point has the Java code that handles it (code_implements).
+  - id: requests_resolved_or_gap
+    kind: link_target_resolved_or_gap
+    link_types: [includes, navigates, submits_to, calls_ajax, calls_code, renders]
+    description: >
+      Every include, request, code call and rendered view resolves to an active node, or is a declared gap. A
+      violation is a link whose target a re-index of the technical graph removed.

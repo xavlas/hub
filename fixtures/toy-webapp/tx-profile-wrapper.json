@@ -1,0 +1,18 @@
+{
+  "check": {
+    "class_prefixes": ["Verify"],
+    "lists": ["checks", "validators", "controls", "rules", "verifications"]
+  },
+  "action": { "lists": ["actions", "commands", "tasks"] },
+  "wrapper": {
+    "list": "stages",
+    "property": "step",
+    "key_property": "key",
+    "dependencies_property": "dependsOn",
+    "flag_properties": ["optional", "audited"]
+  },
+  "planned_actions": {
+    "file": "src/main/resources/engine/planned/planned-actions.xml",
+    "class_prefixes": ["ArchiveOrder", "PurgeCart", "SendReceipt"]
+  }
+}

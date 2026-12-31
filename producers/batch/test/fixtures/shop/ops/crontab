@@ -1,0 +1,4 @@
+# nightly export
+SHELL=/bin/sh
+30 2 * * * /opt/shop/ops/export.sh
+@reboot curl http://localhost/warmup

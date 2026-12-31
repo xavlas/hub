@@ -1,0 +1,221 @@
+# KanopAI ontology: data_access (how the code of one application reaches its database schema).
+# Grammar: docs/DESIGN.md section 3.1. Version 1.1.0 revises 1.0.0 (published from proposal
+# proposal:20261014T155005Z-8b208a9bd0e8fbcf) after the review of the pilot (docs/DECISIONS.md 5.1):
+# - link type declares (technical/file -> unindexed_file): the header that declares the functions of a Pro*C file,
+#   so that a traversal from code that includes the header reaches the Pro*C statements;
+# - unindexed_file resolves code evidence: the file exists and was read by the scanner, only the technical indexer
+#   does not cover its format;
+# - a JPA field of an entity without @Table rests on the entity's default table name: inference, like the class.
+# A graph of 1.0.0 migrates by a replace submission of 1.1.0 (reviewed: ontology_version_change).
+#
+# Why a graph of its own: the links go from technical nodes to database nodes, and VISION 4.3 puts a cross-graph
+# link in the graph of the producer that found it. That producer is a code scanner, distinct from CodeGraph (which
+# replaces technical/<app>) and from the DDL reader (which replaces database/<app>). In this graph the links survive
+# a replace of either graph: the kernel classifies them intact, derived or orphaned (DESIGN 4.7), and the scanner
+# re-runs with replace_scope "graph" on its own rhythm.
+#
+# Evidence rules (the producer deposits evidence, the kernel derives the level; VISION 6.2, 6.3):
+# - A link whose source is a technical node carries inline code evidence that targets that node, {element: {key,
+#   graph: "technical/<app>"}}, with citation "path:line" of the statement. It resolves while the node exists: level
+#   asserted. When a re-index removes or renames the node, the evidence stops resolving and the link is orphaned or
+#   derived; the scanner's next run re-targets it.
+# - A link whose source is an unindexed_file (Pro*C .pc files: CodeGraph 1.6 indexes none of the 357 pilot .pc
+#   files that hold EXEC SQL) carries the scanner's shared tool evidence, {family: tool, target: {uri:
+#   "kanopai-scan:<run id>?rev=<commit>"}}: a deterministic reader of a format the technical indexer does not cover,
+#   the regime of VISION 6.3 for tools. Level asserted, counted apart in the measurements. Other producers (the
+#   elevation skill) may cite an unindexed_file as code evidence: it resolves, the file being read.
+# - A declares link from a header's technical file node to an unindexed_file carries code evidence on the header
+#   (the prototypes are read in it): level asserted.
+# - The target side is resolved by name against the database graph (find_elements, by key). An exact match of an
+#   explicit name (a table in FROM or INTO, TABLE.COLUMN, an @Table or @Column name, a constant or enum member name
+#   equal to a column name of the table its header or enum names) is part of the code reading: same family as above.
+#   A match that needed a guess (case folding of a JPA default name, a column attributed to one of several joined
+#   tables, a constant name that matches a column of another table than its header's, a FROM fragment in a string
+#   that is not a parsable statement) is family inference instead: level hypothesis.
+# - A name that matches nothing in the database graph is an unresolved_object gap with the name kept, and the link to
+#   it is declared a gap of reason unresolved_target (external_dependency for an owner-qualified or remote name).
+#   A link to a database node that is itself a gap (a column the DDL corpus names but does not define) is not
+#   declared a gap: the code shows the object is used; the constraint access_targets_resolved_or_gap counts it.
+# - The scanner is a tool principal with families [code, tool, inference]; it never deposits document or human.
+kanopai_ontology: 1
+ontology: data_access
+version: 1.1.0
+status: published
+description: >
+  How the code of one application and one repository reaches its database schema: links from technical nodes
+  (methods, functions, files, enums, structures, Java classes and fields) to database nodes (tables, views, columns,
+  sequences, routines), found by a code scanner in embedded SQL, in header constants and in row-mapping structures.
+  Most links have no endpoint in this graph; its own nodes are the Pro*C files the technical indexer does not cover
+  (unindexed_file, a declared gap of the technical coverage that still carries its links) and the names that match
+  nothing in the database graph (unresolved_object). Replaced as a whole on every scan (replace_scope "graph"); a
+  replace of the technical or database graph never retires these links, it classifies them intact, derived or
+  orphaned. Default link keys ("<type>(<graph>::<source key>-><graph>::<target key>)") are used, so one link holds
+  every occurrence of one source naming one target. A link from a technical node carries code evidence on that node
+  (asserted while it resolves); a link from an unindexed_file carries the scanner's tool evidence (asserted); a target
+  matched by a guess rather than an explicit name carries inference (hypothesis). Traversal: from an executable,
+  depends_on through the technical graph to the method, enum member or file, then one depends_on link of this graph
+  to the table or column; Pro*C statements are reached from the header that declares their functions (declares, a
+  depends_on link from the header's file node to the unindexed_file), then embedded_sql.
+
+graph:
+  scope_anchor_types: [application, repository]
+  cardinality: one_per_scope
+  id_pattern: "data_access/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+# Holders for YAML merge keys; top-level keys starting with "x-" are ignored by the loader.
+x-occurrence-attributes: &occurrence_attributes
+  occurrences: { type: integer, required: true, volatile: true, description: "Occurrences merged into this link." }
+  first_line:  { type: integer, volatile: true, description: "First occurrence line in the source file (citation)." }
+  sites:       { type: "string[]", volatile: true, description: "Up to 8 occurrences 'path:line' (citations)." }
+
+x-access-link: &access_link
+  class: depends_on
+  gap: allowed
+  locator: [first_line, sites]
+
+node_types:
+  unindexed_file:
+    description: >
+      A source file that accesses the database and has no node in the technical graph, because the technical
+      indexer does not read its format (pilot: Pro*C .pc files with CodeGraph 1.6). Always a gap of reason
+      unsupported_format: the gap list is the list of files whose access is known only to this scanner. Its key is
+      the one a technical file node would have, so that a future index can take over.
+    natural_key: { template: "file:{path}", example: "file:Libraries/LibAcctDll/Acctdll/PCcrn.pc", pattern: '^file:[^/].*$' }
+    anchor: inherit
+    gap: always
+    label_attribute: path
+    resolves_evidence: [code]
+    form: []
+    fallback_keys:
+      - [content_hash]
+    locator: [path]
+    attributes:
+      path:         { type: string, required: true, description: "Path relative to the repository root." }
+      language:     { type: string, required: true, description: "pro*c, ... as the scanner classifies it." }
+      encoding:     { type: enum, values: [utf-8, iso-8859-1] }
+      content_hash: { type: string, required: true, volatile: true, description: "sha256 of the bytes." }
+      functions:    { type: "string[]", description: "Functions the file defines, in order." }
+      statements:   { type: integer, volatile: true, description: "EXEC SQL statements found." }
+
+  unresolved_object:
+    description: >
+      A database name the code uses that matches nothing in the database graph of the application: always a gap
+      (unresolved_target; external_dependency for an owner-qualified name, a database link or a dictionary view).
+    natural_key: { template: "unresolved:{NAME}", example: "unresolved:BRANCH.BRANCH_AMOUNT_LIMIT_URG", pattern: '^unresolved:.+$' }
+    anchor: inherit
+    gap: always
+    label_attribute: name
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name:             { type: string, required: true, description: "As written in the code, upper case: NAME or TABLE.COLUMN." }
+      expected_kind:    { type: enum, values: [relation, column, sequence, routine, unknown], required: true }
+      searched_graph:   { type: string, required: true, description: "Database graph searched." }
+      occurrences:      { type: integer, volatile: true }
+      referencing_code: { type: integer, volatile: true, description: "Distinct sources that use the name." }
+
+link_types:
+  embedded_sql:
+    <<: *access_link
+    description: >
+      A SQL statement in the source code names this table, view, column, sequence or routine: EXEC SQL in Pro*C,
+      a statement string passed to OCCI, ODBC or JDBC, a native query. The source is the innermost technical symbol
+      that holds the statement (method or function, else the file), or the unindexed_file. A column is linked when
+      it is qualified, or when the statement names one table, or when exactly one of its tables has the column in
+      the database graph; otherwise only the tables are linked. A statement built at run time from fragments is
+      linked from what the fragments name, with dynamic true and inference evidence.
+    source: ["technical/@code", unindexed_file]
+    target: ["database/@accessible", "database/object_type", "database/undefined_object", unresolved_object]
+    typical: ["technical/method->database/@relation", "technical/method->database/column",
+              "technical/function->database/@relation", "technical/function->database/column",
+              "technical/file->database/@relation", "technical/file->database/column",
+              "unindexed_file->database/@relation", "unindexed_file->database/column",
+              "unindexed_file->database/sequence", "unindexed_file->database/@callable"]
+    attributes:
+      <<: *occurrence_attributes
+      operations: { type: "string[]", required: true, description: "select, insert, update, delete, merge, lock, call, nextval, ddl." }
+      host:       { type: enum, values: [proc, occi, odbc, jdbc, jpa_native, other], required: true }
+      functions:  { type: "string[]", description: "For an unindexed_file source: the functions that hold the statements." }
+      dynamic:    { type: boolean, description: "The statement is assembled at run time." }
+
+  header_constant:
+    <<: *access_link
+    description: >
+      A preprocessor constant of a header names or sizes this table, view or column: pilot CONST_<table>.h
+      headers declare LGMAX_<COLUMN> (the maximum length of the column), and DB<Table>.h headers declare
+      TABLE_<TABLE> "<TABLE>" and CLE_<TABLE> (its key columns). The table is the one the header names (file name and
+      header comment), the column the one the constant names. The source is the header's technical file node, since
+      CodeGraph 1.6 makes no node for a #define.
+    source: ["technical/file", "technical/constant", "technical/variable"]
+    target: ["database/@relation", "database/column", "database/undefined_object", unresolved_object]
+    typical: ["technical/file->database/column", "technical/file->database/@relation",
+              "technical/constant->database/column"]
+    attributes:
+      <<: *occurrence_attributes
+      constant_name:  { type: string, required: true }
+      constant_value: { type: string, description: "Value as written (a length, a quoted name, a key list)." }
+      constant_role:  { type: enum, values: [max_length, relation_name, key_columns, other], required: true }
+
+  row_mapping:
+    <<: *access_link
+    locator: [first_line]
+    description: >
+      A code structure mirrors a row of this table or view, and its member this column: a pilot NTUPLE_<TABLE>
+      enum and its members (DB<Table>.h), a SI_<table> host structure and its fields, a JPA entity class and its
+      fields (@Table, @Column, @JoinColumn, @SequenceGenerator to a sequence). An explicit name (an annotation value,
+      a member named exactly as the column) is code evidence; a JPA default name or a case-folded guess is inference,
+      and so is every field link of an entity without @Table (or of an embeddable it embeds): its table is the
+      entity's default name (@Entity(name), else the class name), a naming rule rather than a name the code writes.
+    source: ["technical/enum", "technical/enum_member", "technical/struct", "technical/field", "technical/class",
+             "technical/property", "technical/method"]
+    target: ["database/@relation", "database/column", "database/sequence", "database/undefined_object", unresolved_object]
+    typical: ["technical/enum->database/@relation", "technical/enum_member->database/column",
+              "technical/struct->database/@relation", "technical/field->database/column",
+              "technical/class->database/@relation", "technical/property->database/column",
+              "technical/method->database/column", "technical/field->database/sequence"]
+    attributes:
+      mechanism:   { type: enum, values: [ntuple_enum, host_struct, jpa_entity, other], required: true }
+      mapped_name: { type: string, required: true, description: "Name as the code gives it (member name, annotation value)." }
+      defaulted:   { type: boolean, description: "The name came from a default naming rule, not from the code." }
+      first_line:  { type: integer, volatile: true }
+
+  declares:
+    class: depends_on
+    gap: never
+    locator: [first_line]
+    description: >
+      A header declares functions that this Pro*C file defines (pilot PC<table>.h declares the PC<TABLE>...
+      functions of PC<table>.pc and of its variants). Code that includes the header depends on the Pro*C file through
+      it, so a depends_on traversal reaches the embedded_sql links of that file. Matched by function name: a prototype
+      of the header names a function the file defines.
+    source: ["technical/file"]
+    target: [unindexed_file]
+    typical: ["technical/file->unindexed_file"]
+    attributes:
+      functions:  { type: "string[]", required: true, description: "Functions declared by the header and defined by the file, sorted." }
+      first_line: { type: integer, volatile: true, description: "Line of the first such prototype in the header (citation)." }
+
+constraints:
+  - id: access_targets_resolved_or_gap
+    kind: link_target_resolved_or_gap
+    link_types: [embedded_sql, header_constant, row_mapping]
+    description: >
+      Every access link targets a database object defined by the DDL, or is a declared gap. A violation is code that
+      uses an object the database graph knows only as a gap (named in the DDL corpus, defined nowhere), or a target a
+      database replace removed.
+  - id: unindexed_files_hold_access
+    kind: node_has_link_of_class
+    node_types: [unindexed_file]
+    class: depends_on
+    direction: out
+    description: Every unindexed file is declared because it holds at least one access link.
+  - id: unresolved_objects_are_used
+    kind: node_has_link_of_class
+    node_types: [unresolved_object]
+    class: depends_on
+    direction: in
+    description: Every unresolved name is used by at least one access link.

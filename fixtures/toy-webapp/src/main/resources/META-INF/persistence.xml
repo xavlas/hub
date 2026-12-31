@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- One persistence unit: the entities it lists belong to the second schema (JPA_UNITS=audit=database/toyapp-audit).
+     The datasource is wired by Spring, not declared here, as in the field. -->
+<persistence xmlns="http://java.sun.com/xml/ns/persistence" version="2.0">
+  <persistence-unit name="audit">
+    <class>com.toyapp.model.AuditEntry</class>
+    <exclude-unlisted-classes>true</exclude-unlisted-classes>
+  </persistence-unit>
+</persistence>

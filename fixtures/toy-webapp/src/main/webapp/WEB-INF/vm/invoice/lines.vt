@@ -1,0 +1,6 @@
+<table>
+#foreach($line in $invoice.order.lines)
+  <tr><td>$line.label</td><td>$line.amount</td></tr>
+#end
+</table>
+<a href="$link.contextPath/order.do?task=edit&id=$invoice.order.id">Edit the order</a>

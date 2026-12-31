@@ -1,0 +1,134 @@
+# DRAFT, outside the catalog (docs/SOLO-BRIEF.md, decision 5): contributions@1.0.0, use case 5 "knowledge to rebuild".
+# It enters catalog/contributions/1.0.0.yaml only once proven on public data (Apache OFBiz, on a full clone) with a
+# reference connector, a view and a deliverable. The file is written in the catalog's format so that the loader
+# validates it as is (the format requires "status: published"; the status of this file is a draft, see README.md).
+# Grammar: docs/DESIGN.md section 3.1. It refers to the ontology technical, published.
+#
+# Personal data: this graph holds pseudonyms only. No name, no e-mail, ever, in any attribute, key or evidence. The
+# pseudonym is computed by the connector (HMAC of the normalised e-mail with a secret that stays on the consultant's
+# disk); the key pattern below refuses anything that is not a hexadecimal digest.
+#
+# Evidence rules (the connector deposits evidence, the kernel derives the level; VISION 6.2, 6.3):
+# - Everything is read from the history of the repository by the connector and cites its shared tool evidence,
+#   {family: tool, target: {uri: "kanopai-git-history:<run id>?rev=<head commit>"}}. Level asserted. That a person
+#   "knows" an area is never stored: a view derives it as a reading and a workshop confirms it (human evidence).
+# - Gaps: a file of the technical graph with no history (an archive import, a single initial commit) is a link to an
+#   unresolved_reference with reason missing_source. Commits left out as bulk (reformatting, licence headers, history
+#   migration, bots) are listed with their rule in header.perimeter.excludes. Identities that could not be merged stay
+#   separate pseudonyms, said in the perimeter.
+kanopai_ontology: 1
+ontology: contributions
+version: 1.0.0
+status: published
+audience: [technical, governance]
+description: >
+  Who changed what, in the history of one repository, counted per directory (an area) and never per file and person. A
+  contributor is a pseudonym with its counts and dates; an area is a directory with its counts, its active contributors
+  and the share of its main contributor; contributed links a contributor to an area; covers_file links an area to the
+  files of the technical graph it holds and carries the per-file counts, which gives file-level fragility without a
+  file-by-person link. One graph per application or repository (contributions/<application>), replaced as a whole by its
+  connector (replace_scope "graph"). Active means a commit within the window the perimeter states (twelve months by
+  default) at the run date. The graph holds no name and no e-mail; matching a pseudonym to a person is done by the client,
+  locally, never in the hub. Who "knows" an area is a reading of these counts, not a stored fact.
+
+graph:
+  scope_anchor_types: [application, repository]
+  cardinality: one_per_scope
+  id_pattern: "contributions/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+node_types:
+  contributor:
+    description: >
+      A pseudonym of one committer identity, stable across runs. Never a name, never an e-mail. Identities the connector
+      could not merge stay separate contributors.
+    natural_key: { template: "contributor:{pseudonym}", example: "contributor:3fa9c01d5e7b24a8", pattern: '^contributor:[0-9a-f]{12,32}$' }
+    anchor: inherit
+    gap: never
+    label_attribute: pseudonym
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      pseudonym:  { type: string, required: true, description: "Truncated HMAC-SHA256 of the normalised e-mail, as hexadecimal." }
+      commits:    { type: integer, required: true, volatile: true, description: "Commits kept after the bulk filter." }
+      first_seen: { type: date, required: true, volatile: true }
+      last_seen:  { type: date, required: true, volatile: true }
+      active:     { type: boolean, required: true, volatile: true, description: "A commit within the window, at the run date." }
+
+  area:
+    description: >
+      A directory, the unit people are counted on. The connector folds directories that hold too few files into their
+      parent, so that the number of areas stays in the hundreds (README.md).
+    natural_key: { template: "area:{path}", example: "area:applications/order/src", pattern: '^area:[^/].*$' }
+    anchor: inherit
+    gap: never
+    label_attribute: path
+    form: []
+    fallback_keys: []
+    locator: [path]
+    attributes:
+      path:                { type: string, required: true, description: "Directory relative to the repository root, with '/' separators; '.' for the root." }
+      files:               { type: integer, required: true, volatile: true }
+      commits:             { type: integer, required: true, volatile: true }
+      last_change:         { type: date, volatile: true }
+      contributors:        { type: integer, required: true, volatile: true }
+      active_contributors: { type: integer, required: true, volatile: true }
+      top_share:           { type: number, volatile: true, description: "Share of the commits of the main contributor, between 0 and 1." }
+
+  unresolved_reference:
+    description: >
+      A file of the technical graph for which the history holds nothing: an archive import, a single initial commit, a
+      file added after the clone. Always a gap (missing_source); the path is kept so that the list says where a clone with
+      its history is missing.
+    natural_key: { template: "unresolved:file:{path}", example: "unresolved:file:applications/order/src/Order.java", pattern: '^unresolved:file:.+$' }
+    anchor: inherit
+    gap: always
+    label_attribute: path
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      path:   { type: string, required: true }
+      reason: { type: string, description: "What the connector found: no commit, shallow clone, archive." }
+
+link_types:
+  contributed:
+    class: concerns
+    gap: never
+    locator: []
+    description: The contributor committed in this area. The counts are those of the kept commits.
+    source: [contributor]
+    target: [area]
+    typical: ["contributor->area"]
+    attributes:
+      commits: { type: integer, required: true, volatile: true }
+      first:   { type: date, volatile: true }
+      last:    { type: date, volatile: true }
+
+  covers_file:
+    class: contains
+    gap: allowed
+    locator: []
+    description: >
+      The area holds this file of the technical graph. Stored here, from the area to the file, so that a re-index of the
+      code that keeps the path keeps the link. The counts are per file and carry no person. A file with no history is a
+      link to an unresolved_reference (declared gap, missing_source).
+    source: [area]
+    target: ["technical/file", unresolved_reference]
+    typical: ["area->technical/file", "area->unresolved_reference"]
+    attributes:
+      commits:             { type: integer, required: true, volatile: true }
+      contributors:        { type: integer, required: true, volatile: true }
+      active_contributors: { type: integer, required: true, volatile: true }
+      last_change:         { type: date, volatile: true }
+
+constraints:
+  - id: files_resolved_or_gap
+    kind: link_target_resolved_or_gap
+    link_types: [covers_file]
+    description: >
+      Every file an area holds resolves to an active node of the technical graph, or is a declared gap. A violation is a
+      link whose file a re-index of the code removed.

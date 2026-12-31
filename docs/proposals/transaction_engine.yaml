@@ -1,0 +1,271 @@
+# KanopAI ontology proposal: transaction_engine (docs/FIELD-BRIEF.md, decisions 2 and 3).
+# Grammar: docs/DESIGN.md section 3.1. Draft for the field chantier: the governance path sends it to propose, then
+# publishes it as catalog/transaction_engine/1.0.0.yaml with "proposal: <proposal key>" added. It refers to the
+# ontology technical, published.
+#
+# Publication: catalog/transaction_engine/1.0.0.yaml is a copy of this draft, committed before the proposal path ran
+# (the cloud session that wrote it has no hub). It receives its "proposal: <proposal key>" line after status once the
+# product owner has run propose, record_proposal_instruction and decide_proposal on the local hub
+# (docs/proposals/README.md, "Proposal 8: transaction_engine").
+#
+# A transaction engine configured in Spring XML: a transaction is a bean holding an ordered list of steps; a step
+# holds checks (the business rules that accept or refuse the request) and actions (what it does: a call to a back-end
+# service, a write); each bean names the Java class that implements it. The business rules of such applications live
+# in the checks; CodeGraph 1.6.2 reads no XML, so none of this is in the technical graph.
+#
+# Evidence rules (the producer deposits evidence, the kernel derives the level; VISION 6.2, 6.3):
+# - What the deterministic reader producers/transaction-engine reads in the Spring XML files (beans, their classes,
+#   the lists of steps, checks and actions, the references between beans) cites its shared tool evidence,
+#   {family: tool, target: {uri: "kanopai-tx:<run id>?rev=<commit>"}}: a deterministic reading of configuration files
+#   the technical indexer does not read, the regime of VISION 6.3 for tools. Level asserted.
+# - A call site in the Java code that names a transaction (runs_transaction) cites the tool evidence when the literal
+#   is the argument of a call the reader is configured to know as an engine call (execute, run, getBean), and the
+#   inference evidence ("<uri>#guess") for any other string literal equal to a transaction id or code: hypothesis.
+# - The nodes of this graph resolve configuration evidence (resolves_evidence: [configuration]): another producer
+#   (the elevation, the process agent) cites the transaction, step, check or action it read.
+# - Gaps: a bean reference that matches no bean of the files read, a class absent from the technical graph, is an
+#   unresolved_reference with the name kept; the link to it is a declared gap.
+kanopai_ontology: 1
+ontology: transaction_engine
+version: 1.0.0
+status: published
+audience: [technical, business]
+description: >
+  The transactions that the transaction engine of one application and one repository is configured with, read from
+  its Spring XML files: a transaction holds an ordered list of steps, a step holds checks (the business rules that
+  accept or refuse the request) and actions (what it does: a call to a back-end service, a write), and every bean names
+  the Java class that implements it (code_implements, from the technical class). One graph per application
+  (transaction_engine/<application>), replaced as a whole by its reader (replace_scope "graph"). Keys are the bean ids
+  of the configuration ("transaction:<id>", "step:<id>"); a bean declared inside another one, without an id, is keyed
+  by its owner's key and its class name, with "~<n>" for the n-th further one of the same class (a known
+  approximation: inserting one before another shifts the ordinal). Order is an attribute of the containment link
+  (has_step.order), and next_step links say which step follows which in each transaction. Evidence: what the reader
+  reads in the XML cites its shared tool evidence (asserted); a call site found in the Java code by a string literal
+  alone cites its inference evidence (hypothesis). A bean reference or a class that matches nothing is an
+  unresolved_reference gap with the name kept, and the link to it is a declared gap. Traversal: from a transaction,
+  contains out to its steps, checks and actions, then incoming implements to their Java classes, then depends_on
+  through the technical and data_access graphs to the tables; from the Java method that runs a transaction
+  (runs_transaction, depends_on), up through the technical graph to the entry point and the template (web_ui).
+
+graph:
+  scope_anchor_types: [application, repository]
+  cardinality: one_per_scope
+  id_pattern: "transaction_engine/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+type_groups:
+  bean: [transaction, step, check, action]
+
+# Holders for YAML merge keys; top-level keys starting with "x-" are ignored by the loader.
+x-bean: &bean
+  anchor: inherit
+  gap: never
+  resolves_evidence: [configuration]
+  form: []
+  locator: [declared_in, line]
+
+x-bean-attributes: &bean_attributes
+  bean_id:     { type: string, description: "Bean id as written; absent for a bean declared inside another one." }
+  class:       { type: string, required: true, description: "Fully qualified class name as the bean declares it (class attribute, else its parent bean's)." }
+  declared_in: { type: string, required: true, description: "Path of the XML file that declares the bean, relative to the repository root." }
+  line:        { type: integer, volatile: true, description: "Line of the bean element (citation)." }
+  name:        { type: string, description: "A name or description the bean gives itself (a name, label or description property)." }
+
+x-order: &order
+  order: { type: integer, required: true, description: "1-based position in the list of its owner: an order of the configuration, not a citation." }
+
+node_types:
+  transaction:
+    <<: *bean
+    label_attribute: bean_id
+    description: >
+      A transaction the engine runs: a bean whose class (or parent bean) the reader's profile names as a transaction,
+      holding an ordered list of steps. Its code is the identifier the application calls it by, when a property
+      gives one.
+    natural_key: { template: "transaction:{bean id}", example: "transaction:createOrderTransaction", pattern: '^transaction:[A-Za-z0-9_.$#-]+$' }
+    fallback_keys:
+      - [code]
+    attributes:
+      <<: *bean_attributes
+      bean_id: { type: string, required: true, description: "Bean id as written." }
+      code:    { type: string, description: "The identifier the application runs the transaction by (a code property), when there is one." }
+      steps:   { type: integer, volatile: true, description: "Steps in its list." }
+
+  step:
+    <<: *bean
+    label_attribute: bean_id
+    description: >
+      A step of one or more transactions: a bean the reader's profile names as a step (by class, parent bean or the
+      list that holds it), with its checks and actions. A step shared by several transactions is one node.
+    natural_key: { template: "step:{bean id | owner id/class name[~n]}", example: "step:validateOrderStep", pattern: '^step:[A-Za-z0-9_.$#/~-]+$' }
+    fallback_keys: []
+    attributes:
+      <<: *bean_attributes
+
+  check:
+    <<: *bean
+    label_attribute: class
+    description: >
+      A check: a business rule that accepts or refuses the request (a validator, a control), in the list of checks
+      of a step or of a transaction. Its class holds the rule; its message, when the configuration gives one, is
+      what the user is told.
+    natural_key: { template: "check:{bean id | owner id/class name[~n]}", example: "check:validateOrderStep/AmountPositiveCheck", pattern: '^check:[A-Za-z0-9_.$#/~-]+$' }
+    fallback_keys: []
+    attributes:
+      <<: *bean_attributes
+      message: { type: string, description: "The error message or message key the configuration gives the check." }
+
+  action:
+    <<: *bean
+    label_attribute: class
+    description: >
+      An action: what a step does once its checks pass (a call to a back-end service, a write, a notification), in
+      the list of actions of a step or of a transaction. Its operation, when the configuration gives one, is the
+      service operation it calls.
+    natural_key: { template: "action:{bean id | owner id/class name[~n]}", example: "action:saveOrderAction", pattern: '^action:[A-Za-z0-9_.$#/~-]+$' }
+    fallback_keys: []
+    attributes:
+      <<: *bean_attributes
+      operation: { type: string, description: "The back-end operation the action calls, as the configuration names it (an operation or service property)." }
+
+  unresolved_reference:
+    description: >
+      A name the configuration uses that resolves to nothing: a bean reference that matches no bean of the files
+      read, a class absent from the technical graph. Always a gap (unresolved_target; external_dependency for a class
+      of a library). The link that would have pointed to the real thing points to it and is declared a gap too.
+    natural_key: { template: "unresolved:{expected_kind}:{name}", example: "unresolved:bean:auditStep", pattern: '^unresolved:(bean|class|other):.+$' }
+    anchor: inherit
+    gap: always
+    label_attribute: name
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name:          { type: string, required: true, description: "As written in the configuration." }
+      expected_kind: { type: enum, values: [bean, class, other], required: true }
+      searched:      { type: "string[]", description: "What was searched before declaring the gap (the XML files read, the technical graph)." }
+      occurrences:   { type: integer, volatile: true }
+      hint:          { type: text }
+
+link_types:
+  has_step:
+    class: contains
+    gap: allowed
+    locator: []
+    description: The transaction holds this step at this position of its list. A reference to a bean that does not exist points to an unresolved_reference and is a declared gap.
+    source: [transaction]
+    target: [step, unresolved_reference]
+    typical: ["transaction->step", "transaction->unresolved_reference"]
+    attributes:
+      <<: *order
+
+  next_step:
+    class: precedes
+    gap: never
+    locator: []
+    description: >
+      In the transactions listed, this step runs right after the source step (consecutive positions of their list, or
+      an explicit transition property of the step). A step shared by several transactions carries one link per
+      successor, with the transactions it holds for.
+    source: [step]
+    target: [step]
+    typical: ["step->step"]
+    attributes:
+      transactions: { type: "string[]", required: true, description: "Keys of the transactions in which this order holds, sorted." }
+      condition:    { type: string, description: "The transition property, for an explicit transition (onSuccess, onError, ...); absent for list order." }
+
+  has_check:
+    class: contains
+    gap: allowed
+    locator: []
+    description: The step (or the transaction, or the action) runs this check, at this position of its list of checks.
+    source: [transaction, step, action]
+    target: [check, unresolved_reference]
+    typical: ["step->check", "transaction->check"]
+    attributes:
+      <<: *order
+
+  has_action:
+    class: contains
+    gap: allowed
+    locator: []
+    description: The step (or the transaction) runs this action, at this position of its list of actions.
+    source: [transaction, step]
+    target: [action, unresolved_reference]
+    typical: ["step->action", "transaction->action"]
+    attributes:
+      <<: *order
+
+  code_implements:
+    class: implements
+    gap: allowed
+    locator: []
+    description: >
+      This Java class implements the bean (its class attribute). Stored from the code to the bean, as code_implements in
+      functional and web_ui, so that "what implements this check" is one incoming implements hop. A class absent from
+      the technical graph is an unresolved_reference (class) and the link a declared gap.
+    source: ["technical/class", "technical/interface", unresolved_reference]
+    target: ["@bean"]
+    typical: ["technical/class->check", "technical/class->action", "technical/class->step", "technical/class->transaction",
+              "unresolved_reference->check"]
+    attributes:
+      class_name: { type: string, required: true, description: "The class name as the configuration writes it." }
+
+  uses_code:
+    class: depends_on
+    gap: allowed
+    locator: []
+    description: >
+      A property of the bean refers to this Java class: a reference to a bean that is not a step, check or action (a
+      service, a client of the back end), or a value that is a fully qualified class name. The class of the referred
+      bean is the target.
+    source: ["@bean"]
+    target: ["technical/class", "technical/interface", unresolved_reference]
+    typical: ["action->technical/class", "check->technical/class"]
+    attributes:
+      properties: { type: "string[]", required: true, description: "Property names that refer to the class, sorted." }
+      beans:      { type: "string[]", description: "Ids of the referred beans, sorted." }
+
+  runs_transaction:
+    class: depends_on
+    gap: never
+    locator: [first_line, sites]
+    description: >
+      This Java code runs the transaction: a string literal equal to the transaction's bean id or code, the argument of
+      a call the reader's profile knows as an engine call (tool evidence), or any other literal equal to it (inference).
+      The source is the innermost technical method or function whose lines hold the literal, else the file node.
+    source: ["technical/method", "technical/function", "technical/class", "technical/file"]
+    target: [transaction]
+    typical: ["technical/method->transaction"]
+    attributes:
+      literals:    { type: "string[]", required: true, description: "The literals as written." }
+      calls:       { type: "string[]", description: "The calls the literals are the argument of (execute, run, getBean)." }
+      occurrences: { type: integer, required: true, volatile: true }
+      first_line:  { type: integer, volatile: true }
+      sites:       { type: "string[]", volatile: true, description: "Up to 8 occurrences 'path:line'." }
+
+constraints:
+  - id: transactions_have_steps
+    kind: node_has_link_of_class
+    node_types: [transaction]
+    class: contains
+    direction: out
+    description: Every transaction holds at least one step, check or action.
+  - id: parts_are_held
+    kind: node_has_link_of_class
+    node_types: [step, check, action]
+    class: contains
+    direction: in
+    description: Every step, check and action is held by a transaction, a step or an action (a bean nobody holds is dead configuration).
+  - id: beans_are_implemented
+    kind: node_has_link_of_class
+    node_types: ["@bean"]
+    class: implements
+    direction: in
+    description: Every bean has the Java class that implements it, or a declared gap from an unresolved_reference.
+  - id: references_resolved_or_gap
+    kind: link_target_resolved_or_gap
+    link_types: [has_step, has_check, has_action, uses_code]
+    description: Every step, check, action and class a bean refers to resolves to an active node, or the link is a declared gap.

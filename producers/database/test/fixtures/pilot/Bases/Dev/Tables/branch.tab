@@ -1,0 +1,253 @@
+-- ============================================================
+--   Nom de la base   :  PILOT
+--   Nom de SGBD      :  ORACLE Version 13.0
+--   Date de création :  04/10/2010  11:17
+-- ============================================================
+--   Modification : 10/10/2014 spec199 B_REF_BRANCH_080
+-- 					25/04/2016 spec234 B_REF_BRANCH_220, B_REF_BRANCH_230, B_REF_BRANCH_240
+--					21/07/2017 spec267 B_REF_BRANCH_450
+-- ============================================================
+--   Table : BRANCH
+-- ============================================================
+create table BRANCH
+(
+	BRANCH_IDEN            NUMBER(1)              not null,
+	BRANCH_SEUI_VARI1      NUMBER(5,4)            null    ,
+	BRANCH_COUR_EURO       NUMBER(18,6)           null    ,
+	BRANCH_DATE_DEBU_EUR   DATE                   null    ,
+	BRANCH_DATE_FIN_OLD    DATE                   null    ,
+	BRANCH_CLE             NUMBER(8)              null    ,
+	BRANCH_FREQ_COMM       NUMBER(8)              null    ,
+	BRANCH_CODE_AFFI_DEPO  NUMBER(8)              null    ,
+	BRANCH_CODE_DEPO_SPEC  VARCHAR2(5)            null    ,
+	BRANCH_CODE_DEPO_ROUT  VARCHAR2(3)            null    ,
+	BRANCH_INDI_PAYT_SALE  VARCHAR2(1)            null    ,
+	BRANCH_ADRESSE_IP      VARCHAR2(16)           null    ,
+	BRANCH_DECL_UNIQ       VARCHAR2(1)            null    ,
+	BRANCH_REGN_ANN        VARCHAR2(14)           null    ,
+	BRANCH_RAIS_SOCI       VARCHAR2(50)           null    ,
+	BRANCH_CODE_JURI       NUMBER(4)              null    ,
+	BRANCH_ADR1_COMP       VARCHAR2(32)           null    ,
+	BRANCH_ADR2_VOIE       NUMBER(4)              null    ,
+	BRANCH_ADR2_BTQC       VARCHAR2(1)            null    ,
+	BRANCH_ADR2_RUE        VARCHAR2(26)           null    ,
+	BRANCH_ADR3_CODE       NUMBER(5)              null    ,
+	BRANCH_ADR3_COMM       VARCHAR2(26)           null    ,
+	BRANCH_ADR4_POST       NUMBER(5)              null    ,
+	BRANCH_BURO_DIST       VARCHAR2(26)           null    ,
+	BRANCH_REGN_ANM1       VARCHAR2(14)           null    ,
+	BRANCH_ANM1_REGN       NUMBER(4)              null    ,
+	BRANCH_SEUI_1_P        NUMBER(2)              null    ,
+	BRANCH_SEUI_1_T        NUMBER(2)              null    ,
+	BRANCH_SEUI_2_P        NUMBER(2)              null    ,
+	BRANCH_SEUI_2_T        NUMBER(2)              null    ,
+	BRANCH_SEUI_3_P        NUMBER(2)              null    ,
+	BRANCH_SEUI_3_T        NUMBER(2)              null    ,
+	BRANCH_SEUI_4_P        NUMBER(2)              null    ,
+	BRANCH_SEUI_4_T        NUMBER(2)              null    ,
+	BRANCH_SEUI_5_P        NUMBER(2)              null    ,
+	BRANCH_SEUI_5_T        NUMBER(2)              null    ,
+	BRANCH_SEUI_6_P        NUMBER(2)              null    ,
+	BRANCH_SEUI_6_T        NUMBER(2)              null    ,
+	BRANCH_CLE2            NUMBER(8)              null    ,
+	BRANCH_MODE_DECIM   	 NUMBER(1)				null	,
+	BRANCH_MONTANT_SEUIL_CRI 	NUMBER(18,6)		null	,
+	BRANCH_HH_LIMI_COV    	NUMBER(2)               null  ,
+	BRANCH_MM_LIMI_COV     	NUMBER(2)               null  ,
+	BRANCH_COOR_TIER_DECL	 	VARCHAR2(40)		null	,
+	BRANCH_TELE_TIER_DECL		NUMBER(10)			null	,
+	BRANCH_DATE_TRAN_PROP          DATE,
+	BRANCH_DELA_TRAN_PROP          NUMBER(2),
+	BRANCH_DATE_MSE_EN_OEUVRE_V2   DATE             NOT NULL,
+	BRANCH_PREF_BKC                VARCHAR2(1 BYTE),
+	BRANCH_BKC                     VARCHAR2(5 BYTE),
+	BRANCH_SUFF_BKC                VARCHAR2(2 BYTE),
+	BRANCH_COR_CENT                VARCHAR2(20 BYTE),
+	BRANCH_FORMAT                  VARCHAR2(4 BYTE),
+	BRANCH_ENV_FILE                VARCHAR2(1 BYTE) DEFAULT 'T',
+	BRANCH_COOR_RESP_EMAIL         VARCHAR2(60 BYTE),
+	BRANCH_INDI_NUMCHQ_DEC         VARCHAR2(1 BYTE),
+	BRANCH_INDI_REGROUP         	 VARCHAR2(1 BYTE) DEFAULT 'O',
+	branch_gene_franco_unt             VARCHAR2(1) DEFAULT 'N' NOT NULL,
+	branch_param_tva                   NUMBER(5,4),
+	branch_taux_tat                    NUMBER(5,4),
+	branch_tva_intracom_tat            VARCHAR2(20),
+	branch_bic_redev_tat               VARCHAR2(11),
+	BRANCH_FORMAT_VIR					VARCHAR2(26) DEFAULT 'CLASSIQUE',
+	BRANCH_NUM_CONTRAT				VARCHAR2(30),
+	BRANCH_FLAG_TRGT2					VARCHAR2(1),
+	BRANCH_INDI_CAT_PURP				VARCHAR2(1)  		DEFAULT 'N',
+	BRANCH_INDI_DATE_EXEC_DEF         VARCHAR2(1)  		DEFAULT 'N',
+	BRANCH_GIIN_NUME                  VARCHAR2(19),
+	BRANCH_DURE_CONS_A 				NUMBER(3),
+	BRANCH_DURE_CONS_B 				NUMBER(3),
+	BRANCH_TYPE_CPT_MULTI				VARCHAR2(1) DEFAULT 'M',
+	BRANCH_INDI_SALE_RGL				VARCHAR2(1) DEFAULT 'N',
+	BRANCH_PARTI_REDEV_EMAIL			VARCHAR2(40),
+	FREQ_REL_DORM 				NUMBER(3)	DEFAULT '12',
+	BRANCH_INDI_PREL_SEPA				VARCHAR2(1),
+	BRANCH_PREL_SEPA_ICS				VARCHAR2(13),
+	BRANCH_PREL_SEPA_NBRJ_PREM		NUMBER(2),
+	BRANCH_PREL_SEPA_NBRJ_SUIV		NUMBER(2),
+	BRANCH_PREL_SEPA_CUTO				NUMBER(2),
+	BRANCH_PREL_SEPA_CUTO_MM			NUMBER(2),
+	BRANCH_PREL_SEPA_NUM_CONT			VARCHAR2(30),
+	BRANCH_PREL_SEPA_CUTO_MM NUMBER(2,0),
+	BRANCH_DEPO_TECH VARCHAR2(7 BYTE),
+	BRANCH_HOLD_BKA_BANK NUMBER(5,0),
+	BRANCH_HOLD_BKA_AGEN NUMBER(5,0),
+	BRANCH_HOLD_BKA_ACCT VARCHAR2(11 BYTE),
+	BRANCH_HOLD_BKA_CLE NUMBER(2,0),
+	BRANCH_HOLD_FBK_BIC VARCHAR2(11 BYTE),
+	BRANCH_HOLD_FBK_IBAN VARCHAR2(34 BYTE),
+	BRANCH_HOLD_BKA_DOMI VARCHAR2(15 BYTE),
+	BRANCH_HOLD_BKA_BENE VARCHAR2(32 BYTE),
+	BRANCH_TRSF_BKA_BANK NUMBER(5,0),
+	BRANCH_TRSF_BKA_AGEN NUMBER(5,0),
+	BRANCH_TRSF_BKA_ACCT VARCHAR2(11 BYTE),
+	BRANCH_TRSF_BKA_CLE NUMBER(2,0),
+	BRANCH_TRSF_FBK_BIC VARCHAR2(11 BYTE),
+	BRANCH_TRSF_FBK_IBAN VARCHAR2(34 BYTE),
+	BRANCH_TRSF_BKA_DOMI VARCHAR2(15 BYTE),
+	BRANCH_TRSF_BKA_BENE VARCHAR2(32 BYTE),
+	BRANCH_SEUIL_AUTO_PAYT NUMBER(12,0),
+	BRANCH_LIMIT_AJUST_MONT  NUMBER(5,4),
+	BRANCH_MODE_FMT		   NUMBER(1)	DEFAULT 0,
+	BRANCH_LIMIT_TRANS_FIC_SEPA  NUMBER(10),
+	BRANCH_INDI_VERIF_BIC VARCHAR2(1) DEFAULT 'N',
+	BRANCH_ALIM_INDI_CNTRY VARCHAR2(1) DEFAULT 'N',
+	BRANCH_INDI_CTRL_8_10 VARCHAR2(1) DEFAULT 'N',
+	BRANCH_GRPE_ACCT_REF11 VARCHAR2(8) NULL,
+	BRANCH_INDI_BLOQ_FISC_EXPR VARCHAR2(1) DEFAULT 'N',
+	BRANCH_PREL_SEPA_SORD_CREA VARCHAR2(11) DEFAULT 'DENOUEMENT', --SPEC557
+	BRANCH_PREL_SEPA_SO_ICS VARCHAR2(13) DEFAULT NULL, --SPEC557
+	BRANCH_PREL_SEPA_SORD_ICS VARCHAR2(13) DEFAULT NULL, --SPEC557
+	BRANCH_INDI_CODE_ROUT VARCHAR2(1),
+	BRANCH_CODE_DOM VARCHAR(6),		--SPEC630
+	INDI_PRES_INFO VARCHAR2(1) DEFAULT 'N' NOT NULL,
+    constraint PK_BRANCH primary key (BRANCH_IDEN)
+)
+/
+
+COMMENT ON COLUMN BRANCH.BRANCH_SEUI_4_T IS 'Seuil légal 4 total';
+COMMENT ON COLUMN BRANCH.BRANCH_SEUI_5_P IS 'Seuil légal 5 part';
+COMMENT ON COLUMN BRANCH.BRANCH_SEUI_5_T IS 'Seuil légal 5 total';
+COMMENT ON COLUMN BRANCH.BRANCH_SEUI_6_P IS 'Seuil légal 6 part';
+COMMENT ON COLUMN BRANCH.BRANCH_SEUI_6_T IS 'Seuil légal 6 total';
+COMMENT ON COLUMN BRANCH.BRANCH_MODE_DECIM IS 'Mode de décimalisation';
+COMMENT ON COLUMN BRANCH.BRANCH_MONTANT_SEUIL_CRI IS 'Montant de seuil du compte rendu intégré';
+COMMENT ON COLUMN BRANCH.BRANCH_HH_LIMI_COV IS 'Heure limite de la couverture';
+COMMENT ON COLUMN BRANCH.BRANCH_MM_LIMI_COV IS 'Minute limite de la couverture';
+COMMENT ON COLUMN BRANCH.BRANCH_DATE_TRAN_PROP IS 'Date de transfert de propriété';
+COMMENT ON COLUMN BRANCH.BRANCH_DELA_TRAN_PROP IS 'Délai de transfert de propriété';
+COMMENT ON COLUMN BRANCH.BRANCH_COOR_TIER_DECL IS 'Qualité, nom et prénom du responsable de la déclaration ';
+COMMENT ON COLUMN BRANCH.BRANCH_TELE_TIER_DECL IS 'Téléphone du responsable de la déclaration';
+COMMENT ON COLUMN BRANCH.BRANCH_DATE_MSE_EN_OEUVRE_V2 IS 'Date de mise en oeuvre de la version 2';
+COMMENT ON COLUMN BRANCH.BRANCH_PREF_BKC IS 'Préfixe du code banque';
+COMMENT ON COLUMN BRANCH.BRANCH_BKC IS 'Code banque';
+COMMENT ON COLUMN BRANCH.BRANCH_SUFF_BKC IS 'Suffixe du code banque';
+COMMENT ON COLUMN BRANCH.BRANCH_COR_CENT IS 'Correspondant central';
+COMMENT ON COLUMN BRANCH.BRANCH_FORMAT IS 'Format du fichier d''échange';
+COMMENT ON COLUMN BRANCH.BRANCH_IDEN IS 'Identifiant (un seul enregistrement)';
+COMMENT ON COLUMN BRANCH.BRANCH_SEUI_VARI1 IS 'Seuil légal de variation N°1';
+COMMENT ON COLUMN BRANCH.BRANCH_COUR_EURO IS 'Cours de l''Euro';
+COMMENT ON COLUMN BRANCH.BRANCH_DATE_DEBU_EUR IS 'Date de passage à l''euro';
+COMMENT ON COLUMN BRANCH.BRANCH_DATE_FIN_OLD IS 'Date de fin de l''ancienne monnaie';
+COMMENT ON COLUMN BRANCH.BRANCH_CLE IS 'Clé';
+COMMENT ON COLUMN BRANCH.BRANCH_FREQ_COMM IS 'Frequence de commit';
+COMMENT ON COLUMN BRANCH.BRANCH_CODE_AFFI_DEPO IS 'Code affilié du dépositaire';
+COMMENT ON COLUMN BRANCH.BRANCH_CODE_DEPO_SPEC IS 'Code dépositaire spécifique';
+COMMENT ON COLUMN BRANCH.BRANCH_CODE_DEPO_ROUT IS 'Code dépositaire de routage';
+COMMENT ON COLUMN BRANCH.BRANCH_INDI_PAYT_SALE IS 'Indicateur de paiement des cessions';
+COMMENT ON COLUMN BRANCH.BRANCH_ADRESSE_IP IS 'Adresse IP du serveur';
+COMMENT ON COLUMN BRANCH.BRANCH_DECL_UNIQ IS 'Indicateur de déclarant unique';
+COMMENT ON COLUMN BRANCH.BRANCH_REGN_ANN IS 'Numéro d''enregistrement de l''année N';
+COMMENT ON COLUMN BRANCH.BRANCH_RAIS_SOCI IS 'Raison sociale';
+COMMENT ON COLUMN BRANCH.BRANCH_CODE_JURI IS 'Code juridique';
+COMMENT ON COLUMN BRANCH.BRANCH_ADR1_COMP IS 'Compément d''adresse';
+COMMENT ON COLUMN BRANCH.BRANCH_ADR2_VOIE IS 'Numéro de voie';
+COMMENT ON COLUMN BRANCH.BRANCH_ADR2_BTQC IS 'Indice de répétition';
+COMMENT ON COLUMN BRANCH.BRANCH_ADR2_RUE IS 'Rue';
+COMMENT ON COLUMN BRANCH.BRANCH_ADR3_CODE IS 'Code de la commune';
+COMMENT ON COLUMN BRANCH.BRANCH_ADR3_COMM IS 'Commentaire d''adresse';
+COMMENT ON COLUMN BRANCH.BRANCH_ADR4_POST IS 'Code postal';
+COMMENT ON COLUMN BRANCH.BRANCH_BURO_DIST IS 'Bureau distributeur';
+COMMENT ON COLUMN BRANCH.BRANCH_REGN_ANM1 IS 'Numéro d''enregistrement de l''année N moins 1';
+COMMENT ON COLUMN BRANCH.BRANCH_ANM1_REGN IS 'Année de l''enregistrement';
+COMMENT ON COLUMN BRANCH.BRANCH_CLE2 IS 'Clé de l''établissement 2';
+COMMENT ON COLUMN BRANCH.BRANCH_SEUI_1_P IS 'Seuil légal 1 part';
+COMMENT ON COLUMN BRANCH.BRANCH_SEUI_1_T IS 'Seuil légal 1 total';
+COMMENT ON COLUMN BRANCH.BRANCH_SEUI_2_P IS 'Seuil légal 2 part';
+COMMENT ON COLUMN BRANCH.BRANCH_SEUI_2_T IS 'Seuil légal 2 total';
+COMMENT ON COLUMN BRANCH.BRANCH_SEUI_3_P IS 'Seuil légal 3 part';
+COMMENT ON COLUMN BRANCH.BRANCH_SEUI_3_T IS 'Seuil légal 3 total';
+COMMENT ON COLUMN BRANCH.BRANCH_HOLD_FBK_IBAN IS 'IBAN du compte de mise en attente ';
+COMMENT ON COLUMN BRANCH.BRANCH_HOLD_BKA_DOMI IS 'Domiciliation du compte de mise en attente';
+COMMENT ON COLUMN BRANCH.BRANCH_HOLD_BKA_BENE IS 'Bénéficiaire du compte de mise en attente ';
+COMMENT ON COLUMN BRANCH.BRANCH_TRSF_BKA_BANK IS 'Banque du compte de transfert ';
+COMMENT ON COLUMN BRANCH.BRANCH_TRSF_BKA_AGEN IS 'Agence du compte de transfert ';
+COMMENT ON COLUMN BRANCH.BRANCH_TRSF_BKA_ACCT IS 'Compte du compte de transfert ';
+COMMENT ON COLUMN BRANCH.BRANCH_TRSF_BKA_CLE IS 'Clé du compte de transfert ';
+COMMENT ON COLUMN BRANCH.BRANCH_TRSF_FBK_BIC IS 'BIC du compte de transfert ';
+COMMENT ON COLUMN BRANCH.BRANCH_TRSF_FBK_IBAN IS 'IBAN du compte de transfert ';
+COMMENT ON COLUMN BRANCH.BRANCH_TRSF_BKA_DOMI IS 'Domiciliation du compte de transfert ';
+COMMENT ON COLUMN BRANCH.BRANCH_TRSF_BKA_BENE IS 'Bénéficiaire du compte de transfert ';
+COMMENT ON COLUMN BRANCH.BRANCH_SEUIL_AUTO_PAYT IS 'Seuil soumis à autorisation';
+COMMENT ON COLUMN BRANCH.BRANCH_LIMIT_AJUST_MONT IS 'Limite d''ajustement de montant';
+COMMENT ON COLUMN BRANCH.BRANCH_INDI_CTRL_HOLD_EDIT IS 'Indicateur de contrôle de plage pour l''édition';
+COMMENT ON COLUMN BRANCH.BRANCH_MODE_FMT IS 'Quantité des valeurs de format';
+COMMENT ON COLUMN BRANCH.BRANCH_LIMIT_TRANS_FIC_SEPA IS 'Limite de transactions par fichier SEPA';
+COMMENT ON COLUMN BRANCH.BRANCH_INDI_VERIF_BIC IS 'Vérification codes BIC';
+COMMENT ON COLUMN BRANCH.BRANCH_MONT_SEUIL_CHEQ IS 'Montant seuil chèque';
+COMMENT ON COLUMN BRANCH.BRANCH_ALIM_INDI_CNTRY IS 'Alimentation automatique de l''indicatif pays';
+COMMENT ON COLUMN BRANCH.BRANCH_ENV_FILE IS 'Environnement du fichier d''échange';
+COMMENT ON COLUMN BRANCH.BRANCH_COOR_RESP_EMAIL IS 'Email du responsable de la déclaration';
+COMMENT ON COLUMN BRANCH.BRANCH_INDI_NUMCHQ_DEC IS 'Indicateur numéro de chèque décroissant';
+COMMENT ON COLUMN BRANCH.BRANCH_INDI_REGROUP IS 'Indicateur d''autorisation de regroupement de paiement';
+COMMENT ON COLUMN BRANCH.BRANCH_GENE_FRANCO_UNT IS 'Génération du franco';
+COMMENT ON COLUMN BRANCH.BRANCH_PARAM_TVA IS 'Taux de TVA lié à son paramétrage ';
+COMMENT ON COLUMN BRANCH.BRANCH_TAUX_TAT IS 'Taux de la taxe';
+COMMENT ON COLUMN BRANCH.BRANCH_TVA_INTRACOM_TAT IS 'Numéro TVA intra-communautaire';
+COMMENT ON COLUMN BRANCH.BRANCH_BIC_REDEV_TAT IS 'Code BIC partie redevable';
+COMMENT ON COLUMN BRANCH.BRANCH_FLAG_TRGT2 IS 'Indicateur Target 2 (Montant seuil)';
+COMMENT ON COLUMN BRANCH.BRANCH_FORMAT_VIR IS 'Format de virement';
+COMMENT ON COLUMN BRANCH.BRANCH_NUM_CONTRAT IS 'Numéro de contrat';
+COMMENT ON COLUMN BRANCH.BRANCH_INDI_CAT_PURP IS 'Indicateur Category Purpose';
+COMMENT ON COLUMN BRANCH.BRANCH_CODE_CONTRAT IS 'Code contrat';
+COMMENT ON COLUMN BRANCH.BRANCH_INDI_DATE_EXEC_DEF IS 'Indicateur Date d''exécution par défaut';
+COMMENT ON COLUMN BRANCH.BRANCH_INDI_REM_MULTI IS 'Indicateur de remettant multiple';
+COMMENT ON COLUMN BRANCH.BRANCH_INDI_COMPTA_GLOB IS 'Comptabilisation globale des instructions de paiement';
+COMMENT ON COLUMN BRANCH.BRANCH_GIIN_NUME IS 'Numéro d''identification fiscale étranger';
+COMMENT ON COLUMN BRANCH.BRANCH_COMM_CONS IS 'Commentaire conservateur';
+COMMENT ON COLUMN BRANCH.BRANCH_DURE_CONS_A IS 'Durée de conservation A';
+COMMENT ON COLUMN BRANCH.BRANCH_DURE_CONS_B IS 'Durée de conservation B';
+COMMENT ON COLUMN BRANCH.BRANCH_TYPE_CPT_MULTI IS 'Type de comptabilisation multi avoirs';
+COMMENT ON COLUMN BRANCH.BRANCH_INDI_SALE_RGL IS 'Indicateur de retour des adresses non conformes (cessions)';
+COMMENT ON COLUMN BRANCH.BRANCH_PARTI_REDEV_EMAIL IS 'Adresse email de la partie redevable';
+COMMENT ON COLUMN BRANCH.FREQ_REL_DORM IS 'Frequence de relance des fonds en déshérence';
+COMMENT ON COLUMN BRANCH.BRANCH_GENE_AUTO_OPE IS 'Indicateur génération automatique opération';
+COMMENT ON COLUMN BRANCH.BRANCH_INDI_PREL_SEPA IS 'Indicateur prélèvement SEPA';
+COMMENT ON COLUMN BRANCH.BRANCH_PREL_SEPA_ICS IS 'Identifiant créancier';
+COMMENT ON COLUMN BRANCH.BRANCH_PREL_SEPA_NBRJ_PREM IS 'Nombre de jours ouvrés avant échéance du 1er prélèvement ';
+COMMENT ON COLUMN BRANCH.BRANCH_PREL_SEPA_NBRJ_SUIV IS 'Nombre de jours ouvrés avant échéance des prélèvements suivants';
+COMMENT ON COLUMN BRANCH.BRANCH_PREL_SEPA_CUTO IS 'Nombre d''heure de cut-off SEPA';
+COMMENT ON COLUMN BRANCH.BRANCH_PREL_SEPA_NUM_CONT IS 'Numéro de contrat SEPA';
+COMMENT ON COLUMN BRANCH.BRANCH_PREL_SEPA_CUTO_MM IS 'Nombre de minutes de cut-off SEPA';
+COMMENT ON COLUMN BRANCH.BRANCH_DEPO_TECH IS 'Déposant technique';
+COMMENT ON COLUMN BRANCH.BRANCH_HOLD_BKA_BANK IS 'Banque du compte de mise en attente';
+COMMENT ON COLUMN BRANCH.BRANCH_HOLD_BKA_AGEN IS 'Agence du compte de mise en attente ';
+COMMENT ON COLUMN BRANCH.BRANCH_HOLD_BKA_ACCT IS 'Compte du compte de mise en attente ';
+COMMENT ON COLUMN BRANCH.BRANCH_HOLD_BKA_CLE IS 'Clé du compte de mise en attente';
+COMMENT ON COLUMN BRANCH.BRANCH_HOLD_FBK_BIC IS 'BIC du compte de mise en attente ';
+COMMENT ON COLUMN BRANCH.BRANCH_SEUI_4_P IS 'Seuil légal 4 part';
+COMMENT ON COLUMN BRANCH.BRANCH_INDI_CTRL_8_10 IS 'Indicateur pour les contrôles de cohérence 8 et 10';
+COMMENT ON COLUMN BRANCH.BRANCH_GRPE_ACCT_REF11 IS 'Groupe de compte du périmètre comptable du contrôle REF11';
+COMMENT ON COLUMN BRANCH.INDI_BLOQ_FISC_EXPR IS 'Blocage fiscalité de l''exercice précédent';
+COMMENT ON COLUMN BRANCH.BRANCH_PREL_SEPA_SORD_CREA IS 'Création des prélèvements SEPA d''ordre de bourse'; --SPEC557
+COMMENT ON COLUMN BRANCH.BRANCH_PREL_SEPA_SO_ICS IS 'Identifiant créancier des prélèvements issus d''instructions actionnaire'; --SPEC557
+COMMENT ON COLUMN BRANCH.BRANCH_PREL_SEPA_SORD_ICS IS 'Identifiant créancier des prélèvements issus d''ordre de bourse'; --SPEC557
+COMMENT ON COLUMN BRANCH.BRANCH_INDI_CODE_ROUT IS 'Indicateur code routages obligatoires sur l''émetteur';
+COMMENT ON COLUMN BRANCH.BRANCH_CODE_DOM IS 'Code domaine';	--SPEC630
+COMMENT ON COLUMN BRANCH.INDI_PRES_INFO IS 'Indicateur de conservation des informations de prescription';
+
+/

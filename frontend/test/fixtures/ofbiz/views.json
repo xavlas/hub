@@ -1,0 +1,662 @@
+{
+  "items": [
+    {
+      "id": "n-0393e82a930c2af4e0e7affc",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:rule_map",
+      "label": "Map of a business rule",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "For an application and a rule named by its natural key (rule: a functional/business_rule such as rule:toyapp:order-cancel, a transaction_engine/check or a process/task; the key is looked up in the functional, process, transaction_engine, web_ui, data_access, technical and database graphs scoped on the application, so a rule the hub holds nowhere gives no row), the elements at one and two hops of it in both directions across those graphs, along the links of the guiding journey of the EIL demonstrator: realizes_rule (the screens and treatments that apply the rule), code_implements (the code that realizes it, the class of an engine check, the method behind an entry point), uses_data, concerns, implemented_by, ui_realizes, engine_realizes, contains, has_step, has_check (a step and its checks), the data accesses embedded_sql and row_mapping, calls_code, renders, navigates and submits_to (the entry points and templates that reach the code). Method calls between code elements are not followed: the neighbourhood stays about the rule, not about the code base. The bounded node map of the same neighbourhood: the rule, at most 60 elements at one hop and the elements at the second hop of those (200 rows); the frontend draws it and the Mermaid export reads it. The rows also name each link and the nodes it joins. On a platform (an application that contains applications, anchors@1.1.0), the graphs of its sub-applications are searched too, so a rule held by a sub-application is found from the platform.",
+        "language": "en",
+        "presentation": "map",
+        "cypher": "OPTIONAL MATCH (a:Node)-[c:CONTAINS]->(b:Node) USING INDEX SEEK a:Node(graph_id, natural_key)\nWHERE a.graph_id = 'anchors' AND a.natural_key = $application AND c.link_type = 'application_contains' AND NOT c.retired AND b.retired = false\nWITH b ORDER BY b.natural_key LIMIT 50\nWITH collect(b.natural_key) + [$application] AS anchors\nMATCH (g:Graph)\nWHERE g.id >= '' AND any(s IN anchors WHERE s IN g.scope) AND g.ontology IN ['functional', 'process', 'web_ui', 'transaction_engine', 'data_access', 'technical', 'database']\nWITH collect(g.id) AS gids\nOPTIONAL MATCH (p:Node)-[pc:CONTAINS]->(m:Node) USING INDEX SEEK m:Node(graph_id, natural_key)\nWHERE m.graph_id = 'anchors' AND m.natural_key = $application AND pc.link_type = 'application_contains' AND NOT pc.retired AND p.retired = false\nWITH gids, collect(p.natural_key)[0..5] AS platforms\nOPTIONAL MATCH (h:Graph)\nWHERE h.id >= '' AND any(s IN platforms WHERE s IN h.scope) AND h.ontology IN ['technical', 'data_access', 'database']\nWITH gids, gids + collect(h.id) AS reach\nMATCH (r:Node) USING INDEX SEEK r:Node(graph_id, natural_key)\nWHERE r.graph_id IN gids AND r.natural_key = $rule AND r.retired = false\nWITH reach, r ORDER BY r.graph_id LIMIT 5\nMATCH (r)-[a:IMPLEMENTS|DEPENDS_ON|CONTAINS|CONCERNS]-(n1:Node)\nWHERE NOT a.retired AND a.graph_id IN reach AND a.link_type IN ['realizes_rule', 'code_implements', 'uses_data', 'concerns', 'implemented_by', 'ui_realizes', 'engine_realizes', 'contains', 'has_step', 'has_check', 'depends_on', 'embedded_sql', 'row_mapping', 'calls_code', 'renders', 'navigates', 'submits_to']\n  AND NOT n1.retired AND n1.graph_id IN reach AND n1 <> r\nWITH reach, r, a, n1 ORDER BY n1.graph_id, n1.natural_key LIMIT 60\nOPTIONAL MATCH (n1)-[b:IMPLEMENTS|DEPENDS_ON|CONTAINS|CONCERNS]-(n2:Node)\nWHERE NOT b.retired AND b.graph_id IN reach AND b.link_type IN ['realizes_rule', 'code_implements', 'uses_data', 'concerns', 'implemented_by', 'ui_realizes', 'engine_realizes', 'contains', 'has_step', 'has_check', 'depends_on', 'embedded_sql', 'row_mapping', 'calls_code', 'renders', 'navigates', 'submits_to']\n  AND NOT n2.retired AND n2.graph_id IN reach AND n2 <> r AND n2 <> n1\n  AND NOT (b.link_type = 'contains' AND n1.type IN ['table', 'view', 'materialized_view'])\nRETURN r AS rule, a AS link, n1 AS element, b AS link_2, n2 AS neighbour\nORDER BY element.graph_id, element.natural_key, neighbour.graph_id, neighbour.natural_key\nLIMIT 200",
+        "scope": "anchor",
+        "name": "Map of a business rule",
+        "parameters": ["application:anchor", "rule:string"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-0e0260cb590ef5dcd44d64eb",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:application_layers",
+      "label": "Layers of an application",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "An application as a diagram of its layers: template and entry_point (the web_ui graphs), transaction, step and check (the transaction_engine graphs), method (the technical graphs), table and column (the database graphs), each with the number of elements it holds, and the number of active links between two layers, by link type: submits_to, calls_ajax, navigates and renders (template and entry point), calls_code (template to method), code_implements (method to entry point), runs_transaction (method to transaction), has_step and has_check (transaction, step and check), embedded_sql, row_mapping and header_constant (method to table or column of the data_access graphs), contains (table to column). A URL is joined to the service it runs: an entry_point whose handler attribute names a service (service:<name> or service-multi:<name>, the event of a controller request) is joined to the transaction whose key is transaction:<name> in the application's transaction_engine graphs, one edge row entry_point to transaction, label runs_service, kind depends_on, counting the URLs (derived from the two keys, not a stored link). The method layer counts nodes of type method only. On a platform (an application that contains applications, anchors@1.1.0) it reads the platform and each application it contains; on an application that contains nothing it reads that application alone. On a component of a platform, whose code and database belong to the platform, the layers it reaches appear with their counts: the methods (at most 5,000) that implement its URLs (code_implements) or that its templates call (calls_code) and are not in one of its own graphs, one node row method, then the tables those methods access through a data_access graph (embedded_sql, row_mapping, header_constant), one node row table and one edge row method to table per link type. Rows (presentation diagram): a node row has the layer in source and label, no target, its elements in count and its ontology in kind; an edge row has the layer of each end in source and target, the link type in label, the links in count and their relation class in kind. The technical graph is read for method nodes only (an index seek on the type), never for links. 200 rows at most.",
+        "language": "en",
+        "presentation": "diagram",
+        "cypher": "OPTIONAL MATCH (a:Node)-[c:CONTAINS]->(b:Node) USING INDEX SEEK a:Node(graph_id, natural_key)\nWHERE a.graph_id = 'anchors' AND a.natural_key = $application AND c.link_type = 'application_contains' AND NOT c.retired AND b.retired = false\nWITH b ORDER BY b.natural_key LIMIT 50\nWITH collect(b.natural_key) + [$application] AS anchors\nMATCH (g:Graph)\nWHERE g.id >= '' AND any(s IN anchors WHERE s IN g.scope) AND g.ontology IN ['web_ui', 'transaction_engine', 'data_access', 'database', 'technical']\nWITH collect(CASE WHEN g.ontology <> 'data_access' THEN g.id END) AS node_graphs, collect(CASE WHEN g.ontology <> 'technical' THEN g.id END) AS link_graphs\nCALL {\n  WITH node_graphs, link_graphs\n  CALL {\n    WITH node_graphs, link_graphs\n    MATCH (m:Node)-[i:IMPLEMENTS]->(e:Node) USING INDEX SEEK i:IMPLEMENTS(graph_id, link_type, retired)\n    WHERE i.graph_id IN link_graphs AND i.link_type IN ['code_implements'] AND i.retired = false AND m.type = 'method' AND NOT m.retired AND NOT (m.graph_id IN node_graphs)\n    RETURN m\n    UNION\n    WITH node_graphs, link_graphs\n    MATCH (u:Node)-[k:DEPENDS_ON]->(m:Node) USING INDEX SEEK k:DEPENDS_ON(graph_id, link_type, retired)\n    WHERE k.graph_id IN link_graphs AND k.link_type IN ['calls_code'] AND k.retired = false AND m.type = 'method' AND NOT m.retired AND NOT (m.graph_id IN node_graphs)\n    RETURN m\n  }\n  RETURN collect(m)[0..5000] AS reached\n}\nCALL {\n  WITH node_graphs\n  MATCH (n:Node) USING INDEX SEEK n:Node(graph_id, type, retired)\n  WHERE n.graph_id IN node_graphs AND n.type IN ['template', 'entry_point', 'transaction', 'step', 'check', 'method', 'table', 'column'] AND n.retired = false\n  RETURN n.type AS source, null AS target, n.type AS label, count(n) AS count, n.ontology AS kind\n  UNION ALL\n  WITH link_graphs\n  MATCH (a:Node)-[r:DEPENDS_ON]->(b:Node) USING INDEX SEEK r:DEPENDS_ON(graph_id, link_type, retired)\n  WHERE r.graph_id IN link_graphs AND r.link_type IN ['submits_to', 'calls_ajax', 'navigates', 'renders', 'calls_code', 'runs_transaction', 'embedded_sql', 'row_mapping', 'header_constant'] AND r.retired = false AND a.type IN ['template', 'entry_point', 'transaction', 'step', 'check', 'method', 'table', 'column'] AND b.type IN ['template', 'entry_point', 'transaction', 'step', 'check', 'method', 'table', 'column']\n  RETURN a.type AS source, b.type AS target, r.link_type AS label, count(r) AS count, 'depends_on' AS kind\n  UNION ALL\n  WITH link_graphs\n  MATCH (a:Node)-[r:IMPLEMENTS]->(b:Node) USING INDEX SEEK r:IMPLEMENTS(graph_id, link_type, retired)\n  WHERE r.graph_id IN link_graphs AND r.link_type IN ['code_implements'] AND r.retired = false AND a.type IN ['template', 'entry_point', 'transaction', 'step', 'check', 'method', 'table', 'column'] AND b.type IN ['template', 'entry_point', 'transaction', 'step', 'check', 'method', 'table', 'column']\n  RETURN a.type AS source, b.type AS target, r.link_type AS label, count(r) AS count, 'implements' AS kind\n  UNION ALL\n  WITH link_graphs\n  MATCH (a:Node)-[r:CONTAINS]->(b:Node) USING INDEX SEEK r:CONTAINS(graph_id, link_type, retired)\n  WHERE r.graph_id IN link_graphs AND r.link_type IN ['has_step', 'has_check', 'contains'] AND r.retired = false AND a.type IN ['template', 'entry_point', 'transaction', 'step', 'check', 'method', 'table', 'column'] AND b.type IN ['template', 'entry_point', 'transaction', 'step', 'check', 'method', 'table', 'column']\n  RETURN a.type AS source, b.type AS target, r.link_type AS label, count(r) AS count, 'contains' AS kind\n  UNION ALL\n  WITH node_graphs\n  MATCH (e:Node) USING INDEX SEEK e:Node(graph_id, type, retired)\n  WHERE e.graph_id IN node_graphs AND e.type = 'entry_point' AND e.retired = false AND (e.handler STARTS WITH 'service:' OR e.handler STARTS WITH 'service-multi:')\n  WITH node_graphs, CASE WHEN e.handler STARTS WITH 'service-multi:' THEN substring(e.handler, 14) ELSE substring(e.handler, 8) END AS service\n  MATCH (s:Node) USING INDEX SEEK s:Node(graph_id, natural_key)\n  WHERE s.graph_id IN node_graphs AND s.natural_key = 'transaction:' + service AND s.retired = false\n  RETURN 'entry_point' AS source, s.type AS target, 'runs_service' AS label, count(*) AS count, 'depends_on' AS kind\n  UNION ALL\n  WITH reached\n  UNWIND [x IN [size(reached)] WHERE x > 0] AS reached_methods\n  RETURN 'method' AS source, null AS target, 'method' AS label, reached_methods AS count, 'technical' AS kind\n  UNION ALL\n  WITH reached\n  UNWIND reached AS m\n  MATCH (m)-[x:DEPENDS_ON]->(t:Node)\n  WHERE NOT x.retired AND x.graph_id STARTS WITH 'data_access/' AND x.link_type IN ['embedded_sql', 'row_mapping', 'header_constant'] AND t.type = 'table' AND t.retired = false\n  RETURN t.type AS source, null AS target, t.type AS label, count(DISTINCT t) AS count, 'database' AS kind\n  UNION ALL\n  WITH reached\n  UNWIND reached AS m\n  MATCH (m)-[x:DEPENDS_ON]->(t:Node)\n  WHERE NOT x.retired AND x.graph_id STARTS WITH 'data_access/' AND x.link_type IN ['embedded_sql', 'row_mapping', 'header_constant'] AND t.type = 'table' AND t.retired = false\n  RETURN 'method' AS source, t.type AS target, x.link_type AS label, count(x) AS count, 'depends_on' AS kind\n}\nRETURN source, target, label, count, kind\nORDER BY target IS NOT NULL, source, target, label\nLIMIT 200",
+        "scope": "anchor",
+        "name": "Layers of an application",
+        "parameters": ["application:anchor"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-1d1e46fe920336563ce9f0c2",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:initiative_impact_perimeter",
+      "label": "Perimeter of an impact",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "For one impact of an initiative graph (impact: its natural key, impact:<slug>), the elements it changes (its impact_on links, to templates, entry points, transactions, checks, process steps, code, tables) and, around each element, its active contains, depends_on and implements links in both directions with the node at the other end: the screens a template includes, the entry points it requests, the code that implements an entry point, the tables a method reads. A map of at most 200 rows (50 elements); the rows are also the table of the perimeter. The workshop support and the feasibility check start from it.",
+        "language": "en",
+        "presentation": "map",
+        "cypher": "MATCH (i:Node) USING INDEX SEEK i:Node(graph_id, natural_key)\nWHERE i.graph_id = $graph AND i.natural_key = $impact AND i.type = 'impact' AND i.retired = false\nMATCH (i)-[c:CONCERNS]->(t:Node)\nWHERE c.graph_id = $graph AND c.link_type = 'impact_on' AND NOT c.retired AND NOT t.retired\nWITH i, c, t ORDER BY t.graph_id, t.natural_key LIMIT 50\nOPTIONAL MATCH (t)-[r:CONTAINS|DEPENDS_ON|IMPLEMENTS]-(n:Node)\nWHERE NOT r.retired AND n.retired = false\nRETURN i AS impact, c AS impact_on, t AS element, r AS link, n AS neighbour\nLIMIT 200",
+        "scope": "graph",
+        "name": "Perimeter of an impact",
+        "parameters": ["graph:graph", "impact:string"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-3766ab594a0a64984d2955f3",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:initiative_impacts",
+      "label": "Impacts of an initiative",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "Every impact of an initiative graph with its title, change kind and layer, the application it is on, its derived status and confidence (hypothesis until a workshop confirms it), the needs it serves, the number of elements it changes with up to five of them (label and graph), and how many of those impact_on links are declared gaps (an element the brief names that the hub does not hold). Ordered by status, then key: the gaps and contradictions come first.",
+        "language": "en",
+        "presentation": "table",
+        "cypher": "MATCH (i:Node) USING INDEX SEEK i:Node(graph_id, type, retired)\nWHERE i.graph_id = $graph AND i.type = 'impact' AND i.retired = false\nOPTIONAL MATCH (i)-[s:IMPLEMENTS]->(need:Node)\nWHERE s.graph_id = $graph AND s.link_type = 'serves' AND NOT s.retired AND need.retired = false\nWITH i, collect(DISTINCT need.label) AS needs\nOPTIONAL MATCH (i)-[c:CONCERNS]->(t:Node)\nWHERE c.graph_id = $graph AND c.link_type = 'impact_on' AND NOT c.retired\nWITH i, needs, count(c) AS elements, sum(CASE WHEN c.status = 'gap' THEN 1 ELSE 0 END) AS gaps,\n     collect(t.label + ' (' + t.graph_id + ')')[0..5] AS on_elements\nRETURN i.natural_key AS impact, i.label AS title, i.change_kind AS change_kind, i.layer AS layer,\n       i.anchor_ref AS application, i.status AS status, i.confidence AS confidence, needs, elements, gaps, on_elements\nORDER BY status, impact\nLIMIT 1000",
+        "scope": "graph",
+        "name": "Impacts of an initiative",
+        "parameters": ["graph:graph"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-392a896075ca5efe7a03d2f7",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:process_bpmn",
+      "label": "Process diagram",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "The processes of one process graph, to draw as BPMN: one row per process with its process id, label and status. The frontend draws each process id with the process producer's BPMN export.",
+        "language": "en",
+        "presentation": "bpmn",
+        "cypher": "MATCH (p:Node) USING INDEX SEEK p:Node(graph_id, type, retired)\nWHERE p.graph_id = $graph AND p.type = 'process' AND p.retired = false\nRETURN p.process AS process_id, p.label AS label, p.status AS status, p AS process\nORDER BY process_id\nLIMIT 100",
+        "scope": "graph",
+        "name": "Process diagram",
+        "parameters": ["graph:graph"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-4aefeff4a713068eaa0fd1aa",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:component_map",
+      "label": "Most connected elements",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "The 200 most connected elements of an application as a bounded node map, and the links among them, to drill down from the layers into the elements. Connected means the number of active depends_on, implements, contains and concerns links of the web_ui, transaction_engine, data_access, process and functional graphs scoped on the application that an element is an end of, the link counting for both its ends; the elements that are gaps (a name nothing resolves, a library) are not counted, so the most connected elements are screens, entry points, transactions, services, methods and tables the hub knows, not what the code calls from outside. The links of the technical and database graphs are not counted (a technical graph holds millions): the code and the tables show through the data_access and web_ui links that reach them. On a platform (an application that contains applications, anchors@1.1.0) it reads the platform and each application it contains; on an application that contains nothing it reads that application alone. Columns source, link, target: a map of at most 200 nodes and 1,000 rows; a connected element with no link to another of the 200 shows alone (link and target null); the frontend draws it and the Mermaid export reads it.",
+        "language": "en",
+        "presentation": "map",
+        "cypher": "OPTIONAL MATCH (a:Node)-[c:CONTAINS]->(b:Node) USING INDEX SEEK a:Node(graph_id, natural_key)\nWHERE a.graph_id = 'anchors' AND a.natural_key = $application AND c.link_type = 'application_contains' AND NOT c.retired AND b.retired = false\nWITH b ORDER BY b.natural_key LIMIT 50\nWITH collect(b.natural_key) + [$application] AS anchors\nMATCH (g:Graph)\nWHERE g.id >= '' AND any(s IN anchors WHERE s IN g.scope) AND g.ontology IN ['web_ui', 'transaction_engine', 'data_access', 'process', 'functional']\nWITH collect(g.id) AS gids\nCALL {\n  WITH gids\n  MATCH (a:Node)-[r:DEPENDS_ON]->(b:Node) USING INDEX SEEK r:DEPENDS_ON(graph_id, retired)\n  WHERE r.graph_id IN gids AND r.retired = false AND a.retired = false AND b.retired = false AND a.status <> 'gap' AND b.status <> 'gap'\n  UNWIND [a, b] AS n\n  RETURN n, count(*) AS degree\n  UNION ALL\n  WITH gids\n  MATCH (a:Node)-[r:IMPLEMENTS]->(b:Node) USING INDEX SEEK r:IMPLEMENTS(graph_id, retired)\n  WHERE r.graph_id IN gids AND r.retired = false AND a.retired = false AND b.retired = false AND a.status <> 'gap' AND b.status <> 'gap'\n  UNWIND [a, b] AS n\n  RETURN n, count(*) AS degree\n  UNION ALL\n  WITH gids\n  MATCH (a:Node)-[r:CONTAINS]->(b:Node) USING INDEX SEEK r:CONTAINS(graph_id, retired)\n  WHERE r.graph_id IN gids AND r.retired = false AND a.retired = false AND b.retired = false AND a.status <> 'gap' AND b.status <> 'gap'\n  UNWIND [a, b] AS n\n  RETURN n, count(*) AS degree\n  UNION ALL\n  WITH gids\n  MATCH (a:Node)-[r:CONCERNS]->(b:Node) USING INDEX SEEK r:CONCERNS(graph_id, retired)\n  WHERE r.graph_id IN gids AND r.retired = false AND a.retired = false AND b.retired = false AND a.status <> 'gap' AND b.status <> 'gap'\n  UNWIND [a, b] AS n\n  RETURN n, count(*) AS degree\n}\nWITH gids, n, sum(degree) AS connections ORDER BY connections DESC, n.graph_id, n.natural_key LIMIT 200\nWITH gids, collect(n) AS top\nUNWIND top AS a\nOPTIONAL MATCH (a)-[r:DEPENDS_ON|IMPLEMENTS|CONTAINS|CONCERNS]->(b:Node)\nWHERE NOT r.retired AND r.graph_id IN gids AND b IN top\nRETURN a AS source, r AS link, b AS target\nORDER BY a.graph_id, a.natural_key, b.graph_id, b.natural_key\nLIMIT 1000",
+        "scope": "anchor",
+        "name": "Most connected elements",
+        "parameters": ["application:anchor"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-52e46c8d39140a9583a8d784",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:rule_perimeter",
+      "label": "Perimeter of a business rule",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "For an application and a rule named by its natural key (rule: a functional/business_rule such as rule:toyapp:order-cancel, a transaction_engine/check or a process/task; the key is looked up in the functional, process, transaction_engine, web_ui, data_access, technical and database graphs scoped on the application, so a rule the hub holds nowhere gives no row), the elements at one and two hops of it in both directions across those graphs, along the links of the guiding journey of the EIL demonstrator: realizes_rule (the screens and treatments that apply the rule), code_implements (the code that realizes it, the class of an engine check, the method behind an entry point), uses_data, concerns, implemented_by, ui_realizes, engine_realizes, contains, has_step, has_check (a step and its checks), the data accesses embedded_sql and row_mapping, calls_code, renders, navigates and submits_to (the entry points and templates that reach the code). Method calls between code elements are not followed: the neighbourhood stays about the rule, not about the code base. One row per reached element: its hops (1 or 2, the nearest), via (the link type that reaches it at that distance), graph, type, key, label, status and confidence; ordered by hops, then graph, then key; 500 rows at most. A gap shows with its status gap. On a platform (an application that contains applications, anchors@1.1.0), the graphs of its sub-applications are searched too, so a rule held by a sub-application is found from the platform.",
+        "language": "en",
+        "presentation": "table",
+        "cypher": "OPTIONAL MATCH (a:Node)-[c:CONTAINS]->(b:Node) USING INDEX SEEK a:Node(graph_id, natural_key)\nWHERE a.graph_id = 'anchors' AND a.natural_key = $application AND c.link_type = 'application_contains' AND NOT c.retired AND b.retired = false\nWITH b ORDER BY b.natural_key LIMIT 50\nWITH collect(b.natural_key) + [$application] AS anchors\nMATCH (g:Graph)\nWHERE g.id >= '' AND any(s IN anchors WHERE s IN g.scope) AND g.ontology IN ['functional', 'process', 'web_ui', 'transaction_engine', 'data_access', 'technical', 'database']\nWITH collect(g.id) AS gids\nOPTIONAL MATCH (p:Node)-[pc:CONTAINS]->(m:Node) USING INDEX SEEK m:Node(graph_id, natural_key)\nWHERE m.graph_id = 'anchors' AND m.natural_key = $application AND pc.link_type = 'application_contains' AND NOT pc.retired AND p.retired = false\nWITH gids, collect(p.natural_key)[0..5] AS platforms\nOPTIONAL MATCH (h:Graph)\nWHERE h.id >= '' AND any(s IN platforms WHERE s IN h.scope) AND h.ontology IN ['technical', 'data_access', 'database']\nWITH gids, gids + collect(h.id) AS reach\nMATCH (r:Node) USING INDEX SEEK r:Node(graph_id, natural_key)\nWHERE r.graph_id IN gids AND r.natural_key = $rule AND r.retired = false\nWITH reach, r ORDER BY r.graph_id LIMIT 5\nMATCH (r)-[a:IMPLEMENTS|DEPENDS_ON|CONTAINS|CONCERNS]-(n1:Node)\nWHERE NOT a.retired AND a.graph_id IN reach AND a.link_type IN ['realizes_rule', 'code_implements', 'uses_data', 'concerns', 'implemented_by', 'ui_realizes', 'engine_realizes', 'contains', 'has_step', 'has_check', 'depends_on', 'embedded_sql', 'row_mapping', 'calls_code', 'renders', 'navigates', 'submits_to']\n  AND NOT n1.retired AND n1.graph_id IN reach AND n1 <> r\nWITH reach, r, a, n1 ORDER BY n1.graph_id, n1.natural_key LIMIT 200\nOPTIONAL MATCH (n1)-[b:IMPLEMENTS|DEPENDS_ON|CONTAINS|CONCERNS]-(n2:Node)\nWHERE NOT b.retired AND b.graph_id IN reach AND b.link_type IN ['realizes_rule', 'code_implements', 'uses_data', 'concerns', 'implemented_by', 'ui_realizes', 'engine_realizes', 'contains', 'has_step', 'has_check', 'depends_on', 'embedded_sql', 'row_mapping', 'calls_code', 'renders', 'navigates', 'submits_to']\n  AND NOT n2.retired AND n2.graph_id IN reach AND n2 <> r AND n2 <> n1\n  AND NOT (b.link_type = 'contains' AND n1.type IN ['table', 'view', 'materialized_view'])\nWITH r, a, n1, b, n2 ORDER BY n1.graph_id, n1.natural_key, n2.graph_id, n2.natural_key LIMIT 3000\nUNWIND [{hops: 1, via: a.link_type, e: n1}, {hops: 2, via: b.link_type, e: n2}] AS x\nWITH x WHERE x.e IS NOT NULL\nWITH x.e AS e, min(x.hops) AS hops, collect(x) AS xs\nWITH e, hops, head([y IN xs WHERE y.hops = hops | y.via]) AS via\nRETURN hops, via, e.graph_id AS graph, e.type AS type, e.natural_key AS key, e.label AS label, e.status AS status, e.confidence AS confidence\nORDER BY hops, graph, key\nLIMIT 500",
+        "scope": "anchor",
+        "name": "Perimeter of a business rule",
+        "parameters": ["application:anchor", "rule:string"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-5f80e275e0074a02d286b46d",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:datum_whereabouts",
+      "label": "Where a datum lives",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "For an application and a datum named as its database graph keys it (datum: a table or view, ORDERS, or a column, ORDERS.AMOUNT), the database node and every active depends_on link that reaches it from any graph: the code of the data_access graph (embedded SQL, row mappings, Hibernate mappings), the process steps and functional subjects that use it; with, for each user, what it implements or runs (its outgoing implements links: entry points of the web_ui graph, beans of the transaction_engine graph, process steps; its runs_transaction links). The exact node only: for a column, ask for its table as well to see the code that reads the whole row. At most 500 users. On a platform (an application that contains applications, anchors@1.1.0), the database graphs of its sub-applications are read too, and the graph of each row says which sub-application holds it.",
+        "language": "en",
+        "presentation": "table",
+        "cypher": "OPTIONAL MATCH (a:Node)-[c:CONTAINS]->(b:Node) USING INDEX SEEK a:Node(graph_id, natural_key)\nWHERE a.graph_id = 'anchors' AND a.natural_key = $application AND c.link_type = 'application_contains' AND NOT c.retired AND b.retired = false\nWITH b ORDER BY b.natural_key LIMIT 50\nWITH collect(b.natural_key) + [$application] AS anchors\nMATCH (g:Graph)\nWHERE g.id >= '' AND any(s IN anchors WHERE s IN g.scope) AND g.ontology = 'database'\nWITH collect(g.id) AS gids\nMATCH (d:Node) USING INDEX SEEK d:Node(graph_id, natural_key)\nWHERE d.graph_id IN gids AND d.natural_key IN ['table:' + $datum, 'view:' + $datum, 'materialized_view:' + $datum, 'column:' + $datum]\n  AND d.retired = false\nMATCH (u:Node)-[r:DEPENDS_ON]->(d)\nWHERE NOT r.retired AND NOT u.retired\nWITH d, u, r ORDER BY u.graph_id, u.natural_key LIMIT 500\nOPTIONAL MATCH (u)-[x]->(e:Node)\nWHERE (type(x) = 'IMPLEMENTS' OR (type(x) = 'DEPENDS_ON' AND x.link_type = 'runs_transaction'))\n  AND NOT x.retired AND NOT e.retired\nWITH d, u, r, collect(DISTINCT e.label + ' (' + e.graph_id + ')')[0..10] AS serves\nRETURN d.natural_key AS datum, d.graph_id AS datum_graph, u.label AS used_by, u.type AS user_type,\n       u.graph_id AS user_graph, r.link_type AS via, r.status AS status, serves\nORDER BY user_graph, used_by\nLIMIT 1000",
+        "scope": "anchor",
+        "name": "Where a datum lives",
+        "parameters": ["application:anchor", "datum:string"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-62251565b6873563ef67c993",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:process_target_coverage",
+      "label": "Coverage of a target process",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "For a target process (process: its process id; a process flagged target in a process@1.1.0 graph), one row per task, gateway and event: the as-is flow node it derives from (derives_from) and the change (unchanged, modified, replaced), how many elements realize the as-is node and the target node (incoming implements: screens, entry points, transactions, code, functional nodes), and a coverage column: new (derives from nothing: work to do), unrealized (derives from an as-is node nothing realizes), kept (unchanged and realized today), changed (modified or replaced). Ordered by key.",
+        "language": "en",
+        "presentation": "table",
+        "cypher": "MATCH (t:Node) USING INDEX SEEK t:Node(graph_id, type, retired)\nWHERE t.graph_id = $graph AND t.type IN ['task', 'gateway', 'event'] AND t.retired = false AND t.process = $process\nOPTIONAL MATCH (t)-[d:DERIVES_FROM]->(a:Node)\nWHERE d.graph_id = $graph AND d.link_type = 'derives_from' AND NOT d.retired AND a.retired = false\nOPTIONAL MATCH (a)<-[ai:IMPLEMENTS]-(ar:Node)\nWHERE NOT ai.retired\nWITH t, d, a, count(DISTINCT ar) AS as_is_realized\nOPTIONAL MATCH (t)<-[ti:IMPLEMENTS]-(tr:Node)\nWHERE NOT ti.retired\nWITH t, d, a, as_is_realized, count(DISTINCT tr) AS target_realized\nRETURN t.natural_key AS flow_node, t.label AS title, t.type AS type, a.natural_key AS derives_from,\n       a.process AS as_is_process, d.change AS change, as_is_realized, target_realized,\n       CASE WHEN a IS NULL THEN 'new' WHEN as_is_realized = 0 THEN 'unrealized'\n            WHEN d.change = 'unchanged' THEN 'kept' ELSE 'changed' END AS coverage\nORDER BY flow_node\nLIMIT 1000",
+        "scope": "graph",
+        "name": "Coverage of a target process",
+        "parameters": ["graph:graph", "process:string"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-6ac13b0f81d693da930242cb",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:tables_without_ddl",
+      "label": "Tables used without DDL",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "For an application, the tables the code accesses (depends_on links of its data_access graphs) whose database node is missing or a gap: an unresolved_object of the data_access graph (a name that matches nothing in the database graph) or a gap node of the database graph (an undefined_object, or a table named but not defined by the DDL read). One row per object with the number of code elements that use it, up to five of their labels, and its gap reason: the DDL to ask for. On a platform (an application that contains applications, anchors@1.1.0), the graphs of its sub-applications are read too.",
+        "language": "en",
+        "presentation": "table",
+        "cypher": "OPTIONAL MATCH (a:Node)-[c:CONTAINS]->(b:Node) USING INDEX SEEK a:Node(graph_id, natural_key)\nWHERE a.graph_id = 'anchors' AND a.natural_key = $application AND c.link_type = 'application_contains' AND NOT c.retired AND b.retired = false\nWITH b ORDER BY b.natural_key LIMIT 50\nWITH collect(b.natural_key) + [$application] AS anchors\nMATCH (g:Graph)\nWHERE g.id >= '' AND any(s IN anchors WHERE s IN g.scope) AND g.ontology IN ['data_access', 'database']\nWITH collect(g.id) AS gids\nMATCH (o:Node) USING INDEX SEEK o:Node(graph_id, status, retired)\nWHERE o.graph_id IN gids AND o.status = 'gap' AND o.retired = false\n  AND (o.type IN ['table', 'view', 'materialized_view', 'undefined_object']\n       OR (o.type = 'unresolved_object' AND o.expected_kind IN ['relation', 'unknown']))\nMATCH (s:Node)-[r:DEPENDS_ON]->(o)\nWHERE NOT r.retired AND r.graph_id IN gids\nWITH o, count(DISTINCT s) AS users, collect(DISTINCT s.label)[0..5] AS used_by\nRETURN coalesce(o.name, o.label) AS name, o.type AS type, o.graph_id AS graph, o.gap_reason AS gap_reason,\n       users, used_by\nORDER BY users DESC, name\nLIMIT 1000",
+        "scope": "anchor",
+        "name": "Tables used without DDL",
+        "parameters": ["application:anchor"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-7b1d2b19891bdd7eb6a5e5e7",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:unread_material",
+      "label": "Material the hub did not read",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "For an application, what its graphs hold as gaps, to read at the end of a first load and propose the next producers (skills/kanopai-onboarding, \"What the hub did not read, and which producer would\"). One row per (graph, node kind, gap reason, file extension): the extension is taken from the path for the file nodes of the technical graph (a file CodeGraph did not read: unsupported_format, a file over its size limit, or parse_failure) and the unindexed_file nodes of the data_access graph (a file the technical indexer does not read), and is null for the other nodes; the number of gap nodes and of gap links touching them, up to five example labels, and the graph's coverage, perimeter_covers and perimeter_excludes. Ordered by the number of gap nodes, 500 rows at most. A graph with no gap node has no row. On a platform (an application that contains applications, anchors@1.1.0), it reads the graphs of its sub-applications too: run it on the platform anchor for the whole system, then on each sub-application.",
+        "language": "en",
+        "presentation": "table",
+        "cypher": "OPTIONAL MATCH (a:Node)-[c:CONTAINS]->(b:Node) USING INDEX SEEK a:Node(graph_id, natural_key)\nWHERE a.graph_id = 'anchors' AND a.natural_key = $application AND c.link_type = 'application_contains' AND NOT c.retired AND b.retired = false\nWITH b ORDER BY b.natural_key LIMIT 50\nWITH collect(b.natural_key) + [$application] AS anchors\nMATCH (g:Graph)\nWHERE g.id >= '' AND any(s IN anchors WHERE s IN g.scope) AND g.ontology IN ['technical', 'web_ui', 'transaction_engine', 'data_access', 'database']\nWITH collect(g.id) AS gids, collect({id: g.id, coverage: g.coverage, covers: g.perimeter_covers, excludes: g.perimeter_excludes}) AS graphs\nMATCH (n:Node) USING INDEX SEEK n:Node(graph_id, status, retired)\nWHERE n.graph_id IN gids AND n.status = 'gap' AND n.retired = false\nOPTIONAL MATCH (n)-[r]-()\nWHERE NOT r.retired AND r.status = 'gap'\nWITH graphs, n, r, CASE WHEN n.type IN ['file', 'unindexed_file'] AND n.path IS NOT NULL THEN split(last(split(n.path, '/')), '.') END AS parts\nWITH graphs, n.graph_id AS graph, n.type AS kind, n.gap_reason AS reason,\n     CASE WHEN parts IS NOT NULL AND size(parts) > 1 THEN toLower(last(parts)) END AS extension,\n     count(DISTINCT n) AS gap_nodes, count(DISTINCT r) AS gap_links, collect(DISTINCT n.label)[0..5] AS examples\nWITH graph, kind, reason, extension, gap_nodes, gap_links, examples, head([x IN graphs WHERE x.id = graph]) AS meta\nRETURN graph, kind, reason, extension, gap_nodes, gap_links, examples,\n       meta.coverage AS coverage, meta.covers AS perimeter_covers, meta.excludes AS perimeter_excludes\nORDER BY gap_nodes DESC, gap_links DESC, graph, kind, reason, extension\nLIMIT 500",
+        "scope": "anchor",
+        "name": "Material the hub did not read",
+        "parameters": ["application:anchor"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-7f639fb3b2e0e2709d919f00",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:initiative_epics",
+      "label": "Epics of an initiative",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "Every epic of an initiative graph with its order, title, acceptance criteria, derived status and confidence, and the target steps it groups (groups, up to ten); one row per user story of the epic (breaks_down) with its title, kind (screen, bff, service, batch, other), change kind (create, modify, impact), complexity (S, M, C, VC, unknown) and derived status. An epic without user stories shows once, with empty story columns. Ordered by epic order (absent last), then key. Bounded: 1,000 rows.",
+        "language": "en",
+        "presentation": "table",
+        "cypher": "MATCH (e:Node) USING INDEX SEEK e:Node(graph_id, type, retired)\nWHERE e.graph_id = $graph AND e.type = 'epic' AND e.retired = false\nOPTIONAL MATCH (e)-[g:CONTAINS]->(t:Node)\nWHERE g.graph_id = $graph AND g.link_type = 'groups' AND NOT g.retired AND t.retired = false\nWITH e, collect(DISTINCT t.label)[0..10] AS steps\nOPTIONAL MATCH (e)-[b:CONTAINS]->(u:Node)\nWHERE b.graph_id = $graph AND b.link_type = 'breaks_down' AND NOT b.retired AND u.retired = false\nRETURN e.order AS epic_order, e.natural_key AS epic, e.label AS epic_title, e.status AS epic_status,\n       e.confidence AS epic_confidence, e.acceptance_criteria AS acceptance_criteria, steps,\n       u.natural_key AS user_story, u.label AS story_title, u.kind AS kind, u.change_kind AS change_kind,\n       u.complexity AS complexity, u.status AS story_status\nORDER BY epic_order, epic, user_story\nLIMIT 1000",
+        "scope": "graph",
+        "name": "Epics of an initiative",
+        "parameters": ["graph:graph"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-9e570d1daefb0e1db8a0d67a",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:initiative_anchoring",
+      "label": "Anchoring points of an initiative",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "Every anchoring point of an initiative graph (the dependencies of the functions of its target process on the back end): its title and kind (service, procedure, rule, table, interface), the target step it serves (concerns_step), the legacy elements it depends on (anchors_on: label and graph, up to five) and how many of those links are declared gaps, the equivalents that already cover it on the target side (equivalent_to, up to five; none when the coverage is none) and how many of those links are declared gaps, its coverage (full, partial, none, unknown), its scenario (port_to_front, existing_service, extend_service, new_service, new_procedure, unknown), the application it is on, its derived status and confidence (hypothesis until the architect's workshop confirms it). Ordered by target step, then key. Bounded: 1,000 rows. An anchoring point without a legacy element or without a step still shows, with an empty list.",
+        "language": "en",
+        "presentation": "table",
+        "cypher": "MATCH (a:Node) USING INDEX SEEK a:Node(graph_id, type, retired)\nWHERE a.graph_id = $graph AND a.type = 'anchoring_point' AND a.retired = false\nOPTIONAL MATCH (a)-[s:CONCERNS]->(step:Node)\nWHERE s.graph_id = $graph AND s.link_type = 'concerns_step' AND NOT s.retired AND step.retired = false\nWITH a, collect(DISTINCT step.label) AS steps\nOPTIONAL MATCH (a)-[o:CONCERNS]->(legacy:Node)\nWHERE o.graph_id = $graph AND o.link_type = 'anchors_on' AND NOT o.retired AND NOT legacy.retired\nWITH a, steps, sum(CASE WHEN o.status = 'gap' THEN 1 ELSE 0 END) AS legacy_gaps,\n     collect(DISTINCT legacy.label + ' (' + legacy.graph_id + ')')[0..5] AS legacy_elements\nOPTIONAL MATCH (a)-[e:CONCERNS]->(eq:Node)\nWHERE e.graph_id = $graph AND e.link_type = 'equivalent_to' AND NOT e.retired AND NOT eq.retired\nRETURN a.natural_key AS anchoring_point, a.label AS title, a.kind AS kind, steps, legacy_elements, legacy_gaps,\n       collect(DISTINCT eq.label + ' (' + eq.graph_id + ')')[0..5] AS equivalents,\n       sum(CASE WHEN e.status = 'gap' THEN 1 ELSE 0 END) AS equivalent_gaps,\n       a.coverage AS coverage, a.scenario AS scenario, a.anchor_ref AS application, a.status AS status,\n       a.confidence AS confidence\nORDER BY steps, anchoring_point\nLIMIT 1000",
+        "scope": "graph",
+        "name": "Anchoring points of an initiative",
+        "parameters": ["graph:graph"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-b334392da4eabffc8749012b",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:system_map",
+      "label": "System map",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "The system as a diagram: one node per application (the platform given as application and the applications it contains, anchors@1.1.0; an application that contains nothing is one node) with the number of elements its graphs hold, and one edge per ordered pair of applications joined by links, grouped by link class (depends_on, implements, contains, concerns, derives_from, same_as), with the number of links it sums up. A link counts when its two ends are in graphs scoped on two different applications of the system, whatever the graph that holds the link: it is read from the cross_graph_source and cross_graph_target properties of the links (the indexes the read layer keeps for cross-graph links), so the cost is that of the cross-graph links of those graphs, not of the graphs. Rows (presentation diagram): source and target are application anchor ids, label the link class of an edge or the anchor id of a node, count the links of an edge or the elements of a node, kind the link class of an edge or application for a node; a node row has no target, and nodes come first. Links of the classes precedes, contradicts, decides and denotes are not drawn. 1,000 rows at most (at most 51 applications, one edge per pair and class).",
+        "language": "en",
+        "presentation": "diagram",
+        "cypher": "OPTIONAL MATCH (a:Node)-[c:CONTAINS]->(b:Node) USING INDEX SEEK a:Node(graph_id, natural_key)\nWHERE a.graph_id = 'anchors' AND a.natural_key = $application AND c.link_type = 'application_contains' AND NOT c.retired AND b.retired = false\nWITH b ORDER BY b.natural_key LIMIT 50\nWITH collect(b.natural_key) + [$application] AS anchors\nMATCH (g:Graph)\nWHERE g.id >= '' AND any(s IN anchors WHERE s IN g.scope)\nWITH anchors, collect(g.id) AS gids, collect({id: g.id, app: head([s IN g.scope WHERE s IN anchors]), nodes: coalesce(g.node_count, 0)}) AS owners\nCALL {\n  WITH gids\n  MATCH (a)-[r:DEPENDS_ON]->(b) USING INDEX SEEK r:DEPENDS_ON(cross_graph_source)\n  WHERE r.cross_graph_source IN gids AND r.retired = false\n  RETURN 'depends_on' AS kind, r.cross_graph_source AS from_graph, coalesce(r.cross_graph_target, r.graph_id) AS to_graph, count(r) AS n\n  UNION ALL\n  WITH gids\n  MATCH (a)-[r:DEPENDS_ON]->(b) USING INDEX SEEK r:DEPENDS_ON(cross_graph_target)\n  WHERE r.cross_graph_target IN gids AND r.retired = false AND NOT (coalesce(r.cross_graph_source, '') IN gids)\n  RETURN 'depends_on' AS kind, coalesce(r.cross_graph_source, r.graph_id) AS from_graph, r.cross_graph_target AS to_graph, count(r) AS n\n  UNION ALL\n  WITH gids\n  MATCH (a)-[r:IMPLEMENTS]->(b) USING INDEX SEEK r:IMPLEMENTS(cross_graph_source)\n  WHERE r.cross_graph_source IN gids AND r.retired = false\n  RETURN 'implements' AS kind, r.cross_graph_source AS from_graph, coalesce(r.cross_graph_target, r.graph_id) AS to_graph, count(r) AS n\n  UNION ALL\n  WITH gids\n  MATCH (a)-[r:IMPLEMENTS]->(b) USING INDEX SEEK r:IMPLEMENTS(cross_graph_target)\n  WHERE r.cross_graph_target IN gids AND r.retired = false AND NOT (coalesce(r.cross_graph_source, '') IN gids)\n  RETURN 'implements' AS kind, coalesce(r.cross_graph_source, r.graph_id) AS from_graph, r.cross_graph_target AS to_graph, count(r) AS n\n  UNION ALL\n  WITH gids\n  MATCH (a)-[r:CONTAINS]->(b) USING INDEX SEEK r:CONTAINS(cross_graph_source)\n  WHERE r.cross_graph_source IN gids AND r.retired = false\n  RETURN 'contains' AS kind, r.cross_graph_source AS from_graph, coalesce(r.cross_graph_target, r.graph_id) AS to_graph, count(r) AS n\n  UNION ALL\n  WITH gids\n  MATCH (a)-[r:CONTAINS]->(b) USING INDEX SEEK r:CONTAINS(cross_graph_target)\n  WHERE r.cross_graph_target IN gids AND r.retired = false AND NOT (coalesce(r.cross_graph_source, '') IN gids)\n  RETURN 'contains' AS kind, coalesce(r.cross_graph_source, r.graph_id) AS from_graph, r.cross_graph_target AS to_graph, count(r) AS n\n  UNION ALL\n  WITH gids\n  MATCH (a)-[r:CONCERNS]->(b) USING INDEX SEEK r:CONCERNS(cross_graph_source)\n  WHERE r.cross_graph_source IN gids AND r.retired = false\n  RETURN 'concerns' AS kind, r.cross_graph_source AS from_graph, coalesce(r.cross_graph_target, r.graph_id) AS to_graph, count(r) AS n\n  UNION ALL\n  WITH gids\n  MATCH (a)-[r:CONCERNS]->(b) USING INDEX SEEK r:CONCERNS(cross_graph_target)\n  WHERE r.cross_graph_target IN gids AND r.retired = false AND NOT (coalesce(r.cross_graph_source, '') IN gids)\n  RETURN 'concerns' AS kind, coalesce(r.cross_graph_source, r.graph_id) AS from_graph, r.cross_graph_target AS to_graph, count(r) AS n\n  UNION ALL\n  WITH gids\n  MATCH (a)-[r:DERIVES_FROM]->(b) USING INDEX SEEK r:DERIVES_FROM(cross_graph_source)\n  WHERE r.cross_graph_source IN gids AND r.retired = false\n  RETURN 'derives_from' AS kind, r.cross_graph_source AS from_graph, coalesce(r.cross_graph_target, r.graph_id) AS to_graph, count(r) AS n\n  UNION ALL\n  WITH gids\n  MATCH (a)-[r:DERIVES_FROM]->(b) USING INDEX SEEK r:DERIVES_FROM(cross_graph_target)\n  WHERE r.cross_graph_target IN gids AND r.retired = false AND NOT (coalesce(r.cross_graph_source, '') IN gids)\n  RETURN 'derives_from' AS kind, coalesce(r.cross_graph_source, r.graph_id) AS from_graph, r.cross_graph_target AS to_graph, count(r) AS n\n  UNION ALL\n  WITH gids\n  MATCH (a)-[r:SAME_AS]->(b) USING INDEX SEEK r:SAME_AS(cross_graph_source)\n  WHERE r.cross_graph_source IN gids AND r.retired = false\n  RETURN 'same_as' AS kind, r.cross_graph_source AS from_graph, coalesce(r.cross_graph_target, r.graph_id) AS to_graph, count(r) AS n\n  UNION ALL\n  WITH gids\n  MATCH (a)-[r:SAME_AS]->(b) USING INDEX SEEK r:SAME_AS(cross_graph_target)\n  WHERE r.cross_graph_target IN gids AND r.retired = false AND NOT (coalesce(r.cross_graph_source, '') IN gids)\n  RETURN 'same_as' AS kind, coalesce(r.cross_graph_source, r.graph_id) AS from_graph, r.cross_graph_target AS to_graph, count(r) AS n\n  UNION ALL\n  WITH gids\n  RETURN null AS kind, null AS from_graph, null AS to_graph, 0 AS n\n}\nWITH anchors, owners, kind, n, head([o IN owners WHERE o.id = from_graph]) AS f, head([o IN owners WHERE o.id = to_graph]) AS t\nWITH anchors, owners, collect(CASE WHEN f IS NOT NULL AND t IS NOT NULL AND f.app <> t.app THEN {source: f.app, target: t.app, kind: kind, n: n} END) AS flows\nUNWIND CASE WHEN size(flows) = 0 THEN [null] ELSE flows END AS x\nWITH anchors, owners, x.source AS source, x.target AS target, x.kind AS kind, sum(x.n) AS count\nWITH anchors, owners, collect(CASE WHEN source IS NOT NULL THEN {source: source, target: target, label: kind, count: count, kind: kind} END) AS edges\nUNWIND edges + [k IN anchors WHERE any(o IN owners WHERE o.app = k) | {source: k, target: null, label: k, count: reduce(s = 0, o IN [y IN owners WHERE y.app = k] | s + o.nodes), kind: 'application'}] AS row\nRETURN row.source AS source, row.target AS target, row.label AS label, row.count AS count, row.kind AS kind\nORDER BY row.kind <> 'application', row.count DESC, row.source, row.target, row.label\nLIMIT 1000",
+        "scope": "anchor",
+        "name": "System map",
+        "parameters": ["application:anchor"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-d8857182033893ef68243b51",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:task_code_paths",
+      "label": "What realises each task, to the tables",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "For a process graph, what realises each task: the screens and URLs (ui_realizes links), the services (engine_realizes) and the code (implemented_by), all links of the process graph that end on the task, and from the realiser the tables, views and materialized views it accesses (depends_on links of a data_access graph). Rows (presentation paths): task, realised_by (the link), realiser (the screen, URL, service or code), access (the link, null when the realiser reads no table), data. A task nothing realises still shows with null columns. Bounded: 100 tasks, 500 realising links, 1,000 rows. Give task (a task natural key) to read one task only.",
+        "language": "en",
+        "presentation": "paths",
+        "cypher": "MATCH (t:Node) USING INDEX SEEK t:Node(graph_id, type, retired)\nWHERE t.graph_id = $graph AND t.type = 'task' AND t.retired = false AND ($task IS NULL OR t.natural_key = $task)\nWITH t ORDER BY t.natural_key LIMIT 100\nUNWIND [(c:Node)-[i:IMPLEMENTS]->(t) WHERE i.graph_id = $graph AND i.link_type IN ['ui_realizes', 'engine_realizes', 'implemented_by'] AND NOT i.retired | {i: i, c: c}] AS r\nWITH t, r.i AS i, r.c AS c ORDER BY t.natural_key, i.link_type, c.natural_key LIMIT 500\nOPTIONAL MATCH (c)-[a:DEPENDS_ON]->(d:Node)\nWHERE NOT a.retired AND left(a.graph_id, 12) = 'data_access/' AND d.type IN ['table', 'view', 'materialized_view']\nRETURN t AS task, i AS realised_by, c AS realiser, a AS access, d AS data\nORDER BY task.natural_key, realised_by.link_type, realiser.natural_key, data.natural_key\nLIMIT 1000",
+        "scope": "graph",
+        "name": "What realises each task, to the tables",
+        "parameters": ["graph:graph", "task:string?"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    },
+    {
+      "id": "n-dd7dbfbdc5e6c432893541a9",
+      "kind": "node",
+      "graph_id": "views",
+      "ontology": "view",
+      "type": "view",
+      "natural_key": "view:perimeter_resources",
+      "label": "Resources of a perimeter",
+      "status": "asserted",
+      "confidence": "confirmed",
+      "explanation": {
+        "level_basis": "human",
+        "caps": [],
+        "case": "confirmed",
+        "status_rule": "asserted",
+        "next_step": null
+      },
+      "attributes": {
+        "description": "For an application and a perimeter given as path prefixes (prefixes: a comma-separated list, src/main/webapp/WEB-INF/jsp/order/,src/main/java/com/acme/order/), the resources whose path starts with one of them in its technical, web_ui, transaction_engine and data_access graphs: files, templates, transaction-engine beans (by the file that declares them), descriptors and unindexed files; one row per resource with its path, graph, type, key, label and status, ordered by path. The seek reads every node of those types of each graph (tens of thousands of files for a large technical graph) and filters them on the path: a few hundred milliseconds on such a graph. On a platform (an application that contains applications, anchors@1.1.0), the graphs of its sub-applications are read too.",
+        "language": "en",
+        "presentation": "table",
+        "cypher": "OPTIONAL MATCH (a:Node)-[c:CONTAINS]->(b:Node) USING INDEX SEEK a:Node(graph_id, natural_key)\nWHERE a.graph_id = 'anchors' AND a.natural_key = $application AND c.link_type = 'application_contains' AND NOT c.retired AND b.retired = false\nWITH b ORDER BY b.natural_key LIMIT 50\nWITH collect(b.natural_key) + [$application] AS anchors\nMATCH (g:Graph)\nWHERE g.id >= '' AND any(s IN anchors WHERE s IN g.scope) AND g.ontology IN ['technical', 'web_ui', 'transaction_engine', 'data_access']\nWITH collect(g.id) AS gids, [p IN split($prefixes, ',') | trim(p)] AS prefixes\nMATCH (n:Node) USING INDEX SEEK n:Node(graph_id, type, retired)\nWHERE n.graph_id IN gids AND n.type IN ['file', 'template', 'transaction', 'step', 'check', 'action', 'descriptor', 'unindexed_file']\n  AND n.retired = false\nWITH n, coalesce(n.path, n.declared_in) AS path, prefixes\nWHERE path IS NOT NULL AND any(p IN prefixes WHERE p <> '' AND path STARTS WITH p)\nRETURN path, n.graph_id AS graph, n.type AS type, n.natural_key AS key, n.label AS label, n.status AS status\nORDER BY path, graph, key\nLIMIT 1000",
+        "scope": "anchor",
+        "name": "Resources of a perimeter",
+        "parameters": ["application:anchor", "prefixes:string"]
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T134026Z-9acb14d9dfbfd3e8",
+        "principal": "steward",
+        "team": "platform",
+        "person": "steward",
+        "tool": null,
+        "tool_version": null,
+        "graph_version": 1,
+        "at": "2026-10-22T13:40:29.735Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T13:40:29.735Z",
+      "retired": false
+    }
+  ],
+  "next_cursor": null,
+  "applying_graphs": []
+}

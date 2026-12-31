@@ -1,0 +1,1 @@
+ create or replace view vpayt as select * from payt union (select * from payt_arc);

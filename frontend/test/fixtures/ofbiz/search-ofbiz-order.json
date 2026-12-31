@@ -1,0 +1,166 @@
+{
+  "items": [
+    {
+      "id": "n-f4914a2d48c2696f26f8829f",
+      "graph_id": "process/ofbiz-order",
+      "type": "task",
+      "natural_key": "task:order-to-cash/store-order",
+      "label": "Store the order",
+      "status": "asserted"
+    },
+    {
+      "id": "n-00cbac070c3e0cb81cb1da49",
+      "graph_id": "process/ofbiz-order",
+      "type": "task",
+      "natural_key": "task:order-to-cash/complete-order",
+      "label": "Complete the order",
+      "status": "asserted"
+    },
+    {
+      "id": "n-2570b432cb8dbe6e3b60aae9",
+      "graph_id": "process/ofbiz-order",
+      "type": "task",
+      "natural_key": "task:order-to-cash/pick-order",
+      "label": "Pick the order",
+      "status": "asserted"
+    },
+    {
+      "id": "n-e8ed58abef230b16aea58e48",
+      "graph_id": "process/ofbiz-order",
+      "type": "task",
+      "natural_key": "task:order-to-cash/reject-order",
+      "label": "Reject the order",
+      "status": "asserted"
+    },
+    {
+      "id": "n-ecd37d904287e54519e50a32",
+      "graph_id": "process/ofbiz-order",
+      "type": "task",
+      "natural_key": "task:order-to-cash/approve-order",
+      "label": "Approve the order",
+      "status": "asserted"
+    },
+    {
+      "id": "n-f9961b109c838504d528e119",
+      "graph_id": "process/ofbiz-order",
+      "type": "task",
+      "natural_key": "task:order-to-cash/authorize-payment-from-order-view",
+      "label": "Authorize the payment from the order view",
+      "status": "asserted"
+    },
+    {
+      "id": "n-a9bd6531aaaf98ad7fc9ae2b",
+      "graph_id": "process/ofbiz-order",
+      "type": "task",
+      "natural_key": "task:order-to-cash/create-order",
+      "label": "Review and create the order",
+      "status": "asserted"
+    },
+    {
+      "id": "n-f0dfca01f0e1954a5f4e2a22",
+      "graph_id": "process/ofbiz-order",
+      "type": "task",
+      "natural_key": "task:order-to-cash/set-store-and-customer",
+      "label": "Set product store and customer",
+      "status": "asserted"
+    },
+    {
+      "id": "n-0193d244393593468b40aa0b",
+      "graph_id": "process/ofbiz-order",
+      "type": "lane",
+      "natural_key": "lane:order-to-cash/order-manager",
+      "label": "Order manager",
+      "status": "hypothesis"
+    },
+    {
+      "id": "n-db40a33163f15a8c9fec5cea",
+      "graph_id": "process/ofbiz-order",
+      "type": "event",
+      "natural_key": "event:order-to-cash/order-rejected",
+      "label": "Order rejected",
+      "status": "hypothesis"
+    },
+    {
+      "id": "n-06389da319a18a0e00247dcd",
+      "graph_id": "process/ofbiz-order",
+      "type": "task",
+      "natural_key": "task:order-to-cash/send-confirmation",
+      "label": "Send the order confirmation mail",
+      "status": "asserted"
+    },
+    {
+      "id": "n-7f3fbe1bac5af229c623e5dd",
+      "graph_id": "process/ofbiz-order",
+      "type": "event",
+      "natural_key": "event:order-to-cash/order-received",
+      "label": "Customer order received",
+      "status": "hypothesis"
+    },
+    {
+      "id": "n-0458218f429bc0d4a6209fb3",
+      "graph_id": "process/ofbiz-order",
+      "type": "event",
+      "natural_key": "event:order-to-cash/order-shipped-and-paid",
+      "label": "Order shipped and paid",
+      "status": "hypothesis"
+    },
+    {
+      "id": "n-1e7e41c55fff37a6164f2763",
+      "graph_id": "process/ofbiz-order",
+      "type": "lane",
+      "natural_key": "lane:order-to-cash/customer-or-order-taker",
+      "label": "Customer or order taker (CSR)",
+      "status": "hypothesis"
+    },
+    {
+      "id": "n-03378db331715006c9b79f55",
+      "graph_id": "transaction_engine/ofbiz-order",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:other:applications/order/src/main/groovy/org/apache/ofbiz/order/order/OrderRequirementServicesScript.groovy",
+      "label": "applications/order/src/main/groovy/org/apache/ofbiz/order/order/OrderRequirementServicesScript.groovy",
+      "status": "gap"
+    },
+    {
+      "id": "n-4a3464cd2097312381c0993b",
+      "graph_id": "transaction_engine/ofbiz-order",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:other:applications/order/src/main/groovy/org/apache/ofbiz/order/order/OrderDeliveryServices.groovy",
+      "label": "applications/order/src/main/groovy/org/apache/ofbiz/order/order/OrderDeliveryServices.groovy",
+      "status": "gap"
+    },
+    {
+      "id": "n-68c87f60a3d8b71f89b63968",
+      "graph_id": "transaction_engine/ofbiz-order",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:other:applications/order/src/main/groovy/org/apache/ofbiz/order/order/OrderServicesScript.groovy",
+      "label": "applications/order/src/main/groovy/org/apache/ofbiz/order/order/OrderServicesScript.groovy",
+      "status": "gap"
+    },
+    {
+      "id": "n-913ed6ad4773ab5d4621bfbe",
+      "graph_id": "transaction_engine/ofbiz-order",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:other:applications/order/src/main/groovy/org/apache/ofbiz/order/order/CheckoutServices.groovy",
+      "label": "applications/order/src/main/groovy/org/apache/ofbiz/order/order/CheckoutServices.groovy",
+      "status": "gap"
+    },
+    {
+      "id": "n-ed4f3223f1b0245e42385294",
+      "graph_id": "transaction_engine/ofbiz-order",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:other:applications/order/src/main/groovy/org/apache/ofbiz/order/order/OrderReturnServicesScript.groovy",
+      "label": "applications/order/src/main/groovy/org/apache/ofbiz/order/order/OrderReturnServicesScript.groovy",
+      "status": "gap"
+    },
+    {
+      "id": "n-9dcfbc01409e56cfdcacddca",
+      "graph_id": "process/ofbiz-order",
+      "type": "task",
+      "natural_key": "task:order-to-cash/apply-payment",
+      "label": "Apply the payment to the invoice",
+      "status": "asserted"
+    }
+  ],
+  "next_cursor": "eyJvIjoyMH0",
+  "applying_graphs": []
+}

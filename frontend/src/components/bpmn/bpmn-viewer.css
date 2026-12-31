@@ -1,0 +1,121 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: bpmn-js paints its shapes with inline styles, only !important overrides them */
+/* The BPMN viewer: the canvas, its toolbar over the top left corner, the minimap of diagram-js-minimap on the top
+   right, and the status markers (docs/FRONTEND-BUILD-BRIEF.md section 4): confirmed border #00828E, asserted border
+   #0058AB, hypothesis fill #D4D3F1, gap fill #FEB100, contradiction badge #FF816E. A marker is a class on the
+   element's .djs-element group; the first child of .djs-visual is the shape's outline. */
+.bpmn-viewer {
+  position: relative;
+  background: #ffffff;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+}
+.bpmn-canvas {
+  flex: 1;
+  min-height: 420px;
+  /* the canvas is panned by dragging it */
+  cursor: grab;
+}
+.bpmn-canvas:active {
+  cursor: grabbing;
+}
+.bpmn-toolbar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+  display: flex;
+  gap: 6px;
+}
+.bpmn-toolbar .btn {
+  height: 32px;
+  padding: 0 12px;
+}
+.bpmn-viewer .djs-minimap {
+  top: 12px;
+  right: 12px;
+  font: 500 12px var(--font);
+  color: var(--muted);
+}
+.bpmn-viewer .djs-minimap .map {
+  width: 240px;
+  height: 135px;
+}
+.bpmn-state {
+  position: absolute;
+  top: 60px;
+  left: 16px;
+  margin: 0;
+}
+
+.bpmn-viewer .djs-element.kp-st-confirmed .djs-visual > :first-child {
+  stroke: #00828e !important;
+  stroke-width: 3px !important;
+}
+.bpmn-viewer .djs-element.kp-st-asserted .djs-visual > :first-child {
+  stroke: #0058ab !important;
+  stroke-width: 2.5px !important;
+}
+.bpmn-viewer .djs-element.kp-st-hypothesis .djs-visual > :first-child {
+  fill: #d4d3f1 !important;
+}
+.bpmn-viewer .djs-element.kp-st-gap .djs-visual > :first-child {
+  fill: #feb100 !important;
+}
+.bpmn-viewer .djs-element.kp-st-contradiction .djs-visual > :first-child {
+  stroke: #ff816e !important;
+  stroke-width: 3px !important;
+}
+.bpmn-viewer .djs-element.kp-st-to_confirm .djs-visual > :first-child {
+  stroke: #71609e !important;
+  stroke-width: 2.5px !important;
+}
+.bpmn-viewer .djs-element.kp-st-refuted .djs-visual > :first-child {
+  stroke: #8f3237 !important;
+  stroke-width: 2.5px !important;
+  stroke-dasharray: 6 3;
+}
+.bpmn-viewer .djs-element.kp-focus .djs-outline {
+  visibility: visible !important;
+  stroke: #1db8f2 !important;
+  stroke-width: 4px !important;
+}
+.bpmn-viewer .djs-element.kp-picked .djs-outline {
+  visibility: visible !important;
+  stroke: #121a38 !important;
+  stroke-width: 2px !important;
+  stroke-dasharray: 5 3;
+}
+.bpmn-viewer.kp-hide-data .djs-element.kp-data {
+  display: none !important;
+}
+.kp-badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: #ff816e;
+  color: #121a38;
+  font: 700 13px / 20px var(--font);
+  text-align: center;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+/* What realises a task: one line under it, « 2 écrans · 1 service · 9 tables »; dashed when the hub says the realisation
+   is to verify (every realising link is a hypothesis). */
+.kp-realised {
+  width: 170px;
+  box-sizing: border-box;
+  padding: 3px 6px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #b0b3bf;
+  color: var(--text);
+  font: 500 11px / 1.3 var(--font);
+  text-align: center;
+  cursor: pointer;
+}
+.kp-realised.unverified {
+  border-style: dashed;
+}

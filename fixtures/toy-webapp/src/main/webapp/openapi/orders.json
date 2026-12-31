@@ -1,0 +1,22 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Orders API", "version": "2.0.0" },
+  "paths": {
+    "/v2/orders/{id}": {
+      "get": {
+        "tags": ["orders"],
+        "operationId": "getOrder",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "The order" } }
+      }
+    },
+    "/v2/orders/{id}/history": {
+      "get": {
+        "tags": ["orders"],
+        "operationId": "listOrderHistory",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "The status changes of the order" } }
+      }
+    }
+  }
+}

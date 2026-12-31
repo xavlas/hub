@@ -1,0 +1,130 @@
+#define SQLCA_STORAGE_CLASS extern
+#include <sqlca.h>
+#define ORACA_STORAGE_CLASS extern
+#include <oraca.h>
+#include <string.h>
+#include <plsdll.h>
+#ifndef SERVER
+  #include <sqlproto.h>
+#endif
+#ifndef ORACLE
+#include <SI_bank2sec.h>
+#include <SAI_bank2sec.h>
+#endif
+#include "PCbank2sec.h"
+// Table de reference: donnees lues par les programmes batch
+
+ EXEC SQL BEGIN DECLARE SECTION;
+   #include <SI_bank2sec.h>
+   #include <SAI_bank2sec.h>
+   static SI_bank2sec    sHost;                  // simple structure for ORACLE access
+   static SAI_bank2sec   tHost;                  // array structure for ORACLE access
+   static char     cHostQuery[LGMAX_QUERY]; // string holding the query
+   static char     cHostRowid[LGMAX_ROWID];     // string holding the rowid
+   static int      nHostCount;               // integer receiving a count
+   static SC_bank2sec    rHostCle;                 // structure holding the key of the table
+ EXEC SQL END DECLARE SECTION;
+
+ EXEC SQL DECLARE STA_BANK2SEC STATEMENT; // dynamic SQL statement
+ EXEC SQL DECLARE CUR_BANK2SEC CURSOR FOR STA_BANK2SEC; // cursor of the statement
+ EXEC SQL DECLARE STA_BANK2SEC_BATCH STATEMENT; // dynamic SQL statement
+ EXEC SQL DECLARE CUR_BANK2SEC_BATCH CURSOR FOR STA_BANK2SEC_BATCH; // cursor of the statement
+
+ static int nStatus;   // integer receiving the ORACLE status of the queries
+
+EXEC SQL WHENEVER SQLERROR DO sqlerror((int)sqlca.sqlcode, sqlstm.stmt,sqlstm.sqhstv,sqlstm.sqhstl,sqlstm.arrsiz,cHostQuery,cHostRowid);
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCBANK2SECInitStruct
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Initialises a variable of type SI_: numeric fields
+//  to zero, strings to the empty string.
+//                                                                      //
+// Table BANK2SEC :
+//----------------------------------------------------------------------//
+void PCBANK2SECInitStruct(SI_bank2sec &rCible)
+{
+   rCible.bank_iden = 0;
+   strcpy(rCible.sec_iden, EMPTY_STRING);
+   rCible.bank_rank = 0;
+   rCible.i_bank_iden = 0;
+   rCible.i_sec_iden = 0;
+   rCible.i_bank_rank = 0;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCBANK2SECInitArray
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Initialises a variable of type SAI_ (array of rows).
+//                                                                      //
+// Table BANK2SEC :
+//----------------------------------------------------------------------//
+void PCBANK2SECInitArray(SAI_bank2sec &tCible)
+{
+   for (int i = 0; i < NB_ROWS_MAX; i++) {
+      tCible.bank_iden[i] = 0;
+      strcpy(tCible.sec_iden[i], EMPTY_STRING);
+      tCible.bank_rank[i] = 0;
+   }
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCBANK2SECOpen
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Opens the cursor on a dynamic query.
+//                                                                      //
+// Table BANK2SEC :
+//----------------------------------------------------------------------//
+void PCBANK2SECOpen(char *cTables, char *cWhere)
+{
+   sprintf(cHostQuery, "SELECT %s FROM %s WHERE %s", "bank_iden, sec_iden, bank_rank", cTables, cWhere);
+   EXEC SQL PREPARE STA_BANK2SEC FROM :cHostQuery;
+   EXEC SQL OPEN CUR_BANK2SEC;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCBANK2SECFetch
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Fetches the next row of the cursor.
+//                                                                      //
+// Table BANK2SEC :
+//----------------------------------------------------------------------//
+void PCBANK2SECFetch(int &nFetche, SI_bank2sec &rHost)
+{
+   EXEC SQL FETCH CUR_BANK2SEC
+      INTO :sHost.bank_iden:i_bank_iden, :sHost.sec_iden:i_sec_iden, :sHost.bank_rank:i_bank_rank;
+   nFetche = (sqlca.sqlcode == 0) ? 1 : 0;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCBANK2SECGetKey
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Extracts the key of a row.
+//                                                                      //
+// Table BANK2SEC :
+//----------------------------------------------------------------------//
+void PCBANK2SECGetKey(SI_bank2sec &rHost, SC_bank2sec &rCle)
+{
+   rCle.bank_iden = rHost.bank_iden;
+}

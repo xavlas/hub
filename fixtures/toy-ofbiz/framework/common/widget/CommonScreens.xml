@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<screens>
+    <screen name="GlobalDecorator">
+        <section><widgets><decorator-section-include name="body"/></widgets></section>
+    </screen>
+</screens>

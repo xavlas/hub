@@ -1,0 +1,379 @@
+#define SQLCA_STORAGE_CLASS extern
+#include <sqlca.h>
+#define ORACA_STORAGE_CLASS extern
+#include <oraca.h>
+#include <string.h>
+#include <plsdll.h>
+#ifndef SERVER
+  #include <sqlproto.h>
+#endif
+#ifndef ORACLE
+#include <SI_holder2taxchoice.h>
+#include <SAI_holder2taxchoice.h>
+#endif
+#include "PCholder2taxchoice.h"
+// Table de reference: donnees lues par les programmes batch
+
+ EXEC SQL BEGIN DECLARE SECTION;
+   #include <SI_holder2taxchoice.h>
+   #include <SAI_holder2taxchoice.h>
+   static SI_holder2taxchoice    sHost;                  // simple structure for ORACLE access
+   static SAI_holder2taxchoice   tHost;                  // array structure for ORACLE access
+   static char     cHostQuery[LGMAX_QUERY]; // string holding the query
+   static char     cHostRowid[LGMAX_ROWID];     // string holding the rowid
+   static int      nHostCount;               // integer receiving a count
+   static SC_holder2taxchoice    rHostCle;                 // structure holding the key of the table
+ EXEC SQL END DECLARE SECTION;
+
+ EXEC SQL DECLARE STA_HOLDER2TAXCHOICE STATEMENT; // dynamic SQL statement
+ EXEC SQL DECLARE CUR_HOLDER2TAXCHOICE CURSOR FOR STA_HOLDER2TAXCHOICE; // cursor of the statement
+ EXEC SQL DECLARE STA_HOLDER2TAXCHOICE_BATCH STATEMENT; // dynamic SQL statement
+ EXEC SQL DECLARE CUR_HOLDER2TAXCHOICE_BATCH CURSOR FOR STA_HOLDER2TAXCHOICE_BATCH; // cursor of the statement
+
+ static int nStatus;   // integer receiving the ORACLE status of the queries
+
+EXEC SQL WHENEVER SQLERROR DO sqlerror((int)sqlca.sqlcode, sqlstm.stmt,sqlstm.sqhstv,sqlstm.sqhstl,sqlstm.arrsiz,cHostQuery,cHostRowid);
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICEInitStruct
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Initialises a variable of type SI_: numeric fields
+//  to zero, strings to the empty string.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICEInitStruct(SI_holder2taxchoice &rCible)
+{
+   rCible.hold_nume = 0;
+   strcpy(rCible.tax_code, EMPTY_STRING);
+   strcpy(rCible.hold_choice, EMPTY_STRING);
+   strcpy(rCible.hold_date, EMPTY_STRING);
+   rCible.i_hold_nume = 0;
+   rCible.i_tax_code = 0;
+   rCible.i_hold_choice = 0;
+   rCible.i_hold_date = 0;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICEInitArray
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Initialises a variable of type SAI_ (array of rows).
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICEInitArray(SAI_holder2taxchoice &tCible)
+{
+   for (int i = 0; i < NB_ROWS_MAX; i++) {
+      tCible.hold_nume[i] = 0;
+      strcpy(tCible.tax_code[i], EMPTY_STRING);
+      strcpy(tCible.hold_choice[i], EMPTY_STRING);
+      strcpy(tCible.hold_date[i], EMPTY_STRING);
+   }
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICESelectRowid
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its rowid.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICESelectRowid(char *sRowid, SI_holder2taxchoice &rHost)
+{
+   strcpy(cHostRowid, sRowid);
+   EXEC SQL SELECT hold_nume, tax_code, hold_choice, hold_date
+     INTO :sHost.hold_nume:i_hold_nume, :sHost.tax_code:i_tax_code, :sHost.hold_choice:i_hold_choice, :sHost.hold_date:i_hold_date
+      FROM HOLDER2TAXCHOICE
+      WHERE ROWID = :cHostRowid;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICESelectCle
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its key.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICESelectCle(SC_holder2taxchoice &rCle, SI_holder2taxchoice &rHost)
+{
+   rHostCle = rCle;
+   EXEC SQL SELECT hold_nume, tax_code, hold_choice, hold_date
+     INTO :sHost.hold_nume:i_hold_nume, :sHost.tax_code:i_tax_code, :sHost.hold_choice:i_hold_choice, :sHost.hold_date:i_hold_date
+      FROM HOLDER2TAXCHOICE
+      WHERE hold_nume = :rHostCle.hold_nume AND tax_code = :rHostCle.tax_code;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICEOpen
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Opens the cursor on a dynamic query.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICEOpen(char *cTables, char *cWhere)
+{
+   sprintf(cHostQuery, "SELECT %s FROM %s WHERE %s", "hold_nume, tax_code, hold_choice, hold_date", cTables, cWhere);
+   EXEC SQL PREPARE STA_HOLDER2TAXCHOICE FROM :cHostQuery;
+   EXEC SQL OPEN CUR_HOLDER2TAXCHOICE;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICEFetch
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Fetches the next row of the cursor.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICEFetch(int &nFetche, SI_holder2taxchoice &rHost)
+{
+   EXEC SQL FETCH CUR_HOLDER2TAXCHOICE
+      INTO :sHost.hold_nume:i_hold_nume, :sHost.tax_code:i_tax_code, :sHost.hold_choice:i_hold_choice, :sHost.hold_date:i_hold_date;
+   nFetche = (sqlca.sqlcode == 0) ? 1 : 0;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICEClose
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Closes the cursor.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICEClose()
+{
+   EXEC SQL CLOSE CUR_HOLDER2TAXCHOICE;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICEUpdate
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Updates one row.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICEUpdate(SI_holder2taxchoice &rHost)
+{
+   sHost = rHost;
+   EXEC SQL UPDATE HOLDER2TAXCHOICE
+      SET hold_choice = :sHost.hold_choice:i_hold_choice, hold_date = :sHost.hold_date:i_hold_date
+      WHERE ROWID = :sHost.rowid;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICEInsert
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Inserts one row.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICEInsert(SI_holder2taxchoice &rHost)
+{
+   sHost = rHost;
+   EXEC SQL INSERT INTO HOLDER2TAXCHOICE (hold_nume, tax_code, hold_choice, hold_date)
+      VALUES (:sHost.hold_nume:i_hold_nume, :sHost.tax_code:i_tax_code, :sHost.hold_choice:i_hold_choice, :sHost.hold_date:i_hold_date);
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICEDeleteRowid
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Deletes one row by its rowid.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICEDeleteRowid(char *sRowid)
+{
+   strcpy(cHostRowid, sRowid);
+   EXEC SQL DELETE FROM HOLDER2TAXCHOICE WHERE ROWID = :cHostRowid;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICEDeleteCle
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Deletes one row by its key.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICEDeleteCle(SC_holder2taxchoice &rCle)
+{
+   rHostCle = rCle;
+   EXEC SQL DELETE FROM HOLDER2TAXCHOICE WHERE hold_nume = :rHostCle.hold_nume AND tax_code = :rHostCle.tax_code;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICESelockRowid
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its rowid and locks it.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICESelockRowid(char *sRowid, SI_holder2taxchoice &rHost)
+{
+   strcpy(cHostRowid, sRowid);
+   EXEC SQL SELECT hold_nume, tax_code, hold_choice, hold_date
+     INTO :sHost.hold_nume:i_hold_nume, :sHost.tax_code:i_tax_code, :sHost.hold_choice:i_hold_choice, :sHost.hold_date:i_hold_date
+      FROM HOLDER2TAXCHOICE
+      WHERE ROWID = :cHostRowid FOR UPDATE NOWAIT;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICESelockCle
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its key and locks it.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICESelockCle(SC_holder2taxchoice &rCle, SI_holder2taxchoice &rHost)
+{
+   rHostCle = rCle;
+   EXEC SQL SELECT hold_nume, tax_code, hold_choice, hold_date
+     INTO :sHost.hold_nume:i_hold_nume, :sHost.tax_code:i_tax_code, :sHost.hold_choice:i_hold_choice, :sHost.hold_date:i_hold_date
+      FROM HOLDER2TAXCHOICE
+      WHERE hold_nume = :rHostCle.hold_nume AND tax_code = :rHostCle.tax_code FOR UPDATE NOWAIT;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICEExiste
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Tells whether a row exists for the key.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+int PCHOLDER2TAXCHOICEExiste(SC_holder2taxchoice &rCle)
+{
+   rHostCle = rCle;
+   EXEC SQL SELECT COUNT(*) INTO :nHostCount FROM HOLDER2TAXCHOICE WHERE hold_nume = :rHostCle.hold_nume AND tax_code = :rHostCle.tax_code;
+   return nHostCount > 0;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICECommit
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Commits the transaction.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICECommit()
+{
+   EXEC SQL COMMIT;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICETrim
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Removes the trailing spaces of the strings.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICETrim(SI_holder2taxchoice &rHost)
+{
+   PlString::Trim(rHost.tax_code);
+   PlString::Trim(rHost.hold_choice);
+   PlString::Trim(rHost.hold_date);
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICEValidate
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Counts the mandatory strings left empty.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+int PCHOLDER2TAXCHOICEValidate(SI_holder2taxchoice &rHost)
+{
+   int nErrors = 0;
+   if (strlen(rHost.tax_code) == 0)
+      nErrors++;
+   if (strlen(rHost.hold_choice) == 0)
+      nErrors++;
+   if (strlen(rHost.hold_date) == 0)
+      nErrors++;
+   return nErrors;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCHOLDER2TAXCHOICERollback
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Rolls the transaction back.
+//                                                                      //
+// Table HOLDER2TAXCHOICE :
+//----------------------------------------------------------------------//
+void PCHOLDER2TAXCHOICERollback()
+{
+   EXEC SQL ROLLBACK;
+}

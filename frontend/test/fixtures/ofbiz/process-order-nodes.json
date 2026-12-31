@@ -1,0 +1,1387 @@
+{
+  "items": [
+    {
+      "id": "n-00cbac070c3e0cb81cb1da49",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/complete-order",
+      "label": "Complete the order",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::file:applications/product/minilang/shipment/issuance/IssuanceServices.xml",
+        "realized_link_level": "hypothesis",
+        "caps": [],
+        "status_rule": "asserted: realized by technical/ofbiz::file:applications/product/minilang/shipment/issuance/IssuanceServices.xml through a hypothesis link (to verify)",
+        "next_step": "An element of the code (technical/ofbiz::file:applications/product/minilang/shipment/issuance/IssuanceServices.xml) realises this element through an implements link that is only a hypothesis (an agent's inference): the realisation is to verify. An agent checks the link in the code (the skill kanopai-resolve) and deposits code or configuration evidence on it, which makes the realisation verified; a refuted or retired link lowers the element back. Human confirmation (a workshop or an arbitration) would raise it to confirmed."
+      },
+      "attributes": {
+        "description": "When every item of the order is issued to the shipment, the system sets the items and the order to the status Completed.",
+        "task_kind": "service",
+        "title": "Complete the order",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-0193d244393593468b40aa0b",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "lane",
+      "natural_key": "lane:order-to-cash/order-manager",
+      "label": "Order manager",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "The back-office user of the order manager who checks and approves an existing order on the Order View screen.",
+        "title": "Order manager",
+        "order": 2,
+        "process": "order-to-cash",
+        "lane_kind": "actor"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-0458218f429bc0d4a6209fb3",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "event",
+      "natural_key": "event:order-to-cash/order-shipped-and-paid",
+      "label": "Order shipped and paid",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "The order is completed, its shipment shipped and its invoice paid.",
+        "title": "Order shipped and paid",
+        "process": "order-to-cash",
+        "kind": "end",
+        "trigger": "none"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-06389da319a18a0e00247dcd",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/send-confirmation",
+      "label": "Send the order confirmation mail",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java#org.apache.ofbiz.order.order::OrderServices::sendOrderConfirmNotification",
+        "realized_link_level": "hypothesis",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "The system mails the order confirmation to the customer. In the code the request chain is processorder, checkDenyList, processpayment, clearcart, emailorder: the mail goes after the checkout payment processing.",
+        "task_kind": "send",
+        "title": "Send the order confirmation mail",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-1731a3207c94545f845ab252",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:file:applications/accounting/src/main/groovy/org/apache/ofbiz/accounting/payment/PaymentServices.groovy",
+      "label": "applications/accounting/src/main/groovy/org/apache/ofbiz/accounting/payment/PaymentServices.groovy",
+      "status": "gap",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "gap: declared by the producer (unsupported_format)",
+        "next_step": "This is a declared gap (unsupported_format). Submit the missing element or evidence to resolve it, or keep it as a known limit."
+      },
+      "attributes": {
+        "expected_kind": "file",
+        "searched_graphs": ["technical/ofbiz", "data_access/ofbiz"],
+        "hint": "implements createPaymentApplication (transaction:createPaymentApplication, engine groovy)",
+        "name": "applications/accounting/src/main/groovy/org/apache/ofbiz/accounting/payment/PaymentServices.groovy"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false,
+      "gap": {
+        "reason": "unsupported_format",
+        "detail": "CodeGraph did not index the Groovy files of OFBiz: technical/ofbiz holds no node for this file, data_access/ofbiz lists it as an unindexed_file"
+      }
+    },
+    {
+      "id": "n-1e7e41c55fff37a6164f2763",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "lane",
+      "natural_key": "lane:order-to-cash/customer-or-order-taker",
+      "label": "Customer or order taker (CSR)",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "The customer who places the order, or the customer service representative (CSR) who enters it in the order manager on the customer's behalf.",
+        "title": "Customer or order taker (CSR)",
+        "order": 1,
+        "process": "order-to-cash",
+        "lane_kind": "actor"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-2570b432cb8dbe6e3b60aae9",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/pick-order",
+      "label": "Pick the order",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::file:applications/product/minilang/shipment/picklist/PicklistServices.xml",
+        "realized_link_level": "hypothesis",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "In the Facility Manager, Facilities tab, the warehouse selects the facility, opens the Picking tab, identifies the orders that need picking and submits them to the floor (a picklist).",
+        "task_kind": "user",
+        "title": "Pick the order",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-4de3124b0ecf10a175b9723c",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "gateway",
+      "natural_key": "gateway:order-to-cash/payment-received",
+      "label": "Payment received?",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "A preauthorized payment is captured with the invoice; a check or a money order is received later.",
+        "title": "Payment received?",
+        "process": "order-to-cash",
+        "kind": "exclusive"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-55f80a96815b39f5df8ac22c",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/ship-shipment",
+      "label": "Ship the shipment",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "transaction_engine/ofbiz-product::action:updateShipment/invoke/sendShipmentCompleteNotification",
+        "realized_link_level": "hypothesis",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "The warehouse completes the shipment in the Facility Manager (ready, ship and receive dates, latest cancel date) and moves it to the status Shipped; the customer is notified.",
+        "task_kind": "user",
+        "title": "Ship the shipment",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-6beef773e585f8da06ae1a2e",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:file:applications/product/src/main/groovy/org/apache/ofbiz/product/shipment/ShipmentServices.groovy",
+      "label": "applications/product/src/main/groovy/org/apache/ofbiz/product/shipment/ShipmentServices.groovy",
+      "status": "gap",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "gap: declared by the producer (unsupported_format)",
+        "next_step": "This is a declared gap (unsupported_format). Submit the missing element or evidence to resolve it, or keep it as a known limit."
+      },
+      "attributes": {
+        "expected_kind": "file",
+        "searched_graphs": ["technical/ofbiz", "data_access/ofbiz"],
+        "hint": "implements updateShipment, the service that moves the shipment to Shipped (transaction:updateShipment, engine groovy)",
+        "name": "applications/product/src/main/groovy/org/apache/ofbiz/product/shipment/ShipmentServices.groovy"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false,
+      "gap": {
+        "reason": "unsupported_format",
+        "detail": "CodeGraph did not index the Groovy files of OFBiz: technical/ofbiz holds no node for this file, data_access/ofbiz lists it as an unindexed_file"
+      }
+    },
+    {
+      "id": "n-77354e58312d721f445ad9cb",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "gateway",
+      "natural_key": "gateway:order-to-cash/payment-preauthorized",
+      "label": "Is payment term preauthorized?",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "The order status diagram draws this decision on the CSR side; in the code it is taken at checkout by CheckOutHelper.processPayment from the payment methods of the order.",
+        "title": "Is payment term preauthorized?",
+        "process": "order-to-cash",
+        "kind": "exclusive"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-77963810da2d921bbf612684",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/create-invoice",
+      "label": "Create the sales invoice",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/accounting/src/main/java/org/apache/ofbiz/accounting/invoice/InvoiceServices.java#org.apache.ofbiz.accounting.invoice::InvoiceServices::createInvoiceForOrder",
+        "realized_link_level": "hypothesis",
+        "caps": [],
+        "status_rule": "asserted: realized by technical/ofbiz::method:applications/accounting/src/main/java/org/apache/ofbiz/accounting/invoice/InvoiceServices.java#org.apache.ofbiz.accounting.invoice::InvoiceServices::createInvoiceForOrder through a hypothesis link (to verify)",
+        "next_step": "An element of the code (technical/ofbiz::method:applications/accounting/src/main/java/org/apache/ofbiz/accounting/invoice/InvoiceServices.java#org.apache.ofbiz.accounting.invoice::InvoiceServices::createInvoiceForOrder) realises this element through an implements link that is only a hypothesis (an agent's inference): the realisation is to verify. An agent checks the link in the code (the skill kanopai-resolve) and deposits code or configuration evidence on it, which makes the realisation verified; a refuted or retired link lowers the element back. Human confirmation (a workshop or an arbitration) would raise it to confirmed."
+      },
+      "attributes": {
+        "description": "When the shipment goes to the status Packed the system creates one invoice per order for the items of the shipment and sets it Ready.",
+        "task_kind": "service",
+        "title": "Create the sales invoice",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-7f3fbe1bac5af229c623e5dd",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "event",
+      "natural_key": "event:order-to-cash/order-received",
+      "label": "Customer order received",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "The customer calls, writes, faxes or stands at the counter: the CSR enters the order in the order manager (the storefront path is outside this map).",
+        "title": "Customer order received",
+        "process": "order-to-cash",
+        "kind": "start",
+        "trigger": "none"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-8f111e71c058aeb68bbc9128",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/authorize-payment",
+      "label": "Authorize the payment",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/accounting/src/main/java/org/apache/ofbiz/accounting/payment/PaymentGatewayServices.java#org.apache.ofbiz.accounting.payment::PaymentGatewayServices::authOrderPayments",
+        "realized_link_level": "hypothesis",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "For a preauthorized payment term the system authorizes the payment through the payment gateway at checkout and approves the order (status Approved) when the authorization succeeds. In the code, CheckOutHelper.processPayment runs authOrderPayments, then OrderChangeHelper.approveOrder or rejectOrder.",
+        "task_kind": "service",
+        "title": "Authorize the payment",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-9504154540572e54818889c3",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "lane",
+      "natural_key": "lane:order-to-cash/warehouse",
+      "label": "Warehouse (Facility Manager)",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "The warehouse staff who pick, pack and ship in the Facility Manager of the product component.",
+        "title": "Warehouse (Facility Manager)",
+        "order": 3,
+        "process": "order-to-cash",
+        "lane_kind": "actor"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-9dcfbc01409e56cfdcacddca",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/apply-payment",
+      "label": "Apply the payment to the invoice",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "transaction_engine/ofbiz-accounting::action:setInvoiceStatus/invoke/createMatchingPaymentApplication~1",
+        "realized_link_level": "hypothesis",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "In the accounting manager, Payments, Applications sub menu: the payment is applied to the open invoices of the party (the amount to apply defaults to the lesser of the invoice total and the payment amount).",
+        "task_kind": "user",
+        "title": "Apply the payment to the invoice",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-a55c5f86ca16b1e3389eff09",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "lane",
+      "natural_key": "lane:order-to-cash/system",
+      "label": "OFBiz",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "The OFBiz services and their ECA rules, run by the requests of the order manager and the Facility Manager or by a status change.",
+        "title": "OFBiz",
+        "order": 5,
+        "process": "order-to-cash",
+        "lane_kind": "system"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-a9bd6531aaaf98ad7fc9ae2b",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/create-order",
+      "label": "Review and create the order",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/shoppingcart/CheckOutEvents.java#org.apache.ofbiz.order.shoppingcart::CheckOutEvents::createOrder",
+        "realized_link_level": "hypothesis",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "On Order Confirmation the order taker fixes any discrepancy through the top bar, then clicks [Create Order] once the customer approves.",
+        "task_kind": "user",
+        "title": "Review and create the order",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-aedc5816ebbc66b072142d4f",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "gateway",
+      "natural_key": "gateway:order-to-cash/payment-settled",
+      "label": "Payment settled",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "Merges the captured payment and the payment received and applied by hand.",
+        "title": "Payment settled",
+        "process": "order-to-cash",
+        "kind": "exclusive"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-bd4c0dc7b868dbb1d4127852",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/add-items-to-cart",
+      "label": "Add items to the cart",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/shoppingcart/ShoppingCartEvents.java#org.apache.ofbiz.order.shoppingcart::ShoppingCartEvents::addToCart",
+        "realized_link_level": "hypothesis",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "The order taker chooses the catalog, finds the products and adds them with quantity and dates; promotions add items automatically; then [Finalize Order].",
+        "task_kind": "user",
+        "title": "Add items to the cart",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-bd75670fa12efbfc1184356d",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "gateway",
+      "natural_key": "gateway:order-to-cash/shipped-and-paid",
+      "label": "Shipped and paid",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "Waits for the shipment and for the payment.",
+        "title": "Shipped and paid",
+        "process": "order-to-cash",
+        "kind": "parallel"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-c2bb9b8e4bed15461badc95e",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/receive-payment",
+      "label": "Receive the payment",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/OrderManagerEvents.java#org.apache.ofbiz.order::OrderManagerEvents::receiveOfflinePayment",
+        "realized_link_level": "hypothesis",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "For a payment by check or money order, when the payment arrives the order is pulled up and [Receive Payment] is clicked on Order View; the system records the payment as received.",
+        "task_kind": "user",
+        "title": "Receive the payment",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-d305f035da220a9826eb2aac",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "gateway",
+      "natural_key": "gateway:order-to-cash/after-packing",
+      "label": "Shipment packed",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "Packing completes the order items and starts invoicing in parallel with the shipping.",
+        "title": "Shipment packed",
+        "process": "order-to-cash",
+        "kind": "parallel"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-d5bafb6437f27a64ea58e7e8",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/pack-shipment",
+      "label": "Pack the shipment",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/product/src/main/java/org/apache/ofbiz/shipment/packing/PackingServices.java#org.apache.ofbiz.shipment.packing::PackingServices::addPackLine",
+        "realized_link_level": "hypothesis",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "On the Packing tab, or with [Pack Shipment For Ship Group] from Order View, the warehouse enters the order number and each product as it is accepted, then completes the pack: the shipment goes to the status Packed.",
+        "task_kind": "user",
+        "title": "Pack the shipment",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-db40a33163f15a8c9fec5cea",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "event",
+      "natural_key": "event:order-to-cash/order-rejected",
+      "label": "Order rejected",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "The payment was not authorized.",
+        "title": "Order rejected",
+        "process": "order-to-cash",
+        "kind": "end",
+        "trigger": "none"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-e8ed58abef230b16aea58e48",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/reject-order",
+      "label": "Reject the order",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderChangeHelper.java#org.apache.ofbiz.order.order::OrderChangeHelper::rejectOrder",
+        "realized_link_level": "hypothesis",
+        "caps": [],
+        "status_rule": "asserted: realized by technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderChangeHelper.java#org.apache.ofbiz.order.order::OrderChangeHelper::rejectOrder through a hypothesis link (to verify)",
+        "next_step": "An element of the code (technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderChangeHelper.java#org.apache.ofbiz.order.order::OrderChangeHelper::rejectOrder) realises this element through an implements link that is only a hypothesis (an agent's inference): the realisation is to verify. An agent checks the link in the code (the skill kanopai-resolve) and deposits code or configuration evidence on it, which makes the realisation verified; a refuted or retired link lowers the element back. Human confirmation (a workshop or an arbitration) would raise it to confirmed."
+      },
+      "attributes": {
+        "description": "When the payment is not authorized the order goes to the status Rejected and the process ends.",
+        "task_kind": "service",
+        "title": "Reject the order",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-ecd37d904287e54519e50a32",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/approve-order",
+      "label": "Approve the order",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java#org.apache.ofbiz.order.order::OrderServices::setOrderStatus",
+        "realized_link_level": "hypothesis",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "When the payment term is not preauthorized the order stays Created: the order manager checks the shipping information, the billing details and the requested ship dates, then clicks [Approve Order] in Order View.",
+        "task_kind": "user",
+        "title": "Approve the order",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-ef5f9bd0346cfe5b37a7c5f2",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "process",
+      "natural_key": "process:order-to-cash",
+      "label": "Order to cash",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "As-is sales order to cash of the OFBiz order manager: a customer service representative enters the order for a customer, the payment is authorized and the order approved (or rejected), the warehouse picks, packs and ships it in the Facility Manager, the system invoices the packed shipment and captures the payment, the accounting receives and applies the payments that are not captured.",
+        "title": "Order to cash",
+        "process": "order-to-cash",
+        "module": "Order"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-f0dfca01f0e1954a5f4e2a22",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/set-store-and-customer",
+      "label": "Set product store and customer",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/shoppingcart/ShoppingCartEvents.java#org.apache.ofbiz.order.shoppingcart::ShoppingCartEvents::initializeOrderEntry",
+        "realized_link_level": "hypothesis",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "Order Entry Init: the order taker chooses the product store and identifies the party placing the order (user login or party id), then the sales channel, currency, order name, PO number, catalog and dates.",
+        "task_kind": "user",
+        "title": "Set product store and customer",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-f16edfa83e9fb5f8e53d6c0e",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "gateway",
+      "natural_key": "gateway:order-to-cash/payment-authorized",
+      "label": "Is payment authorized?",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": { "title": "Is payment authorized?", "process": "order-to-cash", "kind": "exclusive" },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-f420fffec1e7af9d0c4a43ff",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/set-shipping",
+      "label": "Set shipping address and shipping method",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/shoppingcart/CheckOutEvents.java#org.apache.ofbiz.order.shoppingcart::CheckOutEvents::finalizeOrderEntry",
+        "realized_link_level": "hypothesis",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "The order taker sets the delivery address and ship groups, then for each ship group the shipping method, split preference, instructions, gift message and ship dates.",
+        "task_kind": "user",
+        "title": "Set shipping address and shipping method",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 3,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-f4914a2d48c2696f26f8829f",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/store-order",
+      "label": "Store the order",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java#org.apache.ofbiz.order.order::OrderServices::createOrder",
+        "realized_link_level": "hypothesis",
+        "caps": [],
+        "status_rule": "asserted: realized by technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java#org.apache.ofbiz.order.order::OrderServices::createOrder through a hypothesis link (to verify)",
+        "next_step": "An element of the code (technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java#org.apache.ofbiz.order.order::OrderServices::createOrder) realises this element through an implements link that is only a hypothesis (an agent's inference): the realisation is to verify. An agent checks the link in the code (the skill kanopai-resolve) and deposits code or configuration evidence on it, which makes the realisation verified; a refuted or retired link lowers the element back. Human confirmation (a workshop or an arbitration) would raise it to confirmed."
+      },
+      "attributes": {
+        "description": "The order is created in the system with a unique reference number and the status Created. In the code, the processorder request runs CheckOutEvents.createOrder, which calls the storeOrder service.",
+        "task_kind": "service",
+        "title": "Store the order",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-f7549d9597d2c72d16a491d0",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/capture-payment",
+      "label": "Capture the payment",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/accounting/src/main/java/org/apache/ofbiz/accounting/payment/PaymentGatewayServices.java#org.apache.ofbiz.accounting.payment::PaymentGatewayServices::captureOrderPayments",
+        "realized_link_level": "hypothesis",
+        "caps": [],
+        "status_rule": "asserted: realized by technical/ofbiz::method:applications/accounting/src/main/java/org/apache/ofbiz/accounting/payment/PaymentGatewayServices.java#org.apache.ofbiz.accounting.payment::PaymentGatewayServices::captureOrderPayments through a hypothesis link (to verify)",
+        "next_step": "An element of the code (technical/ofbiz::method:applications/accounting/src/main/java/org/apache/ofbiz/accounting/payment/PaymentGatewayServices.java#org.apache.ofbiz.accounting.payment::PaymentGatewayServices::captureOrderPayments) realises this element through an implements link that is only a hypothesis (an agent's inference): the realisation is to verify. An agent checks the link in the code (the skill kanopai-resolve) and deposits code or configuration evidence on it, which makes the realisation verified; a refuted or retired link lowers the element back. Human confirmation (a workshop or an arbitration) would raise it to confirmed."
+      },
+      "attributes": {
+        "description": "When the invoice is Ready the system captures the preauthorized payments of the order by invoice through the payment gateway, which records a received payment applied to the invoice.",
+        "task_kind": "service",
+        "title": "Capture the payment",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-f9961b109c838504d528e119",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/authorize-payment-from-order-view",
+      "label": "Authorize the payment from the order view",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/accounting/src/main/java/org/apache/ofbiz/accounting/payment/PaymentGatewayServices.java#org.apache.ofbiz.accounting.payment::PaymentGatewayServices::authOrderPaymentPreference",
+        "realized_link_level": "hypothesis",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "The order manager authorizes a credit card payment of an approved order with the [Authorize] button of the order view, or from the Authorize Transaction screen of the accounting manager.",
+        "task_kind": "user",
+        "title": "Authorize the payment from the order view",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-fa2d12b967c83ed4af3e0d74",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "lane",
+      "natural_key": "lane:order-to-cash/accounting",
+      "label": "Accounting",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "The accounting manager, who keeps track of financial charges, credit card processes and receipts of payment.",
+        "title": "Accounting",
+        "order": 4,
+        "process": "order-to-cash",
+        "lane_kind": "actor"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    },
+    {
+      "id": "n-fbc58c3d6803a751352e1a9e",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/set-payment",
+      "label": "Set payment terms and payment method",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized_unverified",
+        "realized_by": "technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/shoppingcart/CheckOutEvents.java#org.apache.ofbiz.order.shoppingcart::CheckOutEvents::finalizeOrderEntry",
+        "realized_link_level": "hypothesis",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "The order taker enters the order terms (payment net days, late fee...) and selects the payment method (credit card, EFT, billing account, check, cash on delivery...).",
+        "task_kind": "user",
+        "title": "Set payment terms and payment method",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 3,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    }
+  ],
+  "next_cursor": null,
+  "applying_graphs": []
+}

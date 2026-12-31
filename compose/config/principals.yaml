@@ -1,0 +1,98 @@
+# DEV ONLY. These principals read their keys from environment variables (api_key_env). No key value is committed here
+# or defaulted in compose/podman-compose.yml: the dev values live in compose/.env.example, copied to compose/.env.
+# The server refuses to start without them when KANOPAI_REQUIRE_KEYS=1. Never reuse the dev keys outside a local demo.
+# The steward key creates and revokes run-time keys (GET/POST /app/keys, DELETE /app/keys/<name>, DESIGN.md 6.2).
+referent: steward
+principals:
+  - id: steward
+    kind: person
+    team: platform
+    display_name: Dev catalog steward
+    roles: [steward, importer]
+    api_key_env: KANOPAI_KEY_STEWARD
+    write: { graphs: ["*"], anchors: ["*"] }
+  - id: steward-2
+    kind: person
+    team: platform
+    display_name: Second dev catalog steward (reviews what steward submits; a lone developer holds both keys)
+    roles: [steward]
+    api_key_env: KANOPAI_KEY_STEWARD2
+    write: { graphs: ["*"], anchors: ["*"] }
+  - id: operator
+    kind: person
+    team: team-pilot
+    display_name: Dev operator of the pilot team (owner of technical/pilot)
+    roles: []
+    api_key_env: KANOPAI_KEY_OPERATOR
+    write: { graphs: ["*"], anchors: ["application:pilot", "repository:pilot"] }
+  - id: codegraph-pilot
+    kind: tool
+    team: team-pilot
+    display_name: CodeGraph producer for pilot
+    roles: []
+    api_key_env: KANOPAI_KEY_CODEGRAPH
+    evidence_families: [tool, inference]
+    write: { graphs: ["technical/pilot"], anchors: ["application:pilot", "repository:pilot"] }
+    acts_for: [operator, team-pilot]
+  - id: ddl-pilot
+    kind: tool
+    team: team-pilot
+    display_name: DDL reader of the pilot Oracle schema (producers/database)
+    roles: []
+    api_key_env: KANOPAI_KEY_DDL
+    evidence_families: [tool, inference]
+    write: { graphs: ["database/pilot"], anchors: ["application:pilot", "repository:pilot"] }
+    acts_for: [operator, team-pilot]
+  - id: scan-pilot
+    kind: tool
+    team: team-pilot
+    display_name: Code scanner of pilot database access (producers/data_access)
+    roles: []
+    api_key_env: KANOPAI_KEY_SCAN
+    evidence_families: [code, tool, inference]
+    write: { graphs: ["data_access/pilot"], anchors: ["application:pilot", "repository:pilot"] }
+    acts_for: [operator, team-pilot]
+  - id: functional-pilot
+    kind: tool
+    team: team-pilot
+    display_name: Functional agent run per pilot document (producers/functional)
+    roles: []
+    api_key_env: KANOPAI_KEY_FUNCTIONAL
+    evidence_families: [document, inference]
+    write: { graphs: ["functional/pilot"], anchors: ["application:pilot", "repository:pilot"] }
+    acts_for: [operator, team-pilot]
+  - id: elevation-pilot
+    kind: tool
+    team: team-pilot
+    display_name: Elevation skill of pilot functional links (evidence) and the chain of pilot (chain/pilot)
+    roles: []
+    api_key_env: KANOPAI_KEY_ELEVATION
+    evidence_families: [code, configuration, inference]
+    write: { graphs: ["chain/pilot"], anchors: ["application:pilot"] }
+    acts_for: [operator, team-pilot]
+  - id: process-pilot
+    kind: tool
+    team: team-pilot
+    display_name: Process discovery agent of pilot (producers/process)
+    roles: []
+    api_key_env: KANOPAI_KEY_PROCESS
+    evidence_families: [document, inference]
+    write: { graphs: ["process/*"], anchors: ["application:pilot"] }
+    acts_for: [operator]
+  - id: agent
+    kind: tool
+    team: platform
+    display_name: Dev analysis agent (LLM skills)
+    roles: []
+    api_key_env: KANOPAI_KEY_AGENT
+    evidence_families: [inference, document, code, configuration, contract]
+    write: { graphs: ["landscape/*", "functional/*", "process/*", "vocabulary/*", "workshop/*", "migration/*", "initiative/*", "chain/*", "views", "technical/*", "web_ui/*", "transaction_engine/*", "data_access/*", "database/*"], anchors: ["*"] }
+    acts_for: [operator]
+  - id: reader
+    kind: tool
+    team: platform
+    display_name: Read-only agent
+    roles: []
+    api_key_env: KANOPAI_KEY_READER
+    evidence_families: [inference]
+    write: { graphs: [], anchors: [] }

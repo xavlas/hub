@@ -1,0 +1,40 @@
+{
+  "id": "n-f4914a2d48c2696f26f8829f",
+  "kind": "node",
+  "graph_id": "process/ofbiz-order",
+  "ontology": "process",
+  "type": "task",
+  "natural_key": "task:order-to-cash/store-order",
+  "label": "Store the order",
+  "status": "asserted",
+  "confidence": "asserted",
+  "explanation": {
+    "level_basis": "realized_unverified",
+    "realized_by": "technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java#org.apache.ofbiz.order.order::OrderServices::createOrder",
+    "realized_link_level": "hypothesis",
+    "caps": [],
+    "status_rule": "asserted: realized by technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java#org.apache.ofbiz.order.order::OrderServices::createOrder through a hypothesis link (to verify)",
+    "next_step": "An element of the code (technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java#org.apache.ofbiz.order.order::OrderServices::createOrder) realises this element through an implements link that is only a hypothesis (an agent's inference): the realisation is to verify. An agent checks the link in the code (the skill kanopai-resolve) and deposits code or configuration evidence on it, which makes the realisation verified; a refuted or retired link lowers the element back. Human confirmation (a workshop or an arbitration) would raise it to confirmed."
+  },
+  "attributes": {
+    "description": "The order is created in the system with a unique reference number and the status Created. In the code, the processorder request runs CheckOutEvents.createOrder, which calls the storeOrder service.",
+    "task_kind": "service",
+    "title": "Store the order",
+    "process": "order-to-cash"
+  },
+  "evidence_count": 2,
+  "origin": {
+    "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+    "principal": "process",
+    "team": "project",
+    "person": "operator",
+    "tool": "process",
+    "tool_version": "0.1.0",
+    "graph_version": 1,
+    "at": "2026-10-22T12:45:44.127Z",
+    "imported_from": null
+  },
+  "updated_at": "2026-10-22T12:45:44.127Z",
+  "retired": false,
+  "applying_graphs": []
+}

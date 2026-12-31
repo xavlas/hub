@@ -1,0 +1,1669 @@
+{
+  "ontologies": [
+    {
+      "name": "data_access",
+      "version": "1.0.0",
+      "ref": "data_access@1.0.0",
+      "status": "deprecated",
+      "description": "",
+      "audience": ["technical"],
+      "node_types": [
+        {
+          "name": "unindexed_file",
+          "description": "",
+          "natural_key": {
+            "template": "file:{path}",
+            "example": "file:Libraries/LibAcctDll/Acctdll/PCcrn.pc"
+          }
+        },
+        {
+          "name": "unresolved_object",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved:{NAME}",
+            "example": "unresolved:BRANCH.BRANCH_AMOUNT_LIMIT_URG"
+          }
+        },
+        {
+          "name": "unresolved_anchor",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved_anchor:{anchor_type}:{slug}",
+            "example": "unresolved_anchor:application:billing"
+          }
+        }
+      ],
+      "link_types": [
+        {
+          "name": "embedded_sql",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "header_constant",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "row_mapping",
+          "class": "depends_on",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "data_access",
+      "version": "1.1.0",
+      "ref": "data_access@1.1.0",
+      "status": "published",
+      "description": "",
+      "audience": ["technical"],
+      "node_types": [
+        {
+          "name": "unindexed_file",
+          "description": "",
+          "natural_key": {
+            "template": "file:{path}",
+            "example": "file:Libraries/LibAcctDll/Acctdll/PCcrn.pc"
+          }
+        },
+        {
+          "name": "unresolved_object",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved:{NAME}",
+            "example": "unresolved:BRANCH.BRANCH_AMOUNT_LIMIT_URG"
+          }
+        },
+        {
+          "name": "unresolved_anchor",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved_anchor:{anchor_type}:{slug}",
+            "example": "unresolved_anchor:application:billing"
+          }
+        }
+      ],
+      "link_types": [
+        {
+          "name": "embedded_sql",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "header_constant",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "row_mapping",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "declares",
+          "class": "depends_on",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "data_access",
+      "version": "1.2.0",
+      "ref": "data_access@1.2.0",
+      "status": "published",
+      "description": "",
+      "audience": ["technical"],
+      "node_types": [
+        {
+          "name": "unindexed_file",
+          "description": "",
+          "natural_key": {
+            "template": "file:{path}",
+            "example": "file:Libraries/LibAcctDll/Acctdll/PCcrn.pc"
+          }
+        },
+        {
+          "name": "unresolved_object",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved:{NAME}",
+            "example": "unresolved:BRANCH.BRANCH_AMOUNT_LIMIT_URG"
+          }
+        },
+        {
+          "name": "descriptor",
+          "description": "",
+          "natural_key": {
+            "template": "file:{path}",
+            "example": "file:JSON/Allowance.json"
+          }
+        },
+        {
+          "name": "unresolved_anchor",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved_anchor:{anchor_type}:{slug}",
+            "example": "unresolved_anchor:application:billing"
+          }
+        }
+      ],
+      "link_types": [
+        {
+          "name": "embedded_sql",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "header_constant",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "row_mapping",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "declares",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "descriptor_binding",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "descriptor_declares",
+          "class": "concerns",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "data_access",
+      "version": "1.3.0",
+      "ref": "data_access@1.3.0",
+      "status": "published",
+      "description": "",
+      "audience": ["technical"],
+      "node_types": [
+        {
+          "name": "unindexed_file",
+          "description": "",
+          "natural_key": {
+            "template": "file:{path}",
+            "example": "file:Libraries/LibAcctDll/Acctdll/PCcrn.pc"
+          }
+        },
+        {
+          "name": "unresolved_object",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved:{NAME}",
+            "example": "unresolved:BRANCH.BRANCH_AMOUNT_LIMIT_URG"
+          }
+        },
+        {
+          "name": "descriptor",
+          "description": "",
+          "natural_key": {
+            "template": "file:{path}",
+            "example": "file:JSON/Allowance.json"
+          }
+        },
+        {
+          "name": "unresolved_anchor",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved_anchor:{anchor_type}:{slug}",
+            "example": "unresolved_anchor:application:billing"
+          }
+        }
+      ],
+      "link_types": [
+        {
+          "name": "embedded_sql",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "header_constant",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "row_mapping",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "declares",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "descriptor_binding",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "descriptor_declares",
+          "class": "concerns",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "database",
+      "version": "1.0.0",
+      "ref": "database@1.0.0",
+      "status": "published",
+      "description": "",
+      "audience": ["technical"],
+      "node_types": [
+        {
+          "name": "schema",
+          "description": "",
+          "natural_key": {
+            "template": "schema:{NAME}",
+            "example": "schema:PILDBA"
+          }
+        },
+        {
+          "name": "table",
+          "description": "",
+          "natural_key": {
+            "template": "table:{NAME}",
+            "example": "table:CNTRY"
+          }
+        },
+        {
+          "name": "column",
+          "description": "",
+          "natural_key": {
+            "template": "column:{TABLE}.{COLUMN}",
+            "example": "column:CNTRY.CNTRY_FLAG_SEPA"
+          }
+        },
+        {
+          "name": "view",
+          "description": "",
+          "natural_key": {
+            "template": "view:{NAME}",
+            "example": "view:VTITU_ADDR"
+          }
+        },
+        {
+          "name": "materialized_view",
+          "description": "",
+          "natural_key": {
+            "template": "materialized_view:{NAME}",
+            "example": "materialized_view:MV_DEP"
+          }
+        },
+        {
+          "name": "sequence",
+          "description": "",
+          "natural_key": {
+            "template": "sequence:{NAME}",
+            "example": "sequence:SGR"
+          }
+        },
+        {
+          "name": "synonym",
+          "description": "",
+          "natural_key": {
+            "template": "synonym:[PUBLIC.]{NAME}",
+            "example": "synonym:PUBLIC.ALLOW"
+          }
+        },
+        {
+          "name": "index",
+          "description": "",
+          "natural_key": {
+            "template": "index:{NAME}",
+            "example": "index:PK_ALLOW"
+          }
+        },
+        {
+          "name": "object_type",
+          "description": "",
+          "natural_key": {
+            "template": "object_type:{NAME}",
+            "example": "object_type:ADDRESS_SPLIT"
+          }
+        },
+        {
+          "name": "trigger",
+          "description": "",
+          "natural_key": {
+            "template": "trigger:{NAME}",
+            "example": "trigger:PAYT_MOD_BRANCH"
+          }
+        },
+        {
+          "name": "procedure",
+          "description": "",
+          "natural_key": {
+            "template": "procedure:[{PACKAGE}.]{NAME}[~{n}]",
+            "example": "procedure:ARCHIVERESTORETAX.ARCHIVE_TAX"
+          }
+        },
+        {
+          "name": "function",
+          "description": "",
+          "natural_key": {
+            "template": "function:[{PACKAGE}.]{NAME}[~{n}]",
+            "example": "function:ISSECTORVALID"
+          }
+        },
+        {
+          "name": "package",
+          "description": "",
+          "natural_key": {
+            "template": "package:{NAME}",
+            "example": "package:ARCHIVERESTORETAX"
+          }
+        },
+        {
+          "name": "package_body",
+          "description": "",
+          "natural_key": {
+            "template": "package_body:{NAME}",
+            "example": "package_body:ARCHIVERESTORETAX"
+          }
+        },
+        {
+          "name": "scheduler_job",
+          "description": "",
+          "natural_key": {
+            "template": "scheduler_job:{NAME}",
+            "example": "scheduler_job:UPD_MGR_ID"
+          }
+        },
+        {
+          "name": "sql_file",
+          "description": "",
+          "natural_key": {
+            "template": "file:{path}",
+            "example": "file:Bases/Dev/Tables/CNTRY.tab"
+          }
+        },
+        {
+          "name": "undefined_object",
+          "description": "",
+          "natural_key": {
+            "template": "undefined:{NAME}",
+            "example": "undefined:VPAYT2SEC"
+          }
+        },
+        {
+          "name": "unresolved_anchor",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved_anchor:{anchor_type}:{slug}",
+            "example": "unresolved_anchor:application:billing"
+          }
+        }
+      ],
+      "link_types": [
+        {
+          "name": "contains",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "defines",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "implements_package",
+          "class": "implements",
+          "description": ""
+        },
+        {
+          "name": "indexes",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "indexes_column",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "trigger_on",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "column_references",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "synonym_for",
+          "class": "denotes",
+          "description": ""
+        },
+        {
+          "name": "references",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "touches",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "includes",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "derived_column",
+          "class": "derives_from",
+          "description": ""
+        },
+        {
+          "name": "variant_of",
+          "class": "derives_from",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "database",
+      "version": "1.1.0",
+      "ref": "database@1.1.0",
+      "status": "published",
+      "description": "",
+      "audience": ["technical"],
+      "node_types": [
+        {
+          "name": "schema",
+          "description": "",
+          "natural_key": {
+            "template": "schema:{NAME}",
+            "example": "schema:PILDBA"
+          }
+        },
+        {
+          "name": "table",
+          "description": "",
+          "natural_key": {
+            "template": "table:{NAME}",
+            "example": "table:CNTRY"
+          }
+        },
+        {
+          "name": "column",
+          "description": "",
+          "natural_key": {
+            "template": "column:{TABLE}.{COLUMN}",
+            "example": "column:CNTRY.CNTRY_FLAG_SEPA"
+          }
+        },
+        {
+          "name": "view",
+          "description": "",
+          "natural_key": {
+            "template": "view:{NAME}",
+            "example": "view:VTITU_ADDR"
+          }
+        },
+        {
+          "name": "materialized_view",
+          "description": "",
+          "natural_key": {
+            "template": "materialized_view:{NAME}",
+            "example": "materialized_view:MV_DEP"
+          }
+        },
+        {
+          "name": "sequence",
+          "description": "",
+          "natural_key": {
+            "template": "sequence:{NAME}",
+            "example": "sequence:SGR"
+          }
+        },
+        {
+          "name": "synonym",
+          "description": "",
+          "natural_key": {
+            "template": "synonym:[PUBLIC.]{NAME}",
+            "example": "synonym:PUBLIC.ALLOW"
+          }
+        },
+        {
+          "name": "index",
+          "description": "",
+          "natural_key": {
+            "template": "index:{NAME}",
+            "example": "index:PK_ALLOW"
+          }
+        },
+        {
+          "name": "object_type",
+          "description": "",
+          "natural_key": {
+            "template": "object_type:{NAME}",
+            "example": "object_type:ADDRESS_SPLIT"
+          }
+        },
+        {
+          "name": "trigger",
+          "description": "",
+          "natural_key": {
+            "template": "trigger:{NAME}",
+            "example": "trigger:PAYT_MOD_BRANCH"
+          }
+        },
+        {
+          "name": "procedure",
+          "description": "",
+          "natural_key": {
+            "template": "procedure:[{PACKAGE}.]{NAME}[~{n}]",
+            "example": "procedure:ARCHIVERESTORETAX.ARCHIVE_TAX"
+          }
+        },
+        {
+          "name": "function",
+          "description": "",
+          "natural_key": {
+            "template": "function:[{PACKAGE}.]{NAME}[~{n}]",
+            "example": "function:ISSECTORVALID"
+          }
+        },
+        {
+          "name": "package",
+          "description": "",
+          "natural_key": {
+            "template": "package:{NAME}",
+            "example": "package:ARCHIVERESTORETAX"
+          }
+        },
+        {
+          "name": "package_body",
+          "description": "",
+          "natural_key": {
+            "template": "package_body:{NAME}",
+            "example": "package_body:ARCHIVERESTORETAX"
+          }
+        },
+        {
+          "name": "scheduler_job",
+          "description": "",
+          "natural_key": {
+            "template": "scheduler_job:{NAME}",
+            "example": "scheduler_job:UPD_MGR_ID"
+          }
+        },
+        {
+          "name": "sql_file",
+          "description": "",
+          "natural_key": {
+            "template": "file:{path}",
+            "example": "file:Bases/Dev/Tables/CNTRY.tab"
+          }
+        },
+        {
+          "name": "undefined_object",
+          "description": "",
+          "natural_key": {
+            "template": "undefined:{NAME}",
+            "example": "undefined:VPAYT2SEC"
+          }
+        },
+        {
+          "name": "unresolved_anchor",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved_anchor:{anchor_type}:{slug}",
+            "example": "unresolved_anchor:application:billing"
+          }
+        }
+      ],
+      "link_types": [
+        {
+          "name": "contains",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "defines",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "implements_package",
+          "class": "implements",
+          "description": ""
+        },
+        {
+          "name": "indexes",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "indexes_column",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "trigger_on",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "column_references",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "synonym_for",
+          "class": "denotes",
+          "description": ""
+        },
+        {
+          "name": "references",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "touches",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "includes",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "derived_column",
+          "class": "derives_from",
+          "description": ""
+        },
+        {
+          "name": "variant_of",
+          "class": "derives_from",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "process",
+      "version": "1.0.0",
+      "ref": "process@1.0.0",
+      "status": "published",
+      "description": "",
+      "audience": ["business"],
+      "node_types": [
+        {
+          "name": "process",
+          "description": "",
+          "natural_key": {
+            "template": "process:{process}",
+            "example": "process:settlement-stock-order"
+          }
+        },
+        {
+          "name": "lane",
+          "description": "",
+          "natural_key": {
+            "template": "lane:{process}/{lane}",
+            "example": "lane:settlement-stock-order/back-office"
+          }
+        },
+        {
+          "name": "task",
+          "description": "",
+          "natural_key": {
+            "template": "task:{process}/{task}",
+            "example": "task:settlement-stock-order/book-settlement"
+          }
+        },
+        {
+          "name": "event",
+          "description": "",
+          "natural_key": {
+            "template": "event:{process}/{event}",
+            "example": "event:settlement-stock-order/execution-notice-received"
+          }
+        },
+        {
+          "name": "gateway",
+          "description": "",
+          "natural_key": {
+            "template": "gateway:{process}/{gateway}",
+            "example": "gateway:settlement-stock-order/order-executed"
+          }
+        },
+        {
+          "name": "data_object",
+          "description": "",
+          "natural_key": {
+            "template": "data_object:{process}/{data_object}",
+            "example": "data_object:settlement-stock-order/execution-notice"
+          }
+        },
+        {
+          "name": "unresolved_reference",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved:{expected_kind}:{name}",
+            "example": "unresolved:executable:XSord03"
+          }
+        },
+        {
+          "name": "unresolved_anchor",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved_anchor:{anchor_type}:{slug}",
+            "example": "unresolved_anchor:application:billing"
+          }
+        }
+      ],
+      "link_types": [
+        {
+          "name": "process_contains",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "lane_member",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "starts_with",
+          "class": "precedes",
+          "description": ""
+        },
+        {
+          "name": "ends",
+          "class": "precedes",
+          "description": ""
+        },
+        {
+          "name": "sequence_flow",
+          "class": "precedes",
+          "description": ""
+        },
+        {
+          "name": "message_flow",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "uses_data",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "realizes",
+          "class": "implements",
+          "description": ""
+        },
+        {
+          "name": "implemented_by",
+          "class": "implements",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "process",
+      "version": "1.1.0",
+      "ref": "process@1.1.0",
+      "status": "published",
+      "description": "",
+      "audience": ["business"],
+      "node_types": [
+        {
+          "name": "process",
+          "description": "",
+          "natural_key": {
+            "template": "process:{process}",
+            "example": "process:settlement-stock-order"
+          }
+        },
+        {
+          "name": "lane",
+          "description": "",
+          "natural_key": {
+            "template": "lane:{process}/{lane}",
+            "example": "lane:settlement-stock-order/back-office"
+          }
+        },
+        {
+          "name": "task",
+          "description": "",
+          "natural_key": {
+            "template": "task:{process}/{task}",
+            "example": "task:settlement-stock-order/book-settlement"
+          }
+        },
+        {
+          "name": "event",
+          "description": "",
+          "natural_key": {
+            "template": "event:{process}/{event}",
+            "example": "event:settlement-stock-order/execution-notice-received"
+          }
+        },
+        {
+          "name": "gateway",
+          "description": "",
+          "natural_key": {
+            "template": "gateway:{process}/{gateway}",
+            "example": "gateway:settlement-stock-order/order-executed"
+          }
+        },
+        {
+          "name": "data_object",
+          "description": "",
+          "natural_key": {
+            "template": "data_object:{process}/{data_object}",
+            "example": "data_object:settlement-stock-order/execution-notice"
+          }
+        },
+        {
+          "name": "unresolved_reference",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved:{expected_kind}:{name}",
+            "example": "unresolved:executable:XSord03"
+          }
+        },
+        {
+          "name": "unresolved_anchor",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved_anchor:{anchor_type}:{slug}",
+            "example": "unresolved_anchor:application:billing"
+          }
+        }
+      ],
+      "link_types": [
+        {
+          "name": "process_contains",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "lane_member",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "starts_with",
+          "class": "precedes",
+          "description": ""
+        },
+        {
+          "name": "ends",
+          "class": "precedes",
+          "description": ""
+        },
+        {
+          "name": "sequence_flow",
+          "class": "precedes",
+          "description": ""
+        },
+        {
+          "name": "message_flow",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "uses_data",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "realizes",
+          "class": "implements",
+          "description": ""
+        },
+        {
+          "name": "implemented_by",
+          "class": "implements",
+          "description": ""
+        },
+        {
+          "name": "ui_realizes",
+          "class": "implements",
+          "description": ""
+        },
+        {
+          "name": "engine_realizes",
+          "class": "implements",
+          "description": ""
+        },
+        {
+          "name": "derives_from",
+          "class": "derives_from",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "technical",
+      "version": "1.0.0",
+      "ref": "technical@1.0.0",
+      "status": "published",
+      "description": "",
+      "audience": ["technical"],
+      "node_types": [
+        {
+          "name": "file",
+          "description": "",
+          "natural_key": {
+            "template": "file:{path}",
+            "example": "file:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp"
+          }
+        },
+        {
+          "name": "module",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "class",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "struct",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "interface",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "trait",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "protocol",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "function",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "method",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "property",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "field",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "variable",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "constant",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "enum",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "enum_member",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "type_alias",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "namespace",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "parameter",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "import",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "export",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "route",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "component",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "union",
+          "description": "",
+          "natural_key": {
+            "template": "{kind}:{file_path}#{qualified_name}[~{n}]",
+            "example": "method:Libraries/LibTaxDll/Taxdll/CTaxRate.cpp#CTaxRate::Read"
+          }
+        },
+        {
+          "name": "unresolved_reference",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved:{reference_name}",
+            "example": "unresolved:strcmp"
+          }
+        },
+        {
+          "name": "unresolved_anchor",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved_anchor:{anchor_type}:{slug}",
+            "example": "unresolved_anchor:application:billing"
+          }
+        }
+      ],
+      "link_types": [
+        {
+          "name": "contains",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "calls",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "imports",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "exports",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "extends",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "implements",
+          "class": "implements",
+          "description": ""
+        },
+        {
+          "name": "references",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "type_of",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "returns",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "instantiates",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "overrides",
+          "class": "implements",
+          "description": ""
+        },
+        {
+          "name": "decorates",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "navigates",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "unresolved_calls",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "unresolved_imports",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "unresolved_exports",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "unresolved_extends",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "unresolved_implements",
+          "class": "implements",
+          "description": ""
+        },
+        {
+          "name": "unresolved_references",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "unresolved_type_of",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "unresolved_returns",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "unresolved_instantiates",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "unresolved_overrides",
+          "class": "implements",
+          "description": ""
+        },
+        {
+          "name": "unresolved_decorates",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "unresolved_navigates",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "unresolved_function_ref",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "unresolved_contains",
+          "class": "contains",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "transaction_engine",
+      "version": "1.0.0",
+      "ref": "transaction_engine@1.0.0",
+      "status": "published",
+      "description": "",
+      "audience": ["technical", "business"],
+      "node_types": [
+        {
+          "name": "transaction",
+          "description": "",
+          "natural_key": {
+            "template": "transaction:{bean id}",
+            "example": "transaction:createOrderTransaction"
+          }
+        },
+        {
+          "name": "step",
+          "description": "",
+          "natural_key": {
+            "template": "step:{bean id | owner id/class name[~n]}",
+            "example": "step:validateOrderStep"
+          }
+        },
+        {
+          "name": "check",
+          "description": "",
+          "natural_key": {
+            "template": "check:{bean id | owner id/class name[~n]}",
+            "example": "check:validateOrderStep/AmountPositiveCheck"
+          }
+        },
+        {
+          "name": "action",
+          "description": "",
+          "natural_key": {
+            "template": "action:{bean id | owner id/class name[~n]}",
+            "example": "action:saveOrderAction"
+          }
+        },
+        {
+          "name": "unresolved_reference",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved:{expected_kind}:{name}",
+            "example": "unresolved:bean:auditStep"
+          }
+        },
+        {
+          "name": "unresolved_anchor",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved_anchor:{anchor_type}:{slug}",
+            "example": "unresolved_anchor:application:billing"
+          }
+        }
+      ],
+      "link_types": [
+        {
+          "name": "has_step",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "next_step",
+          "class": "precedes",
+          "description": ""
+        },
+        {
+          "name": "has_check",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "has_action",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "code_implements",
+          "class": "implements",
+          "description": ""
+        },
+        {
+          "name": "uses_code",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "runs_transaction",
+          "class": "depends_on",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "web_ui",
+      "version": "1.0.0",
+      "ref": "web_ui@1.0.0",
+      "status": "published",
+      "description": "",
+      "audience": ["technical"],
+      "node_types": [
+        {
+          "name": "template",
+          "description": "",
+          "natural_key": {
+            "template": "template:{path}",
+            "example": "template:src/main/webapp/WEB-INF/jsp/order/list.jsp"
+          }
+        },
+        {
+          "name": "entry_point",
+          "description": "",
+          "natural_key": {
+            "template": "entry_point:{http_method}:{url}[?{parameter}={value}]",
+            "example": "entry_point:ANY:/order.do?task=save"
+          }
+        },
+        {
+          "name": "unresolved_reference",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved:{expected_kind}:{name}",
+            "example": "unresolved:url:${ctx}/order/${action}.do"
+          }
+        },
+        {
+          "name": "unresolved_anchor",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved_anchor:{anchor_type}:{slug}",
+            "example": "unresolved_anchor:application:billing"
+          }
+        }
+      ],
+      "link_types": [
+        {
+          "name": "includes",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "navigates",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "submits_to",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "calls_ajax",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "calls_code",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "renders",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "dispatches",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "code_implements",
+          "class": "implements",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "web_ui",
+      "version": "1.1.0",
+      "ref": "web_ui@1.1.0",
+      "status": "published",
+      "description": "",
+      "audience": ["technical"],
+      "node_types": [
+        {
+          "name": "template",
+          "description": "",
+          "natural_key": {
+            "template": "template:{path}",
+            "example": "template:src/main/webapp/WEB-INF/jsp/order/list.jsp"
+          }
+        },
+        {
+          "name": "entry_point",
+          "description": "",
+          "natural_key": {
+            "template": "entry_point:{http_method}:{url}[?{parameter}={value}]",
+            "example": "entry_point:ANY:/order.do?task=save"
+          }
+        },
+        {
+          "name": "unresolved_reference",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved:{expected_kind}:{name}",
+            "example": "unresolved:url:${ctx}/order/${action}.do"
+          }
+        },
+        {
+          "name": "unresolved_anchor",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved_anchor:{anchor_type}:{slug}",
+            "example": "unresolved_anchor:application:billing"
+          }
+        }
+      ],
+      "link_types": [
+        {
+          "name": "includes",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "navigates",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "submits_to",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "calls_ajax",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "calls_code",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "renders",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "dispatches",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "code_implements",
+          "class": "implements",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "web_ui",
+      "version": "1.2.0",
+      "ref": "web_ui@1.2.0",
+      "status": "published",
+      "description": "",
+      "audience": ["technical"],
+      "node_types": [
+        {
+          "name": "template",
+          "description": "",
+          "natural_key": {
+            "template": "template:{path}[#{widget_name}]",
+            "example": "template:src/main/webapp/WEB-INF/jsp/order/list.jsp"
+          }
+        },
+        {
+          "name": "entry_point",
+          "description": "",
+          "natural_key": {
+            "template": "entry_point:{http_method}:{url}[?{parameter}={value}]",
+            "example": "entry_point:ANY:/order.do?task=save"
+          }
+        },
+        {
+          "name": "unresolved_reference",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved:{expected_kind}:{name}",
+            "example": "unresolved:url:${ctx}/order/${action}.do"
+          }
+        },
+        {
+          "name": "unresolved_anchor",
+          "description": "",
+          "natural_key": {
+            "template": "unresolved_anchor:{anchor_type}:{slug}",
+            "example": "unresolved_anchor:application:billing"
+          }
+        }
+      ],
+      "link_types": [
+        {
+          "name": "includes",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "navigates",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "submits_to",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "calls_ajax",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "calls_code",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "renders",
+          "class": "depends_on",
+          "description": ""
+        },
+        {
+          "name": "dispatches",
+          "class": "contains",
+          "description": ""
+        },
+        {
+          "name": "code_implements",
+          "class": "implements",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "relation_classes": [
+    "contains",
+    "precedes",
+    "depends_on",
+    "implements",
+    "concerns",
+    "decides",
+    "contradicts",
+    "same_as",
+    "derives_from",
+    "denotes"
+  ],
+  "evidence_families": ["code", "configuration", "contract", "document", "human", "inference", "tool"],
+  "anchor_types": ["application", "repository", "external_system", "project", "workshop", "team"],
+  "statuses": ["gap", "refuted", "contradiction", "to_confirm", "asserted", "hypothesis"],
+  "confidence_levels": ["hypothesis", "asserted", "confirmed"],
+  "audiences": ["business", "technical", "governance"]
+}

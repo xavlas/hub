@@ -1,0 +1,345 @@
+# KanopAI ontology proposal: data_access 1.3.0 (docs/FIELD-BRIEF.md, decisions 2 and 3), a minor version of
+# data_access@1.2.0. Grammar: docs/DESIGN.md section 3.1. Draft for the field chantier: the governance path sends it to
+# propose with enriches "data_access", then publishes it as catalog/data_access/1.3.0.yaml with "proposal: <proposal
+# key>" added; until then catalog/data_access/1.3.0.yaml is a copy of this draft (docs/proposals/README.md, "Proposal
+# 10: data_access 1.3.0").
+#
+# What 1.3.0 adds to 1.2.0 for the Java profile of the code scanner (producers/data-access, PROFILE=java), every other
+# type being unchanged:
+# - descriptor also holds a Hibernate mapping file (.hbm.xml): the classes it maps to tables and their properties to
+#   columns, a configuration file the technical indexer does not read, like the JSON descriptors. Its key pattern
+#   accepts .hbm.xml, a format attribute says which kind of file it is, and bindings (the Pro*C bindings of a JSON
+#   descriptor) is no longer required;
+# - row_mapping gains the mechanism hibernate_mapping (a class element to its table, a property or id to its column);
+# - embedded_sql gains the host hibernate (SQL passed to a Hibernate session: createSQLQuery, createNativeQuery). A
+#   stored-procedure call ({call PKG.PROC(?)} of a JDBC CallableStatement) was already an embedded_sql link of
+#   operation call to the routine.
+# A graph of 1.2.0 migrates by a replace submission of 1.3.0 (the scanner's run, reviewed: ontology_version_change).
+# The pilot profile of the scanner and producers/descriptors keep writing 1.2.0 until they move together.
+#
+# The text below is the header of 1.2.0, kept as the record of what 1.2.0 added.
+#
+# Version 1.2.0 extends 1.1.0 (every 1.1.0 type is unchanged) with the JSON
+# descriptors of the pilot data layer (codebasetest/JSON/<Objet>.json, read by producers/descriptors), decided by
+# the product owner on 2026-10-15 after the Pro*C bridge (docs/measurements/proc-bridge.md sections 5.4 and 5.5):
+# - node type descriptor: one descriptor file, which maps the operations of the DB class of one object (SelectCle,
+#   Fetch, Insert, ...) to the Pro*C functions that implement them ("pcFonction");
+# - link type descriptor_binding (depends_on): from the technical node of the DB class operation to the technical
+#   function node of the Pro*C function, so that a depends_on traversal from an executable reaches the embedded_sql
+#   links of the Pro*C functions through the data layer;
+# - link type descriptor_declares (concerns): from the descriptor to the technical node that a binding starts from,
+#   so that a binding is traced to the descriptor that declares it (the binding also names it in its descriptor
+#   attribute).
+# A graph of 1.1.0 migrates by a replace submission of 1.2.0 (the data-access scanner's run, reviewed:
+# ontology_version_change); the descriptor reader then writes its types as a delta.
+#
+# Why a graph of its own: the links go from technical nodes to database nodes, and VISION 4.3 puts a cross-graph
+# link in the graph of the producer that found it. That producer is a code scanner, distinct from CodeGraph (which
+# replaces technical/<app>) and from the DDL reader (which replaces database/<app>). In this graph the links survive
+# a replace of either graph: the kernel classifies them intact, derived or orphaned (DESIGN 4.7), and the scanner
+# re-runs with replace_scope "graph" on its own rhythm.
+#
+# Evidence rules (the producer deposits evidence, the kernel derives the level; VISION 6.2, 6.3):
+# - A link whose source is a technical node carries inline code evidence that targets that node, {element: {key,
+#   graph: "technical/<app>"}}, with citation "path:line" of the statement. It resolves while the node exists: level
+#   asserted. When a re-index removes or renames the node, the evidence stops resolving and the link is orphaned or
+#   derived; the scanner's next run re-targets it.
+# - A link whose source is an unindexed_file (Pro*C .pc files: CodeGraph 1.6 indexes none of the 357 pilot .pc
+#   files that hold EXEC SQL) carries the scanner's shared tool evidence, {family: tool, target: {uri:
+#   "kanopai-scan:<run id>?rev=<commit>"}}: a deterministic reader of a format the technical indexer does not cover,
+#   the regime of VISION 6.3 for tools. Level asserted, counted apart in the measurements. Other producers (the
+#   elevation skill) may cite an unindexed_file as code evidence: it resolves, the file being read.
+# - A declares link from a header's technical file node to an unindexed_file carries code evidence on the header
+#   (the prototypes are read in it): level asserted.
+# - The target side is resolved by name against the database graph (find_elements, by key). An exact match of an
+#   explicit name (a table in FROM or INTO, TABLE.COLUMN, an @Table or @Column name, a constant or enum member name
+#   equal to a column name of the table its header or enum names) is part of the code reading: same family as above.
+#   A match that needed a guess (case folding of a JPA default name, a column attributed to one of several joined
+#   tables, a constant name that matches a column of another table than its header's, a FROM fragment in a string
+#   that is not a parsable statement) is family inference instead: level hypothesis.
+# - A name that matches nothing in the database graph is an unresolved_object gap with the name kept, and the link to
+#   it is declared a gap of reason unresolved_target (external_dependency for an owner-qualified or remote name).
+#   A link to a database node that is itself a gap (a column the DDL corpus names but does not define) is not
+#   declared a gap: the code shows the object is used; the constraint access_targets_resolved_or_gap counts it.
+# - A descriptor_binding, a descriptor_declares and a descriptor node carry the descriptor reader's shared tool
+#   evidence, {family: tool, target: {uri: "kanopai-descriptors:<run id>?rev=<commit>"}}: a deterministic reading of a
+#   configuration file the technical indexer does not read (CodeGraph 1.6 indexes no JSON), the regime of VISION 6.3
+#   for tools. Level asserted. A binding records what the descriptor declares; it does not say that the C++ code calls
+#   the Pro*C function (in pilot the PlDBClass template builds its own SQL through IPlStatement).
+# - A pcFonction that names no function of the technical graph is an unresolved_object gap with the name kept, and
+#   the binding to it is declared a gap of reason unresolved_target; a binding whose DB class has no node in the
+#   technical graph starts from the descriptor itself and is declared a gap of reason missing_source.
+# - The scanner is a tool principal with families [code, tool, inference]; it never deposits document or human.
+kanopai_ontology: 1
+ontology: data_access
+version: 1.3.0
+status: published
+proposal: "proposal:20261019T125549Z-7a186ff4b709c099"
+description: >
+  How the code of one application and one repository reaches its database schema: links from technical nodes
+  (methods, functions, files, enums, structures, Java classes and fields) to database nodes (tables, views, columns,
+  sequences, routines), found by a code scanner in embedded SQL, in header constants and in row-mapping structures.
+  Most links have no endpoint in this graph; its own nodes are the Pro*C files the technical indexer does not cover
+  (unindexed_file, a declared gap of the technical coverage that still carries its links) and the names that match
+  nothing in the database graph (unresolved_object). Replaced as a whole on every scan (replace_scope "graph"); a
+  replace of the technical or database graph never retires these links, it classifies them intact, derived or
+  orphaned. Default link keys ("<type>(<graph>::<source key>-><graph>::<target key>)") are used, so one link holds
+  every occurrence of one source naming one target. A link from a technical node carries code evidence on that node
+  (asserted while it resolves); a link from an unindexed_file carries the scanner's tool evidence (asserted); a target
+  matched by a guess rather than an explicit name carries inference (hypothesis). Traversal: from an executable,
+  depends_on through the technical graph to the method, enum member or file, then one depends_on link of this graph
+  to the table or column; Pro*C statements are reached from the header that declares their functions (declares, a
+  depends_on link from the header's file node to the unindexed_file), then embedded_sql. Since 1.2.0 the graph also
+  holds the JSON descriptors of the data layer (descriptor nodes, written as a delta by the descriptor reader after
+  each scan): a descriptor_binding goes from the technical node of a DB class operation (the method DB<Objet>::<nom>
+  when the class defines it, else the class node, else the header file that declares the class) to the Pro*C function
+  the descriptor names, so a traversal goes executable -> DB class -> Pro*C function (descriptor_binding) -> table or
+  column (embedded_sql). Since 1.3.0 (the Java profile of the scanner): a Hibernate mapping file (.hbm.xml) is a
+  descriptor too (format hibernate_mapping), written by the scanner's own replace; it declares (descriptor_declares)
+  the classes it maps, and each class and property is linked to its table and column by row_mapping of mechanism
+  hibernate_mapping, citing the scanner's tool evidence (a deterministic reading of a configuration file); SQL passed
+  to a Hibernate session is embedded_sql of host hibernate, and a stored-procedure call is embedded_sql of operation
+  call to the routine.
+
+graph:
+  scope_anchor_types: [application, repository]
+  cardinality: one_per_scope
+  id_pattern: "data_access/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+# Holders for YAML merge keys; top-level keys starting with "x-" are ignored by the loader.
+x-occurrence-attributes: &occurrence_attributes
+  occurrences: { type: integer, required: true, volatile: true, description: "Occurrences merged into this link." }
+  first_line:  { type: integer, volatile: true, description: "First occurrence line in the source file (citation)." }
+  sites:       { type: "string[]", volatile: true, description: "Up to 8 occurrences 'path:line' (citations)." }
+
+x-access-link: &access_link
+  class: depends_on
+  gap: allowed
+  locator: [first_line, sites]
+
+node_types:
+  unindexed_file:
+    description: >
+      A source file that accesses the database and has no node in the technical graph, because the technical
+      indexer does not read its format (pilot: Pro*C .pc files with CodeGraph 1.6). Always a gap of reason
+      unsupported_format: the gap list is the list of files whose access is known only to this scanner. Its key is
+      the one a technical file node would have, so that a future index can take over.
+    natural_key: { template: "file:{path}", example: "file:Libraries/LibAcctDll/Acctdll/PCcrn.pc", pattern: '^file:[^/].*$' }
+    anchor: inherit
+    gap: always
+    label_attribute: path
+    resolves_evidence: [code]
+    form: []
+    fallback_keys:
+      - [content_hash]
+    locator: [path]
+    attributes:
+      path:         { type: string, required: true, description: "Path relative to the repository root." }
+      language:     { type: string, required: true, description: "pro*c, ... as the scanner classifies it." }
+      encoding:     { type: enum, values: [utf-8, iso-8859-1] }
+      content_hash: { type: string, required: true, volatile: true, description: "sha256 of the bytes." }
+      functions:    { type: "string[]", description: "Functions the file defines, in order." }
+      statements:   { type: integer, volatile: true, description: "EXEC SQL statements found." }
+
+  unresolved_object:
+    description: >
+      A database name the code uses that matches nothing in the database graph of the application: always a gap
+      (unresolved_target; external_dependency for an owner-qualified name, a database link or a dictionary view).
+    natural_key: { template: "unresolved:{NAME}", example: "unresolved:BRANCH.BRANCH_AMOUNT_LIMIT_URG", pattern: '^unresolved:.+$' }
+    anchor: inherit
+    gap: always
+    label_attribute: name
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name:             { type: string, required: true, description: "As written in the code, upper case: NAME or TABLE.COLUMN." }
+      expected_kind:    { type: enum, values: [relation, column, sequence, routine, unknown], required: true }
+      searched_graph:   { type: string, required: true, description: "Database graph searched." }
+      occurrences:      { type: integer, volatile: true }
+      referencing_code: { type: integer, volatile: true, description: "Distinct sources that use the name." }
+
+  descriptor:
+    description: >
+      A Hibernate mapping file (.hbm.xml, format hibernate_mapping): the Java classes it maps to tables and their
+      properties to columns; or a JSON descriptor of the data layer (format json_descriptor, the default) (pilot codebasetest/JSON/<Objet>.json, ISO-8859-1): for one table-backed
+      object, its row structure (si), its table, its fields, and the operations of its DB class ("fonctions": nom)
+      with the Pro*C function that implements each one ("pcFonction"). Read by a deterministic tool; the technical
+      indexer reads no JSON, so the descriptor has its node here. Its key is the one a technical file node would have.
+    natural_key: { template: "file:{path}", example: "file:JSON/Allowance.json", pattern: '^file:[^/].*\.(json|hbm\.xml)$' }
+    anchor: inherit
+    gap: never
+    label_attribute: path
+    form: []
+    fallback_keys:
+      - [content_hash]
+    locator: [path]
+    attributes:
+      path:         { type: string, required: true, description: "Path relative to the repository root." }
+      format:       { type: enum, values: [json_descriptor, hibernate_mapping], description: "Kind of file: a JSON descriptor of the data layer (the default when absent), or a Hibernate mapping file." }
+      objet:        { type: string, required: true, description: "The object the descriptor describes (objet, else its nom, else the file stem; for a Hibernate mapping file, the simple name of its first class)." }
+      classes:      { type: "string[]", description: "Hibernate mapping file: the fully qualified names of the classes it maps, in order." }
+      mappings:     { type: integer, description: "Hibernate mapping file: the class, id and property elements that name a table or a column." }
+      table:        { type: string, description: "Table of the object, as written (upper case); absent or empty for a query object." }
+      si:           { type: string, description: "Row structure of the object (SI_<table>)." }
+      bindings:     { type: integer, description: "JSON descriptor: operations bound to a Pro*C function (non-empty pcFonction)." }
+      operations:   { type: integer, description: "Operations listed in fonctions, bound or not." }
+      content_hash: { type: string, required: true, volatile: true, description: "sha256 of the bytes." }
+      encoding:     { type: enum, values: [utf-8, iso-8859-1] }
+
+link_types:
+  embedded_sql:
+    <<: *access_link
+    description: >
+      A SQL statement in the source code names this table, view, column, sequence or routine: EXEC SQL in Pro*C,
+      a statement string passed to OCCI, ODBC or JDBC, a native query. The source is the innermost technical symbol
+      that holds the statement (method or function, else the file), or the unindexed_file. A column is linked when
+      it is qualified, or when the statement names one table, or when exactly one of its tables has the column in
+      the database graph; otherwise only the tables are linked. A statement built at run time from fragments is
+      linked from what the fragments name, with dynamic true and inference evidence.
+    source: ["technical/@code", unindexed_file]
+    target: ["database/@accessible", "database/object_type", "database/undefined_object", unresolved_object]
+    typical: ["technical/method->database/@relation", "technical/method->database/column",
+              "technical/function->database/@relation", "technical/function->database/column",
+              "technical/file->database/@relation", "technical/file->database/column",
+              "unindexed_file->database/@relation", "unindexed_file->database/column",
+              "unindexed_file->database/sequence", "unindexed_file->database/@callable"]
+    attributes:
+      <<: *occurrence_attributes
+      operations: { type: "string[]", required: true, description: "select, insert, update, delete, merge, lock, call, nextval, ddl." }
+      host:       { type: enum, values: [proc, occi, odbc, jdbc, jpa_native, hibernate, other], required: true }
+      functions:  { type: "string[]", description: "For an unindexed_file source: the functions that hold the statements." }
+      dynamic:    { type: boolean, description: "The statement is assembled at run time." }
+
+  header_constant:
+    <<: *access_link
+    description: >
+      A preprocessor constant of a header names or sizes this table, view or column: pilot CONST_<table>.h
+      headers declare LGMAX_<COLUMN> (the maximum length of the column), and DB<Table>.h headers declare
+      TABLE_<TABLE> "<TABLE>" and CLE_<TABLE> (its key columns). The table is the one the header names (file name and
+      header comment), the column the one the constant names. The source is the header's technical file node, since
+      CodeGraph 1.6 makes no node for a #define.
+    source: ["technical/file", "technical/constant", "technical/variable"]
+    target: ["database/@relation", "database/column", "database/undefined_object", unresolved_object]
+    typical: ["technical/file->database/column", "technical/file->database/@relation",
+              "technical/constant->database/column"]
+    attributes:
+      <<: *occurrence_attributes
+      constant_name:  { type: string, required: true }
+      constant_value: { type: string, description: "Value as written (a length, a quoted name, a key list)." }
+      constant_role:  { type: enum, values: [max_length, relation_name, key_columns, other], required: true }
+
+  row_mapping:
+    <<: *access_link
+    locator: [first_line]
+    description: >
+      A code structure mirrors a row of this table or view, and its member this column: a pilot NTUPLE_<TABLE>
+      enum and its members (DB<Table>.h), a SI_<table> host structure and its fields, a JPA entity class and its
+      fields (@Table, @Column, @JoinColumn, @SequenceGenerator to a sequence). An explicit name (an annotation value,
+      a member named exactly as the column) is code evidence; a JPA default name or a case-folded guess is inference,
+      and so is every field link of an entity without @Table (or of an embeddable it embeds): its table is the
+      entity's default name (@Entity(name), else the class name), a naming rule rather than a name the code writes.
+      Since 1.3.0, a Hibernate mapping file (mechanism hibernate_mapping): its class element to the table it names,
+      its id and property elements to the columns they name (the column attribute or element, else the property name),
+      from the technical field of that name when the class declares one, else from the class; the scanner's tool
+      evidence, since the file is configuration the technical indexer does not read.
+    source: ["technical/enum", "technical/enum_member", "technical/struct", "technical/field", "technical/class",
+             "technical/property", "technical/method"]
+    target: ["database/@relation", "database/column", "database/sequence", "database/undefined_object", unresolved_object]
+    typical: ["technical/enum->database/@relation", "technical/enum_member->database/column",
+              "technical/struct->database/@relation", "technical/field->database/column",
+              "technical/class->database/@relation", "technical/property->database/column",
+              "technical/method->database/column", "technical/field->database/sequence"]
+    attributes:
+      mechanism:   { type: enum, values: [ntuple_enum, host_struct, jpa_entity, hibernate_mapping, other], required: true }
+      mapped_name: { type: string, required: true, description: "Name as the code gives it (member name, annotation value)." }
+      defaulted:   { type: boolean, description: "The name came from a default naming rule, not from the code." }
+      first_line:  { type: integer, volatile: true }
+
+  declares:
+    class: depends_on
+    gap: never
+    locator: [first_line]
+    description: >
+      A header declares functions that this Pro*C file defines (pilot PC<table>.h declares the PC<TABLE>...
+      functions of PC<table>.pc and of its variants). Code that includes the header depends on the Pro*C file through
+      it, so a depends_on traversal reaches the embedded_sql links of that file. Matched by function name: a prototype
+      of the header names a function the file defines.
+    source: ["technical/file"]
+    target: [unindexed_file]
+    typical: ["technical/file->unindexed_file"]
+    attributes:
+      functions:  { type: "string[]", required: true, description: "Functions declared by the header and defined by the file, sorted." }
+      first_line: { type: integer, volatile: true, description: "Line of the first such prototype in the header (citation)." }
+
+  descriptor_binding:
+    class: depends_on
+    gap: allowed
+    locator: [descriptor]
+    description: >
+      A descriptor binds an operation of the DB class of its object to a Pro*C function ("nom": "SelectCle",
+      "pcFonction": "PCALLOWSelectCle"). The source is the technical node of that operation: the method
+      DB<Objet>::<nom> when the class defines it, else the class node DB<Objet>, else the file node of the header
+      DB<Objet>.h that declares the class (CodeGraph 1.6.2 makes no class node for "class _XXXEXPORT DB<Objet> : public
+      PlDBClass<...>"); when the technical graph has none of them, the source is the descriptor itself and the link is
+      a gap of reason missing_source. The target is the function node of the Pro*C function (a .pc file read through
+      the Pro*C bridge), the one in the source's directory when several files define it; a name that matches no
+      function is an unresolved_object gap (unresolved_target). A depends_on traversal follows it to the embedded_sql
+      links of the function. It records a declaration of the descriptor, not a call read in the C++ code.
+    source: ["technical/method", "technical/class", "technical/file", descriptor]
+    target: ["technical/function", unresolved_object]
+    typical: ["technical/method->technical/function", "technical/class->technical/function",
+              "technical/file->technical/function", "descriptor->technical/function",
+              "technical/file->unresolved_object", "descriptor->unresolved_object"]
+    attributes:
+      nom:        { type: string, required: true, description: "Operation of the DB class, as the descriptor names it." }
+      pc_fonction: { type: string, required: true, description: "Pro*C function, as the descriptor names it (pcFonction; attribute names are snake case)." }
+      objet:      { type: string, required: true, description: "Object of the descriptor." }
+      descriptor: { type: string, required: true, description: "Key of the descriptor node that declares the binding (file:JSON/<Objet>.json)." }
+      params:     { type: "string[]", description: "Parameter types of the operation, in order (\"int\", \"SC_allow\")." }
+      sortie:     { type: string, description: "Return type of the operation." }
+      operations: { type: integer, volatile: true, description: "Entries of the descriptor merged into this link (same source, target and nom)." }
+
+  descriptor_declares:
+    class: concerns
+    gap: never
+    locator: []
+    description: >
+      The descriptor declares the bindings of this technical node (the method, class or header file that its
+      descriptor_binding links start from), so that a reader of a binding finds its descriptor in one hop, and a
+      reader of the DB class finds the descriptor that drives it.
+    source: [descriptor]
+    target: ["technical/method", "technical/class", "technical/file"]
+    typical: ["descriptor->technical/file", "descriptor->technical/method", "descriptor->technical/class"]
+    attributes:
+      operations: { type: "string[]", required: true, description: "Operations (nom) bound from this node, sorted." }
+
+constraints:
+  - id: access_targets_resolved_or_gap
+    kind: link_target_resolved_or_gap
+    link_types: [embedded_sql, header_constant, row_mapping]
+    description: >
+      Every access link targets a database object defined by the DDL, or is a declared gap. A violation is code that
+      uses an object the database graph knows only as a gap (named in the DDL corpus, defined nowhere), or a target a
+      database replace removed.
+  - id: unindexed_files_hold_access
+    kind: node_has_link_of_class
+    node_types: [unindexed_file]
+    class: depends_on
+    direction: out
+    description: Every unindexed file is declared because it holds at least one access link.
+  - id: unresolved_objects_are_used
+    kind: node_has_link_of_class
+    node_types: [unresolved_object]
+    class: depends_on
+    direction: in
+    description: Every unresolved name is used by at least one access link.
+  - id: descriptors_declare_bindings
+    kind: node_has_link_of_class
+    node_types: [descriptor]
+    class: concerns
+    direction: out
+    description: Every descriptor declares at least one technical node its bindings start from.

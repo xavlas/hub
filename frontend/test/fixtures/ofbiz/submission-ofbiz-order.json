@@ -1,0 +1,161 @@
+{
+  "id": "s-20261022T124544Z-01310b674acf0d16",
+  "graph_id": "process/ofbiz-order",
+  "status": "applied",
+  "title": "As-is order to cash of OFBiz, read by an agent",
+  "principal": "process",
+  "team": "project",
+  "on_behalf_of": { "person": "operator" },
+  "tool": { "name": "kanopai-process", "version": "0.1.0" },
+  "created_at": "2026-10-22T12:45:44.001Z",
+  "closed_at": "2026-10-22T12:45:44.026Z",
+  "instructed_at": "2026-10-22T12:45:44.121Z",
+  "applied_at": "2026-10-22T12:45:44.318Z",
+  "item_count": 282,
+  "error_count": 0,
+  "warning_count": 0,
+  "review": {
+    "required": false,
+    "reasons": [],
+    "mode": "auto",
+    "decided_by": "kanopai",
+    "decided_at": "2026-10-22T12:45:44.121Z",
+    "comment": null
+  },
+  "diff_hash": "687f07baa314457b9d9aa3efb56eca676a26ebae2aadbc8f2bbbfc3a0242ac96",
+  "graph_version_after": 1,
+  "reinstructed_count": 0,
+  "queue_position": null,
+  "failure": null,
+  "diff": {
+    "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+    "graph_id": "process/ofbiz-order",
+    "graph_created": true,
+    "ontology": "process@1.1.0",
+    "ontology_version_change": false,
+    "replace_scope": "graph",
+    "graph_version_before": 0,
+    "graph_version_after": 1,
+    "instructed_at_seq": 28,
+    "totals": {
+      "items": 282,
+      "nodes": { "created": 36, "updated": 0, "unchanged": 0, "reaffirmed": 0, "revived": 0, "retired": 0 },
+      "links": { "created": 246, "updated": 0, "unchanged": 0, "reaffirmed": 0, "revived": 0, "retired": 0 },
+      "evidence": { "created": 488, "reresolved": 0 }
+    },
+    "by_type": {
+      "process": { "created": 1 },
+      "lane": { "created": 5 },
+      "task": { "created": 19 },
+      "event": { "created": 3 },
+      "gateway": { "created": 6 },
+      "unresolved_reference": { "created": 2 },
+      "process_contains": { "created": 5 },
+      "lane_member": { "created": 28 },
+      "starts_with": { "created": 1 },
+      "ends": { "created": 2 },
+      "sequence_flow": { "created": 30 },
+      "message_flow": { "created": 1 },
+      "ui_realizes": { "created": 61 },
+      "engine_realizes": { "created": 25 },
+      "implemented_by": { "created": 32 },
+      "uses_data": { "created": 61 }
+    },
+    "by_class": {
+      "contains": { "created": 33 },
+      "precedes": { "created": 33 },
+      "depends_on": { "created": 62 },
+      "implements": { "created": 118 }
+    },
+    "by_anchor": { "@scope": { "created": 282 } },
+    "status_transitions": {
+      "this_graph": { "new->hypothesis": 259, "new->gap": 4, "new->asserted": 19 },
+      "elsewhere": {}
+    },
+    "introduced": { "gap": 4, "refuted": 0, "contradiction": 0, "to_confirm": 0, "hypothesis": 259 },
+    "resolved": { "gap": 0, "contradiction": 0, "to_confirm": 0 },
+    "gaps_by_reason": { "unsupported_format": 4 },
+    "link_states_elsewhere": { "examined": 0, "intact": 0, "derived": 0, "orphaned": 0 },
+    "breaks_elsewhere": { "total": 0, "by_graph": {}, "sample": [] },
+    "removes_other_contributors": 0,
+    "unknown_anchors": [],
+    "probable_duplicates": { "count": 0, "sample": [] },
+    "atypical_endpoints": { "count": 0, "by_link_type": {} },
+    "completeness": [
+      {
+        "constraint": "flow_nodes_are_in_a_lane",
+        "kind": "node_has_link_of_class",
+        "description": "Every task, event and gateway is contained by a lane.",
+        "violations": 0,
+        "violations_before": null,
+        "sample": []
+      },
+      {
+        "constraint": "lanes_are_in_a_process",
+        "kind": "node_has_link_of_class",
+        "description": "Every lane is contained by a process.",
+        "violations": 0,
+        "violations_before": null,
+        "sample": []
+      },
+      {
+        "constraint": "processes_have_a_start",
+        "kind": "node_has_link_of_class",
+        "description": "Every process has at least one start event (starts_with).",
+        "violations": 0,
+        "violations_before": null,
+        "sample": []
+      },
+      {
+        "constraint": "processes_have_an_end",
+        "kind": "node_has_link_of_class",
+        "description": "Every process has at least one end event (ends).",
+        "violations": 0,
+        "violations_before": null,
+        "sample": []
+      },
+      {
+        "constraint": "tasks_and_gateways_have_an_incoming_flow",
+        "kind": "node_has_link_of_class",
+        "description": "Every task and gateway is reached by a sequence flow.",
+        "violations": 0,
+        "violations_before": null,
+        "sample": []
+      },
+      {
+        "constraint": "tasks_and_gateways_have_an_outgoing_flow",
+        "kind": "node_has_link_of_class",
+        "description": "Every task and gateway leads somewhere by a sequence flow.",
+        "violations": 0,
+        "violations_before": null,
+        "sample": []
+      },
+      {
+        "constraint": "sequence_flows_resolved",
+        "kind": "link_target_resolved_or_gap",
+        "description": "Every sequence flow targets an active flow node of this graph. A violation is a flow left pointing to a step a delta removed.",
+        "violations": 0,
+        "violations_before": null,
+        "sample": []
+      },
+      {
+        "constraint": "tasks_are_sourced",
+        "kind": "node_has_link_of_class",
+        "description": "Every task is realized by a functional node or implemented by code (realizes, implemented_by), or the link is a declared gap from an unresolved_reference.",
+        "violations": 0,
+        "violations_before": null,
+        "sample": []
+      },
+      {
+        "constraint": "cited_targets_resolved_or_gap",
+        "kind": "link_target_resolved_or_gap",
+        "description": "Every table, column or data object a task uses resolves to a non-gap node, or the link is a declared gap.",
+        "violations": 0,
+        "violations_before": null,
+        "sample": []
+      }
+    ],
+    "validation": { "errors": 0, "warnings": 0, "sample": [] },
+    "review": { "required": false, "reasons": [] }
+  }
+}

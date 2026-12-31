@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Apache CXF endpoints declared in Spring XML, served by the CXF servlet of web.xml (mounted on /ws). -->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:jaxws="http://cxf.apache.org/jaxws"
+       xmlns:jaxrs="http://cxf.apache.org/jaxrs">
+
+  <bean id="shippingService" class="com.toyapp.ws.ShippingServiceImpl"/>
+  <bean id="customerResource" class="com.toyapp.web.CustomerResource"/>
+
+  <!-- SOAP: the bean's class says its interface (endpointInterface), the address is the service path under the mount -->
+  <jaxws:endpoint id="shipping" implementor="#shippingService" address="/shipping"/>
+
+  <!-- REST: the service beans carry the JAX-RS annotations, the address prefixes their paths -->
+  <jaxrs:server id="customerApi" address="/rest">
+    <jaxrs:serviceBeans>
+      <ref bean="customerResource"/>
+    </jaxrs:serviceBeans>
+  </jaxrs:server>
+</beans>

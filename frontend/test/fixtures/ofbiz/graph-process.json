@@ -1,0 +1,106 @@
+{
+  "id": "process/ofbiz-order",
+  "ontology": "process",
+  "ontology_version": "1.1.0",
+  "owner": "project",
+  "contributors": ["process"],
+  "scope": ["application:ofbiz-order"],
+  "perimeter": {
+    "covers": "The sales order to cash of the OFBiz order manager (back office, release24.09): order entry by a customer service representative, payment authorization, approval or rejection, picking, packing and shipping in the Facility Manager, invoicing of the packed shipment, payment capture, receipt and application. Read in the order documentation (applications/order/src/docs/asciidoc/order.adoc and its _include files: create order, order status and payment diagrams, the help of the order entry and order view screens), the accounting documentation (invoices, payments, payment gateway, authorize and capture transactions, payment applications) and the facility documentation of the product component; realized from web_ui/ofbiz-order, web_ui/ofbiz-product, web_ui/ofbiz-accounting, transaction_engine/ofbiz-order, -product and -accounting, technical/ofbiz, data_access/ofbiz and database/ofbiz.",
+    "excludes": [
+      "the eCommerce storefront entry path (the ecommerce plugin is not loaded in the hub)",
+      "purchase orders, quotes, requests, requirements and returns",
+      "order update after creation, order hold, Order Help and cancellation (the 'Can it be fulfilled?' branch of the order status diagram)",
+      "Quick Finalize Order, Quick Ship Entire Order and Quick Refund shortcuts",
+      "drop shipments, digital goods invoiced when the order is placed, billing accounts and financial accounts",
+      "the general ledger postings of invoices and payments",
+      "the party manager steps (create customer, lookup party, additional party entry) and the coupon codes",
+      "the sub-steps of the credit card diagram (percentage amount, add a credit card)",
+      "the Groovy implementations of updateShipment and createPaymentApplication: technical/ofbiz has no Groovy file (declared as gaps)",
+      "functional/ofbiz-order does not exist: the document evidence targets the AsciiDoc files by uri and counts as inference"
+    ],
+    "depth": "one process: lanes, tasks, start and end events, exclusive and parallel gateways, sequence flows, one message flow; ui_realizes to the screens, FreeMarker templates and controller requests of web_ui/ofbiz-order, -product and -accounting; engine_realizes to the services and SECA actions of transaction_engine/ofbiz-order, -product and -accounting; implemented_by to the Java methods and minilang files of technical/ofbiz; uses_data to the entities of database/ofbiz",
+    "coverage": "partial"
+  },
+  "version": 1,
+  "version_at": "2026-10-22T12:45:44.127Z",
+  "state": "active",
+  "counts": {
+    "nodes": 36,
+    "links": 246,
+    "by_status": {
+      "hypothesis": 259,
+      "asserted": 19,
+      "gap": 4
+    },
+    "by_type": {
+      "process": 1,
+      "lane": 5,
+      "task": 19,
+      "event": 3,
+      "gateway": 6,
+      "unresolved_reference": 2,
+      "process_contains": 5,
+      "lane_member": 28,
+      "starts_with": 1,
+      "ends": 2,
+      "sequence_flow": 30,
+      "message_flow": 1,
+      "uses_data": 61,
+      "ui_realizes": 61,
+      "engine_realizes": 25,
+      "implemented_by": 32
+    },
+    "by_class": {
+      "contains": 33,
+      "precedes": 33,
+      "depends_on": 62,
+      "implements": 118
+    },
+    "by_gap_reason": {
+      "unsupported_format": 4
+    }
+  },
+  "last_replace": {
+    "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+    "at": "2026-10-22T12:45:44.127Z"
+  },
+  "recent_submissions": [
+    {
+      "id": "s-20261022T124544Z-01310b674acf0d16",
+      "graph_id": "process/ofbiz-order",
+      "status": "applied",
+      "title": "As-is order to cash of OFBiz, read by an agent",
+      "principal": "process",
+      "team": "project",
+      "on_behalf_of": {
+        "person": "operator"
+      },
+      "tool": {
+        "name": "kanopai-process",
+        "version": "0.1.0"
+      },
+      "created_at": "2026-10-22T12:45:44.001Z",
+      "closed_at": "2026-10-22T12:45:44.026Z",
+      "instructed_at": "2026-10-22T12:45:44.121Z",
+      "applied_at": "2026-10-22T12:45:44.318Z",
+      "item_count": 282,
+      "error_count": 0,
+      "warning_count": 0,
+      "review": {
+        "required": false,
+        "reasons": [],
+        "mode": "auto",
+        "decided_by": "kanopai",
+        "decided_at": "2026-10-22T12:45:44.121Z",
+        "comment": null
+      },
+      "diff_hash": "687f07baa314457b9d9aa3efb56eca676a26ebae2aadbc8f2bbbfc3a0242ac96",
+      "graph_version_after": 1,
+      "reinstructed_count": 0,
+      "queue_position": null,
+      "failure": null
+    }
+  ],
+  "applying_graphs": []
+}

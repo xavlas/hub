@@ -1,0 +1,143 @@
+# Principals of a field hub (docs/DESIGN.md 6.2). No application name here: write rights use patterns ("*" matches any
+# run of characters), so every application declared on site with "kanopai app add <name>" is covered. Each principal
+# reads its key from the variable named by api_key_env; "kanopai start" generates every value into config/kanopai.env
+# at the first run, and the server refuses to start when one is missing (KANOPAI_REQUIRE_KEYS=1).
+# Solo review mode (DESIGN.md 5.7): a consultant alone on his workstation is the solo reviewer. He approves his own
+# submissions and his agent's on his explicit go: the agent runs "kanopai review" or "kanopai decide" with his words,
+# and the record says review_mode delegated_go, decided_by operator, and the words. The launcher's own writes
+# (app add, seed views) are recorded in his name too. When several people run the hub, delete the solo_reviewer line:
+# nobody then approves their own submission, the launcher submits as steward and approves as steward-2, and each
+# steward key goes to a different person.
+solo_reviewer: operator
+# The referent (DESIGN.md 6.2) is the person who installed the hub: his key alone creates and revokes, from the Hub
+# screen, the keys that read or read and propose; those keys live in data/kanopai/keys.json (hashes only), not here.
+referent: operator
+principals:
+  - id: steward
+    kind: person
+    team: platform
+    display_name: Catalog steward
+    roles: [steward, importer]
+    api_key_env: KANOPAI_KEY_STEWARD
+    write: { graphs: ["*"], anchors: ["*"] }
+  - id: steward-2
+    kind: person
+    team: platform
+    display_name: Second catalog steward (reviews what steward submits)
+    roles: [steward]
+    api_key_env: KANOPAI_KEY_STEWARD2
+    write: { graphs: ["*"], anchors: ["*"] }
+  - id: operator
+    kind: person
+    team: project
+    display_name: Operator of the hub (the consultant on site)
+    roles: [steward]
+    api_key_env: KANOPAI_KEY_OPERATOR
+    write: { graphs: ["*"], anchors: ["*"] }
+  - id: codegraph
+    kind: tool
+    team: project
+    display_name: CodeGraph producer (kanopai index, kanopai submit)
+    roles: []
+    api_key_env: KANOPAI_KEY_CODEGRAPH
+    evidence_families: [tool, inference]
+    write: { graphs: ["technical/*"], anchors: ["application:*", "repository:*"] }
+    acts_for: [operator, project]
+  - id: ddl
+    kind: tool
+    team: project
+    display_name: DDL reader of a database schema (producers/database)
+    roles: []
+    api_key_env: KANOPAI_KEY_DDL
+    evidence_families: [tool, inference]
+    write: { graphs: ["database/*"], anchors: ["application:*", "repository:*"] }
+    acts_for: [operator, project]
+  - id: scan
+    kind: tool
+    team: project
+    display_name: Code scanner of database access and descriptors (producers/data-access, producers/descriptors)
+    roles: []
+    api_key_env: KANOPAI_KEY_SCAN
+    evidence_families: [code, tool, inference]
+    write: { graphs: ["data_access/*"], anchors: ["application:*", "repository:*"] }
+    acts_for: [operator, project]
+  - id: functional
+    kind: tool
+    team: project
+    display_name: Functional agent run per specification document (producers/functional)
+    roles: []
+    api_key_env: KANOPAI_KEY_FUNCTIONAL
+    evidence_families: [document, inference]
+    write: { graphs: ["functional/*"], anchors: ["application:*", "repository:*"] }
+    acts_for: [operator, project]
+  - id: elevation
+    kind: tool
+    team: project
+    display_name: Elevation of functional links to the code (evidence) and the chain command (chain/*, producers/elevation)
+    roles: []
+    api_key_env: KANOPAI_KEY_ELEVATION
+    evidence_families: [code, configuration, inference]
+    write: { graphs: ["chain/*"], anchors: ["application:*"] }
+    acts_for: [operator, project]
+  - id: process
+    kind: tool
+    team: project
+    display_name: Process discovery agent (producers/process)
+    roles: []
+    api_key_env: KANOPAI_KEY_PROCESS
+    evidence_families: [document, inference]
+    write: { graphs: ["process/*"], anchors: ["application:*"] }
+    acts_for: [operator]
+  - id: web-ui
+    kind: tool
+    team: project
+    display_name: Web UI reader (producers/web-ui)
+    roles: []
+    api_key_env: KANOPAI_KEY_WEBUI
+    evidence_families: [tool, inference]
+    write: { graphs: ["web_ui/*"], anchors: ["application:*", "repository:*"] }
+    acts_for: [operator, project]
+  - id: transaction-engine
+    kind: tool
+    team: project
+    display_name: Transaction engine reader (producers/transaction-engine)
+    roles: []
+    api_key_env: KANOPAI_KEY_TX
+    evidence_families: [tool, inference]
+    write: { graphs: ["transaction_engine/*"], anchors: ["application:*", "repository:*"] }
+    acts_for: [operator, project]
+  - id: batch
+    kind: tool
+    team: project
+    display_name: Batch reader of start points and message queues (producers/batch)
+    roles: []
+    api_key_env: KANOPAI_KEY_BATCH
+    evidence_families: [code, configuration, tool, inference]
+    write: { graphs: ["batch/*"], anchors: ["application:*", "repository:*"] }
+    acts_for: [operator, project]
+  - id: landscape
+    kind: tool
+    team: project
+    display_name: Map of a platform's parts, from the survey's applications.json (kanopai app add --from)
+    roles: []
+    api_key_env: KANOPAI_KEY_LANDSCAPE
+    evidence_families: [tool, inference]
+    write: { graphs: ["landscape/*"], anchors: ["application:*"] }
+    acts_for: [operator, project]
+  - id: agent
+    kind: tool
+    team: platform
+    display_name: Analysis agent (LLM skills)
+    roles: []
+    api_key_env: KANOPAI_KEY_AGENT
+    evidence_families: [inference, document, code, configuration, contract]
+    write: { graphs: ["landscape/*", "functional/*", "process/*", "vocabulary/*", "workshop/*", "migration/*", "initiative/*", "chain/*", "views", "technical/*", "web_ui/*", "transaction_engine/*", "data_access/*", "database/*", "batch/*"], anchors: ["*"] }
+    acts_for: [operator]
+  - id: reader
+    kind: tool
+    team: platform
+    display_name: Read-only agent
+    roles: []
+    api_key_env: KANOPAI_KEY_READER
+    evidence_families: [inference]
+    write: { graphs: [], anchors: [] }

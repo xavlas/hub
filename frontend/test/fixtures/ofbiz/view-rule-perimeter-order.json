@@ -1,0 +1,58 @@
+{
+  "view": {
+    "id": "n-52e46c8d39140a9583a8d784",
+    "natural_key": "view:rule_perimeter",
+    "name": "Perimeter of a business rule",
+    "presentation": "table",
+    "scope": "anchor",
+    "parameters": [
+      {
+        "name": "application",
+        "type": "anchor",
+        "optional": false
+      },
+      {
+        "name": "rule",
+        "type": "string",
+        "optional": false
+      }
+    ]
+  },
+  "columns": ["hops", "via", "graph", "type", "key", "label", "status", "confidence"],
+  "rows": [
+    [
+      1,
+      "engine_realizes",
+      "transaction_engine/ofbiz-order",
+      "action",
+      "action:storeOrder/invoke/resetGrandTotal",
+      "resetGrandTotal (return)",
+      "asserted",
+      "asserted"
+    ],
+    [
+      1,
+      "engine_realizes",
+      "transaction_engine/ofbiz-order",
+      "transaction",
+      "transaction:storeOrder",
+      "storeOrder",
+      "asserted",
+      "asserted"
+    ],
+    [
+      2,
+      "has_step",
+      "transaction_engine/ofbiz-order",
+      "step",
+      "step:storeOrder/invoke",
+      "storeOrder (invoke)",
+      "asserted",
+      "asserted"
+    ]
+  ],
+  "truncated": false,
+  "next_cursor": null,
+  "elapsed_ms": 6,
+  "applying_graphs": []
+}

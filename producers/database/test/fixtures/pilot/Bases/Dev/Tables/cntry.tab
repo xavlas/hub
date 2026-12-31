@@ -1,0 +1,77 @@
+
+-- ============================================================
+--   Nom de la base   :  PILOT
+--   Nom de SGBD      :  ORACLE Version 13.0
+--   Date de création :  04/10/2010  12:31
+-- ============================================================
+
+-- ============================================================
+--   Table : CNTRY
+-- ============================================================
+create table CNTRY
+(
+    CNTRY_IDEN                     VARCHAR2(3)            not null,
+    CNTRY_LIBE                     VARCHAR2(40)           not null,
+    CNTRY_ZONE                     VARCHAR2(9)            not null,
+    CNTRY_ISO2                     VARCHAR2(2)            null    ,
+    LANG_IDEN                      VARCHAR2(3)            null    ,
+    CNTRY_INDI_DECL_UE			VARCHAR2(1) 			DEFAULT 'N'	,
+	CNTRY_INDI_ZONE_EURO  		   VARCHAR2(1 BYTE)       DEFAULT 'N',
+	CNTRY_NAT_RISQ				   VARCHAR2(3),
+	CNTRY_ZONE_GEO1 VARCHAR2(2),
+	CNTRY_CODE VARCHAR2(3),
+	INDI_BIC VARCHAR2(1),
+	DATE_ACCORD 				   DATE,
+	CNTRY_ISO2_IBAN				   VARCHAR2(2)            null,
+	CNTRY_IBAN_LONG				   NUMBER(2)              null,
+	CNTRY_INDI_CONT_IBAN		   VARCHAR2(1)            DEFAULT 'N',
+	CNTRY_CAT_EMBARGO			   VARCHAR2(2)            null,
+	CNTRY_INDI_NCT				   VARCHAR2(1)            DEFAULT 'N',
+	INDI_BENE_NOM_OBLIG 		   VARCHAR2(1) 		  DEFAULT 'N',
+	INDI_NOM_COMU_OBLIG			   VARCHAR2(1) 		  DEFAULT 'N',
+	INDI_NOM_RUE_OBLIG			   VARCHAR2(1) 		  DEFAULT 'N',
+	INDI_BAT_NUME_OBLIG 		   VARCHAR2(1) 		  DEFAULT 'N',
+	INDI_CODP_OBLIG 			   VARCHAR2(1) 		  DEFAULT 'N',
+	INDI_DIST_NOM_OBLIG 		   VARCHAR2(1) 		  DEFAULT 'N',
+	INDI_ETAT_NOM_OBLIG 		   VARCHAR2(1) 		  DEFAULT 'N',
+	INDI_BOIT_POST_OBLIG 		   VARCHAR2(1) 		  DEFAULT 'N',
+	INDI_APP_NUME_OBLIG 		   VARCHAR2(1) 		  DEFAULT 'N',
+	INDI_ETAG_OBLIG 			   VARCHAR2(1) 		  DEFAULT 'N',
+	INDI_DEPA_NOM_OBLIG 		   VARCHAR2(1) 		  DEFAULT 'N',
+	INDI_SOUS_DEPA_NOM_OBLIG 	   VARCHAR2(1) 		  DEFAULT 'N',
+    constraint PK_CNTRY primary key (CNTRY_IDEN)
+)
+/
+
+COMMENT ON COLUMN CNTRY.CNTRY_ZONE IS 'Zone du pays';
+COMMENT ON COLUMN CNTRY.CNTRY_CODE IS 'Code numérique du pays';
+COMMENT ON COLUMN CNTRY.CNTRY_ZONE_GEO1 IS 'Zone géographique de niveau 1';
+COMMENT ON COLUMN CNTRY.CURR_IDEN IS 'Devise du pays';
+COMMENT ON COLUMN CNTRY.CNTRY_INDI_SEPA IS 'Indicateur d''appartenance à la zone SEPA';
+COMMENT ON COLUMN CNTRY.CNTRY_NAT_RISQ IS 'Nature de risque du pays';
+COMMENT ON COLUMN CNTRY.CNTRY_INDI_ZONE_EURO IS 'Indicateur "Zone Euro"';
+COMMENT ON COLUMN CNTRY.DATE_ACCORD IS 'Date de signature des accords d''échange d''informations';
+COMMENT ON COLUMN CNTRY.CNTRY_IDEN IS 'Identifiant du pays';
+COMMENT ON COLUMN CNTRY.CNTRY_LIBE IS 'Libellé';
+COMMENT ON COLUMN CNTRY.INDI_BIC IS 'Indicateur d''obligation de saisie du BIC';
+COMMENT ON COLUMN CNTRY.CNTRY_ISO2 IS 'Code ISO 2';
+COMMENT ON COLUMN CNTRY.LANG_IDEN IS 'Identifiant de la langue';
+COMMENT ON COLUMN CNTRY.CNTRY_INDI_DECL_UE IS 'Indicateur de déclaration UE';
+COMMENT ON COLUMN CNTRY.CNTRY_ISO2_IBAN IS 'Code ISO2 IBAN';
+COMMENT ON COLUMN CNTRY.CNTRY_IBAN_LONG IS 'Longueur de l''IBAN';
+COMMENT ON COLUMN CNTRY.CNTRY_INDI_CONT_IBAN IS 'Indicateur de contrôle IBAN';
+COMMENT ON COLUMN CNTRY.CNTRY_CAT_EMBARGO IS 'Catégorie d''embargo du pays';
+COMMENT ON COLUMN CNTRY.CNTRY_INDI_NCT IS 'Indicateur de territoire non coopératif';
+COMMENT ON COLUMN CNTRY.INDI_BENE_NOM_OBLIG IS 'Indicateur nom du bénéficiaire obligatoire';
+COMMENT ON COLUMN CNTRY.INDI_NOM_COMU_OBLIG IS 'Indicateur de la ville obligatoire';
+COMMENT ON COLUMN CNTRY.INDI_NOM_RUE_OBLIG IS 'Indicateur du nom de la rue obligatoire';
+COMMENT ON COLUMN CNTRY.INDI_BAT_NUME_OBLIG IS 'Indicateur du numéro de bâtiment obligatoire';
+COMMENT ON COLUMN CNTRY.INDI_CODP_OBLIG IS 'Indicateur du code postal obligatoire';
+COMMENT ON COLUMN CNTRY.INDI_DIST_NOM_OBLIG IS 'Indicateur du district obligatoire';
+COMMENT ON COLUMN CNTRY.INDI_ETAT_NOM_OBLIG IS 'Indicateur de la région / Etat obligatoire';
+COMMENT ON COLUMN CNTRY.INDI_BOIT_POST_OBLIG IS 'Indicateur de boite postale obligatoire';
+COMMENT ON COLUMN CNTRY.INDI_APP_NUME_OBLIG IS 'Indicateur du numéro d''appartement obligatoire';
+COMMENT ON COLUMN CNTRY.INDI_ETAG_OBLIG IS 'Indicateur de numéro d''étage obligatoire';
+COMMENT ON COLUMN CNTRY.INDI_DEPA_NOM_OBLIG IS 'Indicateur de département obligatoire';
+COMMENT ON COLUMN CNTRY.INDI_SOUS_DEPA_NOM_OBLIG IS 'Indicateur de sous département obligatoire';
+/

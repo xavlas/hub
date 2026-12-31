@@ -1,0 +1,1154 @@
+{
+  "application:ofbiz": {
+    "items": [
+      {
+        "id": "data_access/ofbiz",
+        "ontology": "data_access",
+        "ontology_version": "1.3.0",
+        "owner": "project",
+        "contributors": ["scan"],
+        "scope": ["application:ofbiz", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The Java and Groovy files of repository:ofbiz outside src/test: the entity accesses that name an entity by a string literal (EntityQuery.use(delegator).from, the script's from and select().from, delegator.find*, makeValue, makeValidValue, create, storeByCondition, remove*), each one link from the technical method (Java) or file (Groovy) that holds it to the table or view of the entity in database/ofbiz, with the usage read or write; the <entity-one> and <entity-condition> actions of the widget files and the entity-auto services and auto-attributes of the service definitions, where technical/ofbiz holds a node for the XML file; sources resolved in technical/ofbiz",
+          "excludes": [
+            "accesses whose entity is not a string literal (a variable, a concatenation) and calls that take a value (store, storeAll, createOrStore, removeValue, getRelated, getRelatedOne): the entity is not named; counted by form in the log",
+            "widget actions and service definitions when the technical graph has no node for the XML file: counted as not written",
+            "the SQL of the entity engine and relations followed from a value (getRelated); entities of other repositories (plugins)",
+            "src/test sources"
+          ],
+          "depth": "one link per code element and entity, with the usage read, write or read_write, the operations and the call forms",
+          "coverage": "partial"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:35:28.836Z",
+        "state": "active",
+        "counts": {
+          "nodes": 7,
+          "links": 4454,
+          "by_status": { "gap": 17, "asserted": 4444 },
+          "by_type": { "unresolved_object": 7, "embedded_sql": 4454 },
+          "by_class": { "depends_on": 4454 },
+          "by_gap_reason": { "unresolved_target": 17 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093528Z-0fdff3d5a6f2480a", "at": "2026-10-22T09:35:28.836Z" }
+      },
+      {
+        "id": "database/ofbiz",
+        "ontology": "database",
+        "ontology_version": "1.1.0",
+        "owner": "project",
+        "contributors": ["ddl"],
+        "scope": ["application:ofbiz", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "Every entity-resource of type model declared by the 25 ofbiz-component.xml files under applications/, framework/ and plugins/ of repository:ofbiz (23 files read, 0 declared and absent): entity, view-entity and extend-entity",
+          "excludes": [
+            "entity-resource of type data and eca (seed and demo data, entity ECA rules)",
+            "relations of type many (joins on a shared field name: the foreign key, when there is one, is the one declared on the other entity) and the relations declared on view entities, counted and not written",
+            "indexes, the description elements, entity-condition of view entities and function aliases' base columns",
+            "the field types of databases other than the one framework/entity/fieldtype/fieldtypepostgres.xml describes",
+            "what the Java and Groovy code adds at run time (the entity engine reads this model, nothing here is executed)"
+          ],
+          "depth": "entities as tables with their fields as columns (logical type and SQL type), primary keys, one and one-nofk relations as column_references per key-map, extend-entity folded into the entity, view entities as views with their aliases as columns, a references link to each member entity and the view-links as an attribute",
+          "coverage": "complete"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:35:07.548Z",
+        "state": "active",
+        "counts": {
+          "nodes": 14116,
+          "links": 24713,
+          "by_status": { "asserted": 38486, "hypothesis": 343 },
+          "by_type": {
+            "schema": 1,
+            "table": 852,
+            "column": 12995,
+            "view": 268,
+            "contains": 14115,
+            "references": 735,
+            "column_references": 2468,
+            "derived_column": 7395
+          },
+          "by_class": { "contains": 14115, "depends_on": 3203, "derives_from": 7395 },
+          "by_gap_reason": {}
+        },
+        "last_replace": { "submission_id": "s-20261022T093504Z-4f4b2c0567b0d6a2", "at": "2026-10-22T09:35:07.548Z" }
+      },
+      {
+        "id": "technical/ofbiz",
+        "ontology": "technical",
+        "ontology_version": "1.0.0",
+        "owner": "project",
+        "contributors": ["codegraph"],
+        "scope": ["application:ofbiz", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "Every file of repository:ofbiz that CodeGraph 1.6.2 discovers (2670 files), except the 59 files under src/test",
+          "excludes": [".git", ".codegraph", "src/test"],
+          "depth": "symbols, references and unresolved references (CodeGraph extraction 27)",
+          "coverage": "complete"
+        },
+        "version": 2,
+        "version_at": "2026-10-22T09:35:00.442Z",
+        "state": "active",
+        "counts": {
+          "nodes": 76973,
+          "links": 246980,
+          "by_status": { "asserted": 172018, "gap": 149962, "hypothesis": 1973 },
+          "by_type": {
+            "file": 3029,
+            "class": 1764,
+            "constant": 1968,
+            "enum": 16,
+            "enum_member": 50,
+            "field": 3867,
+            "function": 4765,
+            "import": 16252,
+            "interface": 89,
+            "method": 15812,
+            "namespace": 1090,
+            "variable": 47,
+            "unresolved_reference": 28224,
+            "contains": 45720,
+            "calls": 50135,
+            "decorates": 58,
+            "extends": 490,
+            "imports": 8366,
+            "instantiates": 2355,
+            "references": 17956,
+            "unresolved_decorates": 3738,
+            "unresolved_extends": 329,
+            "unresolved_calls": 81486,
+            "unresolved_instantiates": 6505,
+            "unresolved_function_ref": 4160,
+            "unresolved_references": 17295,
+            "unresolved_imports": 7886,
+            "implements": 165,
+            "unresolved_implements": 336
+          },
+          "by_class": { "contains": 45720, "depends_on": 200759, "implements": 501 },
+          "by_gap_reason": {
+            "unsupported_format": 3,
+            "unresolved_target": 63965,
+            "external_dependency": 85983,
+            "missing_source": 11
+          }
+        },
+        "last_replace": { "submission_id": "s-20261022T093327Z-876f988eb8152caf", "at": "2026-10-22T09:33:47.767Z" }
+      }
+    ],
+    "next_cursor": null,
+    "applying_graphs": []
+  },
+  "application:ofbiz-order": {
+    "items": [
+      {
+        "id": "process/ofbiz-order",
+        "ontology": "process",
+        "ontology_version": "1.1.0",
+        "owner": "project",
+        "contributors": ["process"],
+        "scope": ["application:ofbiz-order"],
+        "perimeter": {
+          "covers": "The sales order to cash of the OFBiz order manager (back office, release24.09): order entry by a customer service representative, payment authorization, approval or rejection, picking, packing and shipping in the Facility Manager, invoicing of the packed shipment, payment capture, receipt and application. Read in the order documentation (applications/order/src/docs/asciidoc/order.adoc and its _include files: create order, order status and payment diagrams, the help of the order entry and order view screens), the accounting documentation (invoices, payments, payment gateway, authorize and capture transactions, payment applications) and the facility documentation of the product component; realized from web_ui/ofbiz-order, web_ui/ofbiz-product, web_ui/ofbiz-accounting, transaction_engine/ofbiz-order, -product and -accounting, technical/ofbiz, data_access/ofbiz and database/ofbiz.",
+          "excludes": [
+            "the eCommerce storefront entry path (the ecommerce plugin is not loaded in the hub)",
+            "purchase orders, quotes, requests, requirements and returns",
+            "order update after creation, order hold, Order Help and cancellation (the 'Can it be fulfilled?' branch of the order status diagram)",
+            "Quick Finalize Order, Quick Ship Entire Order and Quick Refund shortcuts",
+            "drop shipments, digital goods invoiced when the order is placed, billing accounts and financial accounts",
+            "the general ledger postings of invoices and payments",
+            "the party manager steps (create customer, lookup party, additional party entry) and the coupon codes",
+            "the sub-steps of the credit card diagram (percentage amount, add a credit card)",
+            "the Groovy implementations of updateShipment and createPaymentApplication: technical/ofbiz has no Groovy file (declared as gaps)",
+            "functional/ofbiz-order does not exist: the document evidence targets the AsciiDoc files by uri and counts as inference"
+          ],
+          "depth": "one process: lanes, tasks, start and end events, exclusive and parallel gateways, sequence flows, one message flow; ui_realizes to the screens, FreeMarker templates and controller requests of web_ui/ofbiz-order, -product and -accounting; engine_realizes to the services and SECA actions of transaction_engine/ofbiz-order, -product and -accounting; implemented_by to the Java methods and minilang files of technical/ofbiz; uses_data to the entities of database/ofbiz",
+          "coverage": "partial"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:37:29.552Z",
+        "state": "active",
+        "counts": {
+          "nodes": 36,
+          "links": 246,
+          "by_status": { "hypothesis": 259, "asserted": 19, "gap": 4 },
+          "by_type": {
+            "process": 1,
+            "lane": 5,
+            "task": 19,
+            "event": 3,
+            "gateway": 6,
+            "unresolved_reference": 2,
+            "process_contains": 5,
+            "lane_member": 28,
+            "starts_with": 1,
+            "ends": 2,
+            "sequence_flow": 30,
+            "message_flow": 1,
+            "uses_data": 61,
+            "ui_realizes": 61,
+            "engine_realizes": 25,
+            "implemented_by": 32
+          },
+          "by_class": { "contains": 33, "precedes": 33, "depends_on": 62, "implements": 118 },
+          "by_gap_reason": { "unsupported_format": 4 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093729Z-eae2878fb5428103", "at": "2026-10-22T09:37:29.552Z" }
+      },
+      {
+        "id": "transaction_engine/ofbiz-order",
+        "ontology": "transaction_engine",
+        "ontology_version": "1.0.0",
+        "owner": "project",
+        "contributors": ["transaction-engine"],
+        "scope": ["application:ofbiz-order", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The service-resource type model and eca files of the component(s) order of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+          "excludes": [
+            "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+            "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+            "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+            "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+            "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+            "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+            "ECA conditions are kept as text; condition-service targets are not followed",
+            "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+          ],
+          "depth": "services as transactions with one invoke step, their checks, the ECA actions they trigger, their implementing class",
+          "coverage": "complete"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:35:52.109Z",
+        "state": "active",
+        "counts": {
+          "nodes": 1173,
+          "links": 997,
+          "by_status": { "asserted": 2092, "gap": 78 },
+          "by_type": {
+            "action": 139,
+            "check": 90,
+            "step": 467,
+            "transaction": 467,
+            "unresolved_reference": 10,
+            "has_step": 467,
+            "has_check": 90,
+            "has_action": 139,
+            "next_step": 106,
+            "code_implements": 195
+          },
+          "by_class": { "contains": 696, "precedes": 106, "implements": 195 },
+          "by_gap_reason": { "unsupported_format": 78 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093551Z-7988b1be3d2aae93", "at": "2026-10-22T09:35:52.109Z" }
+      },
+      {
+        "id": "web_ui/ofbiz-order",
+        "ontology": "web_ui",
+        "ontology_version": "1.2.0",
+        "owner": "project",
+        "contributors": ["web-ui"],
+        "scope": ["application:ofbiz-order", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The controller request maps of the web applications of the components order of repository:ofbiz (web applications: order), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (23 service actions, 110 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+          "excludes": [
+            "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+            "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+            "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+            "forms that extend another form (extends, extends-resource) and the fields they inherit",
+            "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+            "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+            "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+            "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+          ],
+          "depth": "controller requests with their events and responses, widgets with their includes, targets and code calls, FreeMarker templates with their includes and URLs",
+          "coverage": "partial"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:35:46.656Z",
+        "state": "active",
+        "counts": {
+          "nodes": 1383,
+          "links": 1803,
+          "by_status": { "asserted": 2824, "gap": 300, "hypothesis": 62 },
+          "by_type": {
+            "template": 497,
+            "entry_point": 772,
+            "unresolved_reference": 114,
+            "includes": 508,
+            "renders": 354,
+            "navigates": 519,
+            "submits_to": 177,
+            "calls_code": 133,
+            "code_implements": 112
+          },
+          "by_class": { "contains": 508, "depends_on": 1183, "implements": 112 },
+          "by_gap_reason": { "unsupported_format": 4, "unresolved_target": 171, "external_dependency": 125 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093546Z-7649d7af4609ef09", "at": "2026-10-22T09:35:46.656Z" }
+      }
+    ],
+    "next_cursor": null,
+    "applying_graphs": []
+  },
+  "application:ofbiz-accounting": {
+    "items": [
+      {
+        "id": "transaction_engine/ofbiz-accounting",
+        "ontology": "transaction_engine",
+        "ontology_version": "1.0.0",
+        "owner": "project",
+        "contributors": ["transaction-engine"],
+        "scope": ["application:ofbiz-accounting", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The service-resource type model and eca files of the component(s) accounting of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+          "excludes": [
+            "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+            "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+            "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+            "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+            "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+            "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+            "ECA conditions are kept as text; condition-service targets are not followed",
+            "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+          ],
+          "depth": "services as transactions with one invoke step, their checks, the ECA actions they trigger, their implementing class",
+          "coverage": "complete"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:36:03.946Z",
+        "state": "active",
+        "counts": {
+          "nodes": 2004,
+          "links": 1515,
+          "by_status": { "asserted": 3421, "gap": 98 },
+          "by_type": {
+            "action": 57,
+            "check": 319,
+            "step": 808,
+            "transaction": 808,
+            "unresolved_reference": 12,
+            "has_step": 808,
+            "has_check": 319,
+            "has_action": 57,
+            "next_step": 49,
+            "code_implements": 282
+          },
+          "by_class": { "contains": 1184, "precedes": 49, "implements": 282 },
+          "by_gap_reason": { "unsupported_format": 98 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093603Z-727fe7d7eda0539e", "at": "2026-10-22T09:36:03.946Z" }
+      },
+      {
+        "id": "web_ui/ofbiz-accounting",
+        "ontology": "web_ui",
+        "ontology_version": "1.2.0",
+        "owner": "project",
+        "contributors": ["web-ui"],
+        "scope": ["application:ofbiz-accounting", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The controller request maps of the web applications of the components accounting of repository:ofbiz (web applications: accounting, ar, ap), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (95 service actions, 93 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+          "excludes": [
+            "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+            "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+            "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+            "forms that extend another form (extends, extends-resource) and the fields they inherit",
+            "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+            "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+            "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+            "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+          ],
+          "depth": "controller requests with their events and responses, widgets with their includes, targets and code calls, FreeMarker templates with their includes and URLs",
+          "coverage": "partial"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:35:58.302Z",
+        "state": "active",
+        "counts": {
+          "nodes": 2617,
+          "links": 3594,
+          "by_status": { "asserted": 4864, "gap": 347, "hypothesis": 1000 },
+          "by_type": {
+            "template": 802,
+            "entry_point": 1737,
+            "unresolved_reference": 78,
+            "includes": 895,
+            "renders": 1511,
+            "navigates": 710,
+            "submits_to": 272,
+            "calls_code": 170,
+            "code_implements": 36
+          },
+          "by_class": { "contains": 895, "depends_on": 2663, "implements": 36 },
+          "by_gap_reason": { "unsupported_format": 16, "unresolved_target": 272, "external_dependency": 59 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093558Z-531e15d9c1f116e6", "at": "2026-10-22T09:35:58.302Z" }
+      }
+    ],
+    "next_cursor": null,
+    "applying_graphs": []
+  },
+  "application:ofbiz-content": {
+    "items": [
+      {
+        "id": "transaction_engine/ofbiz-content",
+        "ontology": "transaction_engine",
+        "ontology_version": "1.0.0",
+        "owner": "project",
+        "contributors": ["transaction-engine"],
+        "scope": ["application:ofbiz-content", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The service-resource type model and eca files of the component(s) content of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+          "excludes": [
+            "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+            "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+            "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+            "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+            "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+            "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+            "ECA conditions are kept as text; condition-service targets are not followed",
+            "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+          ],
+          "depth": "services as transactions with one invoke step, their checks, the ECA actions they trigger, their implementing class",
+          "coverage": "complete"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:37:23.996Z",
+        "state": "active",
+        "counts": {
+          "nodes": 814,
+          "links": 630,
+          "by_status": { "asserted": 1403, "gap": 41 },
+          "by_type": {
+            "action": 28,
+            "check": 206,
+            "step": 288,
+            "transaction": 288,
+            "unresolved_reference": 4,
+            "has_step": 288,
+            "has_check": 206,
+            "has_action": 28,
+            "next_step": 14,
+            "code_implements": 94
+          },
+          "by_class": { "contains": 522, "precedes": 14, "implements": 94 },
+          "by_gap_reason": { "unsupported_format": 41 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093723Z-70db2b67c0a3f298", "at": "2026-10-22T09:37:23.996Z" }
+      },
+      {
+        "id": "web_ui/ofbiz-content",
+        "ontology": "web_ui",
+        "ontology_version": "1.2.0",
+        "owner": "project",
+        "contributors": ["web-ui"],
+        "scope": ["application:ofbiz-content", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The controller request maps of the web applications of the components content of repository:ofbiz (web applications: content), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (21 service actions, 32 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+          "excludes": [
+            "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+            "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+            "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+            "forms that extend another form (extends, extends-resource) and the fields they inherit",
+            "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+            "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+            "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+            "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+          ],
+          "depth": "controller requests with their events and responses, widgets with their includes, targets and code calls, FreeMarker templates with their includes and URLs",
+          "coverage": "partial"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:37:18.443Z",
+        "state": "active",
+        "counts": {
+          "nodes": 801,
+          "links": 1199,
+          "by_status": { "asserted": 1821, "gap": 102, "hypothesis": 77 },
+          "by_type": {
+            "template": 361,
+            "entry_point": 400,
+            "unresolved_reference": 40,
+            "includes": 336,
+            "renders": 350,
+            "navigates": 253,
+            "submits_to": 173,
+            "calls_code": 53,
+            "code_implements": 34
+          },
+          "by_class": { "contains": 336, "depends_on": 829, "implements": 34 },
+          "by_gap_reason": { "unresolved_target": 97, "external_dependency": 5 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093718Z-377fe797df626bac", "at": "2026-10-22T09:37:18.443Z" }
+      }
+    ],
+    "next_cursor": null,
+    "applying_graphs": []
+  },
+  "application:ofbiz-framework": {
+    "items": [
+      {
+        "id": "transaction_engine/ofbiz-framework",
+        "ontology": "transaction_engine",
+        "ontology_version": "1.0.0",
+        "owner": "project",
+        "contributors": ["transaction-engine"],
+        "scope": ["application:ofbiz-framework", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The service-resource type model and eca files of the component(s) base, catalina, common, datafile, entity, entityext, minilang, security, service, testtools, webapp, webtools, widget of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+          "excludes": [
+            "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+            "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+            "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+            "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+            "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+            "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+            "ECA conditions are kept as text; condition-service targets are not followed",
+            "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+          ],
+          "depth": "services as transactions with one invoke step, their checks, the ECA actions they trigger, their implementing class",
+          "coverage": "complete"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:35:40.193Z",
+        "state": "active",
+        "counts": {
+          "nodes": 931,
+          "links": 704,
+          "by_status": { "asserted": 1586, "gap": 49 },
+          "by_type": {
+            "action": 10,
+            "check": 147,
+            "step": 383,
+            "transaction": 383,
+            "unresolved_reference": 8,
+            "has_step": 383,
+            "has_check": 147,
+            "has_action": 10,
+            "next_step": 5,
+            "code_implements": 159
+          },
+          "by_class": { "contains": 540, "precedes": 5, "implements": 159 },
+          "by_gap_reason": { "unsupported_format": 41, "unresolved_target": 8 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093540Z-91a4196dd93bc011", "at": "2026-10-22T09:35:40.193Z" }
+      },
+      {
+        "id": "web_ui/ofbiz-framework",
+        "ontology": "web_ui",
+        "ontology_version": "1.2.0",
+        "owner": "project",
+        "contributors": ["web-ui"],
+        "scope": ["application:ofbiz-framework", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The controller request maps of the web applications of the components base, catalina, common, datafile, entity, entityext, minilang, security, service, testtools, webapp, webtools, widget of repository:ofbiz (web applications: webtools), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (11 service actions, 45 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+          "excludes": [
+            "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+            "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+            "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+            "forms that extend another form (extends, extends-resource) and the fields they inherit",
+            "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+            "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+            "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+            "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+          ],
+          "depth": "controller requests with their events and responses, widgets with their includes, targets and code calls, FreeMarker templates with their includes and URLs",
+          "coverage": "partial"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:35:34.557Z",
+        "state": "active",
+        "counts": {
+          "nodes": 678,
+          "links": 934,
+          "by_status": { "asserted": 1258, "gap": 299, "hypothesis": 55 },
+          "by_type": {
+            "template": 322,
+            "entry_point": 229,
+            "unresolved_reference": 127,
+            "includes": 341,
+            "renders": 182,
+            "navigates": 231,
+            "submits_to": 67,
+            "calls_code": 56,
+            "code_implements": 57
+          },
+          "by_class": { "contains": 341, "depends_on": 536, "implements": 57 },
+          "by_gap_reason": { "unsupported_format": 6, "unresolved_target": 281, "external_dependency": 12 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093534Z-b2cf2a946536e6e4", "at": "2026-10-22T09:35:34.557Z" }
+      }
+    ],
+    "next_cursor": null,
+    "applying_graphs": []
+  },
+  "application:ofbiz-humanres": {
+    "items": [
+      {
+        "id": "transaction_engine/ofbiz-humanres",
+        "ontology": "transaction_engine",
+        "ontology_version": "1.0.0",
+        "owner": "project",
+        "contributors": ["transaction-engine"],
+        "scope": ["application:ofbiz-humanres", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The service-resource type model and eca files of the component(s) humanres of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+          "excludes": [
+            "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+            "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+            "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+            "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+            "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+            "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+            "ECA conditions are kept as text; condition-service targets are not followed",
+            "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+          ],
+          "depth": "services as transactions with one invoke step, their checks, the ECA actions they trigger, their implementing class",
+          "coverage": "complete"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:36:49.917Z",
+        "state": "active",
+        "counts": {
+          "nodes": 365,
+          "links": 234,
+          "by_status": { "asserted": 599 },
+          "by_type": { "check": 103, "step": 131, "transaction": 131, "has_step": 131, "has_check": 103 },
+          "by_class": { "contains": 234 },
+          "by_gap_reason": {}
+        },
+        "last_replace": { "submission_id": "s-20261022T093649Z-bcda4173371fb8b3", "at": "2026-10-22T09:36:49.917Z" }
+      },
+      {
+        "id": "web_ui/ofbiz-humanres",
+        "ontology": "web_ui",
+        "ontology_version": "1.2.0",
+        "owner": "project",
+        "contributors": ["web-ui"],
+        "scope": ["application:ofbiz-humanres", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The controller request maps of the web applications of the components humanres of repository:ofbiz (web applications: humanres), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (43 service actions, 9 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+          "excludes": [
+            "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+            "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+            "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+            "forms that extend another form (extends, extends-resource) and the fields they inherit",
+            "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+            "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+            "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+            "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+          ],
+          "depth": "controller requests with their events and responses, widgets with their includes, targets and code calls, FreeMarker templates with their includes and URLs",
+          "coverage": "partial"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:36:44.473Z",
+        "state": "active",
+        "counts": {
+          "nodes": 1210,
+          "links": 1015,
+          "by_status": { "asserted": 2052, "gap": 42, "hypothesis": 131 },
+          "by_type": {
+            "template": 291,
+            "entry_point": 902,
+            "unresolved_reference": 17,
+            "includes": 364,
+            "renders": 228,
+            "navigates": 239,
+            "submits_to": 131,
+            "calls_code": 52,
+            "code_implements": 1
+          },
+          "by_class": { "contains": 364, "depends_on": 650, "implements": 1 },
+          "by_gap_reason": { "unsupported_format": 10, "unresolved_target": 24, "external_dependency": 8 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093644Z-8bb8f5c1418ad3b5", "at": "2026-10-22T09:36:44.473Z" }
+      }
+    ],
+    "next_cursor": null,
+    "applying_graphs": []
+  },
+  "application:ofbiz-manufacturing": {
+    "items": [
+      {
+        "id": "transaction_engine/ofbiz-manufacturing",
+        "ontology": "transaction_engine",
+        "ontology_version": "1.0.0",
+        "owner": "project",
+        "contributors": ["transaction-engine"],
+        "scope": ["application:ofbiz-manufacturing", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The service-resource type model and eca files of the component(s) manufacturing of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+          "excludes": [
+            "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+            "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+            "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+            "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+            "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+            "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+            "ECA conditions are kept as text; condition-service targets are not followed",
+            "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+          ],
+          "depth": "services as transactions with one invoke step, their checks, the ECA actions they trigger, their implementing class",
+          "coverage": "complete"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:36:38.685Z",
+        "state": "active",
+        "counts": {
+          "nodes": 177,
+          "links": 150,
+          "by_status": { "asserted": 318, "gap": 9 },
+          "by_type": {
+            "action": 1,
+            "check": 12,
+            "step": 81,
+            "transaction": 81,
+            "unresolved_reference": 2,
+            "has_step": 81,
+            "has_check": 12,
+            "has_action": 1,
+            "next_step": 1,
+            "code_implements": 55
+          },
+          "by_class": { "contains": 94, "precedes": 1, "implements": 55 },
+          "by_gap_reason": { "unsupported_format": 9 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093638Z-958a3157697979df", "at": "2026-10-22T09:36:38.685Z" }
+      },
+      {
+        "id": "web_ui/ofbiz-manufacturing",
+        "ontology": "web_ui",
+        "ontology_version": "1.2.0",
+        "owner": "project",
+        "contributors": ["web-ui"],
+        "scope": ["application:ofbiz-manufacturing", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The controller request maps of the web applications of the components manufacturing of repository:ofbiz (web applications: manufacturing), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (5 service actions, 32 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+          "excludes": [
+            "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+            "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+            "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+            "forms that extend another form (extends, extends-resource) and the fields they inherit",
+            "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+            "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+            "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+            "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+          ],
+          "depth": "controller requests with their events and responses, widgets with their includes, targets and code calls, FreeMarker templates with their includes and URLs",
+          "coverage": "partial"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:36:33.193Z",
+        "state": "active",
+        "counts": {
+          "nodes": 409,
+          "links": 606,
+          "by_status": { "asserted": 953, "gap": 39, "hypothesis": 23 },
+          "by_type": {
+            "template": 194,
+            "entry_point": 202,
+            "unresolved_reference": 13,
+            "includes": 188,
+            "renders": 135,
+            "navigates": 151,
+            "submits_to": 73,
+            "calls_code": 37,
+            "code_implements": 22
+          },
+          "by_class": { "contains": 188, "depends_on": 396, "implements": 22 },
+          "by_gap_reason": { "unresolved_target": 20, "external_dependency": 19 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093633Z-5e2a6110ebbf411a", "at": "2026-10-22T09:36:33.193Z" }
+      }
+    ],
+    "next_cursor": null,
+    "applying_graphs": []
+  },
+  "application:ofbiz-marketing": {
+    "items": [
+      {
+        "id": "transaction_engine/ofbiz-marketing",
+        "ontology": "transaction_engine",
+        "ontology_version": "1.0.0",
+        "owner": "project",
+        "contributors": ["transaction-engine"],
+        "scope": ["application:ofbiz-marketing", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The service-resource type model and eca files of the component(s) marketing of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+          "excludes": [
+            "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+            "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+            "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+            "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+            "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+            "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+            "ECA conditions are kept as text; condition-service targets are not followed",
+            "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+          ],
+          "depth": "services as transactions with one invoke step, their checks, the ECA actions they trigger, their implementing class",
+          "coverage": "complete"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:37:01.318Z",
+        "state": "active",
+        "counts": {
+          "nodes": 278,
+          "links": 187,
+          "by_status": { "asserted": 458, "gap": 7 },
+          "by_type": {
+            "action": 12,
+            "check": 44,
+            "step": 110,
+            "transaction": 110,
+            "unresolved_reference": 2,
+            "has_step": 110,
+            "has_check": 44,
+            "has_action": 12,
+            "next_step": 12,
+            "code_implements": 9
+          },
+          "by_class": { "contains": 166, "precedes": 12, "implements": 9 },
+          "by_gap_reason": { "unsupported_format": 7 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093701Z-41d9477c9fd05d97", "at": "2026-10-22T09:37:01.318Z" }
+      },
+      {
+        "id": "web_ui/ofbiz-marketing",
+        "ontology": "web_ui",
+        "ontology_version": "1.2.0",
+        "owner": "project",
+        "contributors": ["web-ui"],
+        "scope": ["application:ofbiz-marketing", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The controller request maps of the web applications of the components marketing of repository:ofbiz (web applications: marketing, SalesForceAutomation), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (41 service actions, 20 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+          "excludes": [
+            "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+            "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+            "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+            "forms that extend another form (extends, extends-resource) and the fields they inherit",
+            "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+            "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+            "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+            "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+          ],
+          "depth": "controller requests with their events and responses, widgets with their includes, targets and code calls, FreeMarker templates with their includes and URLs",
+          "coverage": "partial"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:36:55.806Z",
+        "state": "active",
+        "counts": {
+          "nodes": 1288,
+          "links": 804,
+          "by_status": { "asserted": 1891, "gap": 79, "hypothesis": 122 },
+          "by_type": {
+            "template": 251,
+            "entry_point": 1004,
+            "unresolved_reference": 33,
+            "includes": 324,
+            "renders": 145,
+            "navigates": 197,
+            "submits_to": 78,
+            "calls_code": 58,
+            "code_implements": 2
+          },
+          "by_class": { "contains": 324, "depends_on": 478, "implements": 2 },
+          "by_gap_reason": { "unsupported_format": 6, "unresolved_target": 63, "external_dependency": 10 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093655Z-1f682a95e4468c9c", "at": "2026-10-22T09:36:55.806Z" }
+      }
+    ],
+    "next_cursor": null,
+    "applying_graphs": []
+  },
+  "application:ofbiz-party": {
+    "items": [
+      {
+        "id": "transaction_engine/ofbiz-party",
+        "ontology": "transaction_engine",
+        "ontology_version": "1.0.0",
+        "owner": "project",
+        "contributors": ["transaction-engine"],
+        "scope": ["application:ofbiz-party", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The service-resource type model and eca files of the component(s) party of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+          "excludes": [
+            "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+            "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+            "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+            "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+            "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+            "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+            "ECA conditions are kept as text; condition-service targets are not followed",
+            "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+          ],
+          "depth": "services as transactions with one invoke step, their checks, the ECA actions they trigger, their implementing class",
+          "coverage": "complete"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:36:15.347Z",
+        "state": "active",
+        "counts": {
+          "nodes": 636,
+          "links": 487,
+          "by_status": { "asserted": 1047, "gap": 76 },
+          "by_type": {
+            "action": 22,
+            "check": 93,
+            "step": 257,
+            "transaction": 257,
+            "unresolved_reference": 7,
+            "has_step": 257,
+            "has_check": 93,
+            "has_action": 22,
+            "next_step": 10,
+            "code_implements": 105
+          },
+          "by_class": { "contains": 372, "precedes": 10, "implements": 105 },
+          "by_gap_reason": { "unsupported_format": 76 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093615Z-c21b005953e84e90", "at": "2026-10-22T09:36:15.347Z" }
+      },
+      {
+        "id": "web_ui/ofbiz-party",
+        "ontology": "web_ui",
+        "ontology_version": "1.2.0",
+        "owner": "project",
+        "contributors": ["web-ui"],
+        "scope": ["application:ofbiz-party", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The controller request maps of the web applications of the components party of repository:ofbiz (web applications: party), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (23 service actions, 57 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+          "excludes": [
+            "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+            "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+            "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+            "forms that extend another form (extends, extends-resource) and the fields they inherit",
+            "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+            "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+            "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+            "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+          ],
+          "depth": "controller requests with their events and responses, widgets with their includes, targets and code calls, FreeMarker templates with their includes and URLs",
+          "coverage": "partial"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:36:09.838Z",
+        "state": "active",
+        "counts": {
+          "nodes": 1123,
+          "links": 1140,
+          "by_status": { "asserted": 1974, "gap": 197, "hypothesis": 92 },
+          "by_type": {
+            "template": 357,
+            "entry_point": 688,
+            "unresolved_reference": 78,
+            "includes": 378,
+            "renders": 244,
+            "navigates": 279,
+            "submits_to": 137,
+            "calls_code": 79,
+            "code_implements": 23
+          },
+          "by_class": { "contains": 378, "depends_on": 739, "implements": 23 },
+          "by_gap_reason": { "unsupported_format": 6, "unresolved_target": 125, "external_dependency": 66 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093609Z-0d2ff34bc2ef8bcd", "at": "2026-10-22T09:36:09.838Z" }
+      }
+    ],
+    "next_cursor": null,
+    "applying_graphs": []
+  },
+  "application:ofbiz-product": {
+    "items": [
+      {
+        "id": "transaction_engine/ofbiz-product",
+        "ontology": "transaction_engine",
+        "ontology_version": "1.0.0",
+        "owner": "project",
+        "contributors": ["transaction-engine"],
+        "scope": ["application:ofbiz-product", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The service-resource type model and eca files of the component(s) product of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+          "excludes": [
+            "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+            "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+            "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+            "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+            "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+            "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+            "ECA conditions are kept as text; condition-service targets are not followed",
+            "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+          ],
+          "depth": "services as transactions with one invoke step, their checks, the ECA actions they trigger, their implementing class",
+          "coverage": "complete"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:36:27.500Z",
+        "state": "active",
+        "counts": {
+          "nodes": 2217,
+          "links": 1664,
+          "by_status": { "asserted": 3662, "gap": 219 },
+          "by_type": {
+            "action": 77,
+            "check": 372,
+            "step": 872,
+            "transaction": 872,
+            "unresolved_reference": 24,
+            "has_step": 872,
+            "has_check": 372,
+            "has_action": 77,
+            "next_step": 35,
+            "code_implements": 308
+          },
+          "by_class": { "contains": 1321, "precedes": 35, "implements": 308 },
+          "by_gap_reason": { "unsupported_format": 219 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093627Z-f01f5f9f36f1018b", "at": "2026-10-22T09:36:27.500Z" }
+      },
+      {
+        "id": "web_ui/ofbiz-product",
+        "ontology": "web_ui",
+        "ontology_version": "1.2.0",
+        "owner": "project",
+        "contributors": ["web-ui"],
+        "scope": ["application:ofbiz-product", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The controller request maps of the web applications of the components product of repository:ofbiz (web applications: catalog, facility), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (40 service actions, 93 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+          "excludes": [
+            "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+            "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+            "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+            "forms that extend another form (extends, extends-resource) and the fields they inherit",
+            "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+            "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+            "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+            "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+          ],
+          "depth": "controller requests with their events and responses, widgets with their includes, targets and code calls, FreeMarker templates with their includes and URLs",
+          "coverage": "partial"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:36:21.768Z",
+        "state": "active",
+        "counts": {
+          "nodes": 1755,
+          "links": 3009,
+          "by_status": { "asserted": 4233, "gap": 285, "hypothesis": 246 },
+          "by_type": {
+            "template": 753,
+            "entry_point": 914,
+            "unresolved_reference": 88,
+            "includes": 823,
+            "renders": 796,
+            "navigates": 725,
+            "submits_to": 462,
+            "calls_code": 133,
+            "code_implements": 70
+          },
+          "by_class": { "contains": 823, "depends_on": 2116, "implements": 70 },
+          "by_gap_reason": { "unsupported_format": 14, "unresolved_target": 183, "external_dependency": 88 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093621Z-76c391bf3231d517", "at": "2026-10-22T09:36:21.768Z" }
+      }
+    ],
+    "next_cursor": null,
+    "applying_graphs": []
+  },
+  "application:ofbiz-workeffort": {
+    "items": [
+      {
+        "id": "transaction_engine/ofbiz-workeffort",
+        "ontology": "transaction_engine",
+        "ontology_version": "1.0.0",
+        "owner": "project",
+        "contributors": ["transaction-engine"],
+        "scope": ["application:ofbiz-workeffort", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The service-resource type model and eca files of the component(s) workeffort of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+          "excludes": [
+            "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+            "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+            "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+            "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+            "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+            "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+            "ECA conditions are kept as text; condition-service targets are not followed",
+            "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+          ],
+          "depth": "services as transactions with one invoke step, their checks, the ECA actions they trigger, their implementing class",
+          "coverage": "complete"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:37:12.593Z",
+        "state": "active",
+        "counts": {
+          "nodes": 440,
+          "links": 313,
+          "by_status": { "asserted": 731, "gap": 22 },
+          "by_type": {
+            "action": 18,
+            "check": 87,
+            "step": 167,
+            "transaction": 167,
+            "unresolved_reference": 1,
+            "has_step": 167,
+            "has_check": 87,
+            "has_action": 18,
+            "next_step": 8,
+            "code_implements": 33
+          },
+          "by_class": { "contains": 272, "precedes": 8, "implements": 33 },
+          "by_gap_reason": { "unsupported_format": 22 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093712Z-daa37ea5fdcc5ae8", "at": "2026-10-22T09:37:12.593Z" }
+      },
+      {
+        "id": "web_ui/ofbiz-workeffort",
+        "ontology": "web_ui",
+        "ontology_version": "1.2.0",
+        "owner": "project",
+        "contributors": ["web-ui"],
+        "scope": ["application:ofbiz-workeffort", "repository:ofbiz"],
+        "perimeter": {
+          "covers": "The controller request maps of the web applications of the components workeffort of repository:ofbiz (web applications: workeffort), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (10 service actions, 11 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+          "excludes": [
+            "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+            "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+            "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+            "forms that extend another form (extends, extends-resource) and the fields they inherit",
+            "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+            "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+            "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+            "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+          ],
+          "depth": "controller requests with their events and responses, widgets with their includes, targets and code calls, FreeMarker templates with their includes and URLs",
+          "coverage": "partial"
+        },
+        "version": 1,
+        "version_at": "2026-10-22T09:37:07.088Z",
+        "state": "active",
+        "counts": {
+          "nodes": 364,
+          "links": 474,
+          "by_status": { "asserted": 640, "gap": 135, "hypothesis": 63 },
+          "by_type": {
+            "template": 141,
+            "entry_point": 164,
+            "unresolved_reference": 59,
+            "includes": 162,
+            "renders": 108,
+            "navigates": 141,
+            "submits_to": 41,
+            "calls_code": 21,
+            "code_implements": 1
+          },
+          "by_class": { "contains": 162, "depends_on": 311, "implements": 1 },
+          "by_gap_reason": { "unresolved_target": 119, "external_dependency": 16 }
+        },
+        "last_replace": { "submission_id": "s-20261022T093707Z-233657a624c6e36d", "at": "2026-10-22T09:37:07.088Z" }
+      }
+    ],
+    "next_cursor": null,
+    "applying_graphs": []
+  }
+}

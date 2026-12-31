@@ -1,0 +1,32 @@
+# OFBiz platform brief: the macro application, its sub-applications, and the gaps read right
+
+Decided by the product owner on 2026-10-22, on the demo hub of `docs/OFBIZ-DEMO-BRIEF.md` (27 graphs, branch
+`feat/ofbiz-demo`). Two findings on the first morning: the application list shows ten OFBiz components flat, where the
+product owner wants to pick **the macro application** and see **the whole system**, then drill down into the
+sub-applications; and every sub-application's queue asks for **material to provide**, although the code is public and
+complete. The second finding has four causes, all generic: CodeGraph 1.6.2 indexes no Groovy (473 files, 535 services
+and the screens' scripts are gaps `unsupported_format`); the queue ranks the gaps of `web_ui` and `transaction_engine`
+graphs as material to provide, where those of `technical` and `data_access` are agent work (`CODE_ONTOLOGIES` in
+`server/src/read/pending.ts`); the screens reader marks an include of another component (a `common` decorator) as an
+`external_dependency` although the target is in the repository; external libraries are expected gaps.
+
+## Decisions
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | **`anchors@1.1.0`** (enriches 1.0.0): link `application_contains` (class `contains`, source `application`, target `application`: a platform contains a sub-application; one level is enough, a cycle is refused by the constraint `contains_is_acyclic` or by the reader), nothing else; draft, catalog file, proposal 17 section, loader and catalog tests. `demo/ofbiz/load/anchors.ndjson` gains the ten `application_contains` links from `application:ofbiz`. | The hierarchy the product owner wants, in the model the field already uses (a platform anchor plus one per application). |
+| 2 | **Reads aggregate over a platform**: `list_pending_decisions {anchor_id}` on an application that contains others reads the graphs scoped on it **and** on the applications it contains (one level, at most 50, through the `application_contains` links of the anchors graph; the lots say which graph); the six anchor-scoped seed views (`tables_without_ddl`, `perimeter_resources`, `unread_material`, `datum_whereabouts`, `rule_perimeter`, `rule_map`) do the same in their Cypher (one `OPTIONAL MATCH` on the containment link, then `g.scope` on the platform or on a contained application); `find_anchors` unchanged. Tests on the fake store (a platform with two applications; the queue counts both; a view reaches a graph of a sub-application). | Global views on the platform, by construction. |
+| 3 | **Gaps of a reader are agent work, never material**: `web_ui` and `transaction_engine` join `CODE_ONTOLOGIES` in the queue (their `unresolved_target`, `external_dependency` and `unsupported_format` gaps are lots of `agent_work` whose message names the reader to add, as `view:unread_material` does); the messages of both languages updated; tests. | The material of an open-source demo is already there; what is missing is a reader. |
+| 4 | **Frontend**: the application selector shows platforms with their sub-applications indented (from `find_anchors` plus the `application_contains` links read through `find_elements` on the anchors graph, links of that type); the explorer's application page of a platform lists its own graphs, then a **« Sous-applications »** section with one row per contained application (its graph count, a link to its explorer page), and a sub-application's page links back to its platform; the queue and the views on a platform work through decision 2 (no change but a line saying the scope includes the sub-applications). Tests (frontend project). | Pick OFBiz, see the system, drill down. |
+| 5 | **Readers**: `demo/ofbiz/screens` resolves a `component://<other component>` location (decorator, include, view page, FTL) to the key of that component's `web_ui` graph as a cross-graph endpoint (the application of the component by the same mapping; the kernel checks the endpoint exists: `load.sh` loads `framework` first, then the components; a missing graph stays a gap `unresolved_target` with the graph named); a **Groovy reader** `demo/ofbiz/groovy` (`@kanopai/demo-ofbiz-groovy`): every `.groovy` file under the components becomes a `file` node (language groovy), its classes `class` nodes and its top-level or class methods `method`/`function` nodes with lines, `contains` links, `tool` evidence, written as a **pure delta** into `technical/ofbiz` under the `codegraph` principal (no `replace_scope`; `load.sh` runs it right after `kanopai submit`, and the README says a re-submit of the index retires them until the next run); the screens reader's `<script location>` and the services reader's Groovy `location` then resolve to those nodes where the ontology allows (`calls_code` to `technical/file` in `web_ui@1.2.0`; `transaction_engine`'s `code_implements` accepts a class only: a script service points at the file through the link attribute `script_file` and stays a gap `unsupported_format` with that path, counted apart). Tests on `fixtures/toy-ofbiz` (a Groovy script with two `def` and one class; a decorator of another toy component `fixtures/toy-ofbiz/framework/common/widget/CommonScreens.xml`). | The gaps that are not gaps. |
+| 6 | Models: Sonnet, effort high on packages 1+2+3 (one agent: read layer and ontology), medium on 4 (frontend), high on 5 (readers); three agents in parallel worktrees; decisions in `docs/DECISIONS.md` part 23 under each package's heading; the orchestrator reloads the demo hub, checks the platform page, the aggregated queue and `unread_material` on `application:ofbiz`, and writes `docs/MVP-STATUS.md` section 20 and the measurements. | Budget. |
+
+## What done means
+
+- `anchors@1.1.0`, the read-layer aggregation and the queue natures with their tests; the frontend tree and platform
+  page with their tests; the Groovy reader and the cross-component resolution with their tests; `pnpm lint` and
+  `pnpm test:unit` green; nothing OFBiz-specific outside `demo/ofbiz/` and `fixtures/toy-ofbiz/`.
+- On the demo hub, reloaded: the selector shows OFBiz with its ten sub-applications; `application:ofbiz` answers the
+  queue, `perimeter_resources` and `unread_material` over every component; the order component's screens link to the
+  common decorators of the framework graph; the Groovy files and methods are in `technical/ofbiz`; the queue of a
+  sub-application holds no `material_to_provide` lot that names a reader's gap.

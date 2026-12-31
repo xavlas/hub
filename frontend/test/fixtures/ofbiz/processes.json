@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "id": "n-ef5f9bd0346cfe5b37a7c5f2",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "process",
+      "natural_key": "process:order-to-cash",
+      "label": "Order to cash",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "As-is sales order to cash of the OFBiz order manager: a customer service representative enters the order for a customer, the payment is authorized and the order approved (or rejected), the warehouse picks, packs and ships it in the Facility Manager, the system invoices the packed shipment and captures the payment, the accounting receives and applies the payments that are not captured.",
+        "title": "Order to cash",
+        "process": "order-to-cash",
+        "module": "Order"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T12:45:44.127Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T12:45:44.127Z",
+      "retired": false
+    }
+  ],
+  "next_cursor": null,
+  "applying_graphs": []
+}

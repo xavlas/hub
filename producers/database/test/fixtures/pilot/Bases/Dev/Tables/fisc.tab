@@ -1,0 +1,31 @@
+-- ============================================================
+--   Nom de la base   :  PILOT
+--   Nom de SGBD      :  ORACLE Version 7.x
+--   Date de création :  21/06/2002  12:31
+-- ============================================================
+
+-- ============================================================
+--   Table : FISC
+-- ============================================================
+create table FISC
+(
+    ISSU_IDEN                      NUMBER(8)              not null,
+    HOLD_IDEN                      NUMBER(7)              not null,
+    TITU_NUME                      NUMBER(2)              not null,
+    FISC_EXER                      NUMBER(4)              not null,
+    FISC_EXCL                      VARCHAR2(25)           null    ,
+    FISC_INDI_RECT                 VARCHAR2(1)            null    ,
+    FISC_INDI_RES                  VARCHAR(1)             not null,
+    constraint PK_FISC primary key (ISSU_IDEN, HOLD_IDEN, TITU_NUME, FISC_EXER,FISC_INDI_RES)
+)
+/
+
+COMMENT ON COLUMN FISC.ISSU_IDEN IS 'Identifiant de l''émetteur';
+COMMENT ON COLUMN FISC.HOLD_IDEN IS 'Identifiant de l''actionnaire';
+COMMENT ON COLUMN FISC.TITU_NUME IS 'Identifiant du titulaire';
+COMMENT ON COLUMN FISC.FISC_EXER IS 'Exercice fiscal';
+COMMENT ON COLUMN FISC.FISC_EXCL IS 'Motif d''exclusion';
+COMMENT ON COLUMN FISC.FISC_INDI_RECT IS 'Indicateur de rectification';
+COMMENT ON COLUMN FISC.FISC_INDI_RES IS 'Indicateur résident';
+
+/

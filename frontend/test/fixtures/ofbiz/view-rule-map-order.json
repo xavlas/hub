@@ -1,0 +1,205 @@
+{
+  "view": {
+    "id": "n-0393e82a930c2af4e0e7affc",
+    "natural_key": "view:rule_map",
+    "name": "Map of a business rule",
+    "presentation": "map",
+    "scope": "anchor",
+    "parameters": [
+      {
+        "name": "application",
+        "type": "anchor",
+        "optional": false
+      },
+      {
+        "name": "rule",
+        "type": "string",
+        "optional": false
+      }
+    ]
+  },
+  "columns": ["rule", "link", "element", "link_2", "neighbour"],
+  "rows": [
+    [
+      {
+        "id": "n-f4914a2d48c2696f26f8829f",
+        "kind": "node",
+        "graph_id": "process/ofbiz-order",
+        "type": "task",
+        "natural_key": "task:order-to-cash/store-order",
+        "label": "Store the order",
+        "status": "asserted",
+        "source_id": null,
+        "target_id": null
+      },
+      {
+        "id": "l-implements-6c8286b8748bf3655f29e21b",
+        "kind": "link",
+        "graph_id": "process/ofbiz-order",
+        "type": "engine_realizes",
+        "natural_key": "engine_realizes(transaction_engine/ofbiz-order::action:storeOrder/invoke/resetGrandTotal->task:order-to-cash/store-order)",
+        "label": "engine_realizes(transaction_engine/ofbiz-order::action:storeOrder/invoke/resetGrandTotal->task:order-to-cash/store-order)",
+        "status": "hypothesis",
+        "source_id": "n-10665f3fbe1f41b5278fec7f",
+        "target_id": "n-f4914a2d48c2696f26f8829f"
+      },
+      {
+        "id": "n-10665f3fbe1f41b5278fec7f",
+        "kind": "node",
+        "graph_id": "transaction_engine/ofbiz-order",
+        "type": "action",
+        "natural_key": "action:storeOrder/invoke/resetGrandTotal",
+        "label": "resetGrandTotal (return)",
+        "status": "asserted",
+        "source_id": null,
+        "target_id": null
+      },
+      null,
+      null
+    ],
+    [
+      {
+        "id": "n-f4914a2d48c2696f26f8829f",
+        "kind": "node",
+        "graph_id": "process/ofbiz-order",
+        "type": "task",
+        "natural_key": "task:order-to-cash/store-order",
+        "label": "Store the order",
+        "status": "asserted",
+        "source_id": null,
+        "target_id": null
+      },
+      {
+        "id": "l-implements-afa421ea7a3f7eb767781de9",
+        "kind": "link",
+        "graph_id": "process/ofbiz-order",
+        "type": "engine_realizes",
+        "natural_key": "engine_realizes(transaction_engine/ofbiz-order::transaction:storeOrder->task:order-to-cash/store-order)",
+        "label": "engine_realizes(transaction_engine/ofbiz-order::transaction:storeOrder->task:order-to-cash/store-order)",
+        "status": "hypothesis",
+        "source_id": "n-0c628b840a381d59db497ce0",
+        "target_id": "n-f4914a2d48c2696f26f8829f"
+      },
+      {
+        "id": "n-0c628b840a381d59db497ce0",
+        "kind": "node",
+        "graph_id": "transaction_engine/ofbiz-order",
+        "type": "transaction",
+        "natural_key": "transaction:storeOrder",
+        "label": "storeOrder",
+        "status": "asserted",
+        "source_id": null,
+        "target_id": null
+      },
+      {
+        "id": "l-contains-fae95b70765d9026a025899e",
+        "kind": "link",
+        "graph_id": "transaction_engine/ofbiz-order",
+        "type": "has_step",
+        "natural_key": "has_step(transaction:storeOrder->step:storeOrder/invoke)",
+        "label": "has_step(transaction:storeOrder->step:storeOrder/invoke)",
+        "status": "asserted",
+        "source_id": "n-0c628b840a381d59db497ce0",
+        "target_id": "n-6bc59b4a5ce52b57f81fa8d0"
+      },
+      {
+        "id": "n-6bc59b4a5ce52b57f81fa8d0",
+        "kind": "node",
+        "graph_id": "transaction_engine/ofbiz-order",
+        "type": "step",
+        "natural_key": "step:storeOrder/invoke",
+        "label": "storeOrder (invoke)",
+        "status": "asserted",
+        "source_id": null,
+        "target_id": null
+      }
+    ]
+  ],
+  "truncated": false,
+  "next_cursor": null,
+  "elapsed_ms": 68,
+  "applying_graphs": [],
+  "elements": {
+    "nodes": [
+      {
+        "id": "n-f4914a2d48c2696f26f8829f",
+        "kind": "node",
+        "graph_id": "process/ofbiz-order",
+        "type": "task",
+        "natural_key": "task:order-to-cash/store-order",
+        "label": "Store the order",
+        "status": "asserted",
+        "source_id": null,
+        "target_id": null
+      },
+      {
+        "id": "n-10665f3fbe1f41b5278fec7f",
+        "kind": "node",
+        "graph_id": "transaction_engine/ofbiz-order",
+        "type": "action",
+        "natural_key": "action:storeOrder/invoke/resetGrandTotal",
+        "label": "resetGrandTotal (return)",
+        "status": "asserted",
+        "source_id": null,
+        "target_id": null
+      },
+      {
+        "id": "n-0c628b840a381d59db497ce0",
+        "kind": "node",
+        "graph_id": "transaction_engine/ofbiz-order",
+        "type": "transaction",
+        "natural_key": "transaction:storeOrder",
+        "label": "storeOrder",
+        "status": "asserted",
+        "source_id": null,
+        "target_id": null
+      },
+      {
+        "id": "n-6bc59b4a5ce52b57f81fa8d0",
+        "kind": "node",
+        "graph_id": "transaction_engine/ofbiz-order",
+        "type": "step",
+        "natural_key": "step:storeOrder/invoke",
+        "label": "storeOrder (invoke)",
+        "status": "asserted",
+        "source_id": null,
+        "target_id": null
+      }
+    ],
+    "links": [
+      {
+        "id": "l-implements-6c8286b8748bf3655f29e21b",
+        "kind": "link",
+        "graph_id": "process/ofbiz-order",
+        "type": "engine_realizes",
+        "natural_key": "engine_realizes(transaction_engine/ofbiz-order::action:storeOrder/invoke/resetGrandTotal->task:order-to-cash/store-order)",
+        "label": "engine_realizes(transaction_engine/ofbiz-order::action:storeOrder/invoke/resetGrandTotal->task:order-to-cash/store-order)",
+        "status": "hypothesis",
+        "source_id": "n-10665f3fbe1f41b5278fec7f",
+        "target_id": "n-f4914a2d48c2696f26f8829f"
+      },
+      {
+        "id": "l-implements-afa421ea7a3f7eb767781de9",
+        "kind": "link",
+        "graph_id": "process/ofbiz-order",
+        "type": "engine_realizes",
+        "natural_key": "engine_realizes(transaction_engine/ofbiz-order::transaction:storeOrder->task:order-to-cash/store-order)",
+        "label": "engine_realizes(transaction_engine/ofbiz-order::transaction:storeOrder->task:order-to-cash/store-order)",
+        "status": "hypothesis",
+        "source_id": "n-0c628b840a381d59db497ce0",
+        "target_id": "n-f4914a2d48c2696f26f8829f"
+      },
+      {
+        "id": "l-contains-fae95b70765d9026a025899e",
+        "kind": "link",
+        "graph_id": "transaction_engine/ofbiz-order",
+        "type": "has_step",
+        "natural_key": "has_step(transaction:storeOrder->step:storeOrder/invoke)",
+        "label": "has_step(transaction:storeOrder->step:storeOrder/invoke)",
+        "status": "asserted",
+        "source_id": "n-0c628b840a381d59db497ce0",
+        "target_id": "n-6bc59b4a5ce52b57f81fa8d0"
+      }
+    ]
+  }
+}

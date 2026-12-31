@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <description>Toy services: one per engine the reader knows</description>
+
+  <!-- engine java: a class and a method of the technical graph, a permission service, an implemented interface -->
+  <service name="createToyOrder" engine="java" location="org.apache.ofbiz.toy.service.ToyServices" invoke="createToyOrder" auth="true">
+    <description>Create a toy order</description>
+    <implements service="toyOrderInterface"/>
+    <permission-service service-name="toyPermission" main-action="CREATE"/>
+    <auto-attributes entity-name="ToyOrder" include="pk" mode="INOUT" optional="true"/>
+    <attribute name="note" type="String" mode="IN" optional="true"/>
+  </service>
+
+  <!-- the permission service named above: java too -->
+  <service name="toyPermission" engine="java" location="org.apache.ofbiz.toy.service.ToyServices" invoke="toyPermission">
+    <description>Checks a toy permission</description>
+    <attribute name="mainAction" type="String" mode="IN"/>
+  </service>
+
+  <!-- engine groovy: the script is indexed as a file by the technical graph of the tests, which links classes only -->
+  <service name="updateToyOrder" engine="groovy" location="component://toy/src/main/groovy/org/apache/ofbiz/toy/ToyScripts.groovy" invoke="updateToyOrder" auth="true" use-transaction="false">
+    <description>Update a toy order</description>
+    <required-permissions join-type="OR">
+      <check-permission permission="TOY_ADMIN" action="_UPDATE"/>
+      <check-permission permission="TOY_ORDER" action="_UPDATE"/>
+    </required-permissions>
+    <auto-attributes entity-name="ToyOrder" include="nonpk" mode="IN" optional="true"/>
+  </service>
+
+  <!-- engine entity-auto: no code, the entity is an attribute -->
+  <service name="createToyItem" default-entity-name="ToyItem" engine="entity-auto" invoke="create" auth="true">
+    <description>Create a ToyItem record</description>
+    <auto-attributes include="pk" mode="IN"/>
+    <auto-attributes include="nonpk" mode="IN" optional="true"/>
+  </service>
+
+  <!-- a java class that the repository does not hold -->
+  <service name="notifyToyOrder" engine="java" location="org.apache.ofbiz.toy.service.MissingServices" invoke="notifyToyOrder"/>
+
+  <!-- a Groovy script that the technical graph does not hold -->
+  <service name="archiveToyOrder" engine="groovy" location="component://toy/src/main/groovy/org/apache/ofbiz/toy/Archive.groovy" invoke="archiveToyOrder"/>
+
+  <!-- a group: its invoked services are an attribute -->
+  <service name="runToyFlow" engine="group">
+    <group>
+      <invoke name="createToyOrder" result-to-context="true"/>
+      <invoke name="notifyToyOrder"/>
+    </group>
+  </service>
+
+  <!-- a java service whose method the class does not have -->
+  <service name="purgeToyOrder" engine="java" location="org.apache.ofbiz.toy.service.ToyServices" invoke="purgeToyOrder"/>
+</services>

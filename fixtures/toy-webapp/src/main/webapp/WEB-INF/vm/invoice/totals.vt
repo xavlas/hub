@@ -1,0 +1,7 @@
+## The tax template is not in the repository: a gap
+#parse("invoice/tax.vt")
+<p class="total">Total: $invoice.total</p>
+<form action="$link.contextPath/order.do" method="post">
+  <input type="hidden" name="task" value="print"/>
+  <button type="submit">Reprint</button>
+</form>

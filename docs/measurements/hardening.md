@@ -1,0 +1,21 @@
+# Hardening sprint: checks on the live hub (2026-10-15)
+
+The sprint (H1 to H6, `docs/DECISIONS.md` part 7) was merged into `feat/pilot` at `aa536f9` and the stack was rebuilt on the kept volumes with `REUSE_INDEX=1 podman-compose -f compose/podman-compose.yml up -d --build`, after `cp compose/.env.example compose/.env` (H2: no silent dev keys). Checks run by the orchestrator through the MCP with the dev principals.
+
+| Check | Result |
+|---|---|
+| Server starts with `KANOPAI_REQUIRE_KEYS=1` | Yes, 10 principals loaded, catalog lists `governance@1.1.0` next to `1.0.0` |
+| Governance migration 1.0.0 → 1.1.0 (H3) | Submitted at startup by `kanopai`, `pending_review` (`ontology_version_change`), approved by `steward`, applied: graph `governance` version 15; eight `ontology_release` nodes including `governance@1.1.0` |
+| Dev seed under the no-self-approval rule (H2) | Startup log: "the seed principal submits the anchors; another steward must approve them"; no seed submission because the anchors already exist |
+| (a) Arbitrated contradictions become `refuted` (H5) | The eight links kept their stored `contradiction` until a new human evidence touched them (known limit of H5). The product owner re-affirmed the arbitration (`s-20261015T104024Z-88aa1578da9ae823`, 8 `add_evidence`, reviewed by `steward`): diff `introduced.refuted 8, resolved.contradiction 8`. After the apply: status `refuted`, `arbitration {polarity: contradicts, by: operator}`, explanation "A human arbitration settled the contradiction against this claim: it is false for this revision"; graph counts `asserted 544, refuted 8, contradiction 0` |
+| (b) Corrected links to `PAYT.BANK_CNTRY_ID` | `asserted`, level `confirmed`, unchanged |
+| (c) `traverse` from `file:Executables_server/XPILCA05/Xpilca05/XPilca05.cpp` (H4) | depth 4, `limit 2000`: 1,305 nodes and 1,600 links, **not truncated**, hops 4 / 37 / 211 / 1,053 nodes (the `exclude_link_types` values given in that call did not match the real `unresolved_*` link type names, so nothing was excluded; with the eight real `unresolved_*` types excluded the demo script measured 1,210 nodes and 1,403 links, same tables and columns); reaches 9 tables (`STLM`, `SO`, `BRANCH`, `RTNS`, `RAST`, `CALD`, `PAYT`, `ENCS`, `PRED`) and 524 columns. Before the sprint the same traversal was truncated at hop 3 with no table |
+| (d) No self-approval (H2) | Covered by unit and integration tests (`mcp.itest`: "forbids a tool or the submitter to review"); on the live hub every submission of the day made by `operator` was reviewed by `steward`. Not exercised live against a pending submission to avoid writing a test submission into the hub |
+| (e) Export/import keeps owner and families (H1, reduced scope) | Covered by the integration round trip (owner `team-demo` kept, families kept, second import a no-op). Not re-run live: a second Neo4j in the 3.7 GB VM killed the hub's Neo4j during the pilot |
+| CodeGraph producer re-run on the new image | `technical/pilot` re-submitted, 661,832 items, everything reaffirmed, auto-approved, exit 0 |
+| Tests | `pnpm lint` green; 932 unit tests; 90 integration tests; `meta.ts` at 100 % branch coverage |
+
+## What the sprint did not do as planned
+
+- **H1 was implemented in reduced form by the review fixer, not by the H1 agent.** The H1 agent returned a plan with five questions instead of code: it read the product owner's personal working rules ("ask questions one by one", "no deliverable without a green light on the plan"), injected into every subagent, as applying to itself. The fixer's version: the export writes `deposited_by {principal, team}` on each evidence and the graph owner in `imported_from.owner`; the import checks each evidence against the families its depositor has in the **target's** principals file (an unknown depositor is capped at `inference`), and keeps the declared owner. The original plan carried the depositor's families inside the export; this version requires the target to know the depositor. Recorded as a decision to revisit.
+- The integration and documentation agents stopped before touching the hub for the same reason; the orchestrator rebuilt the stack, approved the migration and ran the checks above.

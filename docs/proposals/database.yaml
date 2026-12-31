@@ -1,0 +1,583 @@
+# KanopAI ontology proposal: database (an Oracle schema read from its DDL and SQL*Plus scripts).
+# Grammar: docs/DESIGN.md section 3.1. Draft for the pilot (docs/PILOT-BRIEF.md). The governance agent
+# sends it to propose, then publishes it as catalog/database/1.0.0.yaml with "proposal: <proposal key>" added.
+#
+# Evidence rules (the producer deposits evidence, the kernel derives the level; VISION 6.2, 6.3):
+# - Structure read from top-level DDL statements (CREATE TABLE and its columns and constraints, COMMENT ON, CREATE
+#   INDEX, CREATE SEQUENCE, CREATE SYNONYM, CREATE TYPE, the header of CREATE TRIGGER, PROCEDURE, FUNCTION, PACKAGE
+#   and PACKAGE BODY with their declared members, ALTER TABLE, top-level DML, SQL*Plus START and @) is family tool:
+#   one shared evidence per run, {family: tool, target: {uri: "kanopai-ddl:<run id>?rev=<commit>"}}. Level asserted.
+#   Covers every node, contains, defines, implements_package, indexes, indexes_column, trigger_on, synonym_for,
+#   touches, includes, variant_of, and column_references whose basis is foreign_key.
+# - Names found inside PL/SQL bodies, view and materialized view queries, trigger bodies and scheduler program
+#   actions, and column references inferred from the naming convention, are family inference: one shared evidence
+#   per run, {family: inference, target: {uri: "kanopai-ddl:<run id>?rev=<commit>#name-resolution"}}. Level
+#   hypothesis. Covers references, derived_column, and column_references whose basis is naming_convention. A tolerant
+#   parser reads names, not what Oracle resolves (synonyms, local variables, aliases and dynamic SQL can differ).
+# - The producer is a tool principal: its families are [tool, inference]. It never deposits code evidence on its own
+#   elements. Other producers may cite the code-bearing nodes of this graph as code evidence (resolves_evidence).
+# - Gaps: a file the parser did not fully understand is a gap of reason parse_failure on its sql_file node (the
+#   objects it did read stay); a file that is not SQL (.sh, .txt) is unsupported_format; an object named by a
+#   statement whose kind is certain but defined in no file read is created under its own key with a gap of reason
+#   missing_source (so that links of other graphs keep their target once the definition is found); a name whose
+#   kind is unknown is an undefined_object (unresolved_target, or external_dependency for another owner, a database
+#   link, a SYS view or an Oracle-supplied package). A link whose target is a gap node is itself declared a gap with
+#   the same reason. The producer never invents an object, a column or a type.
+kanopai_ontology: 1
+ontology: database
+version: 1.0.0
+status: published
+description: >
+  One Oracle schema of one application, read from the DDL and SQL*Plus scripts of one repository by a
+  deterministic DDL reader (for pilot: Bases/Dev). Nodes: the schema, its tables, views and materialized views
+  with their columns, indexes, sequences, synonyms, object types, triggers, standalone procedures and functions,
+  packages with their bodies and members, scheduler jobs, and every script file read. A graph describes one schema:
+  keys are Oracle names in upper case and unqualified (an object qualified with the schema owner is the same object;
+  public synonyms belong to the pseudo-schema PUBLIC). Keys: "table:<NAME>", "column:<TABLE>.<COLUMN>" (also for the
+  columns of views), "procedure:<PACKAGE>.<NAME>[~<n>]" for a package member, where ~n marks the n-th further
+  overload in declaration order (spec first, then body), "procedure:<NAME>" for a standalone procedure, and
+  "file:<path relative to the repository root>" for a script. The graph is replaced as a whole on every run
+  (replace_scope "graph"). Structure read from top-level DDL statements is tool evidence (asserted); references
+  found by name inside PL/SQL bodies, view queries and scheduler actions, and column references inferred from the
+  naming convention, are inference (hypothesis). An object named by a statement whose kind is certain (COMMENT ON
+  COLUMN, CREATE INDEX ON, a trigger ON, REFERENCES, ALTER TABLE) but defined in no file read is a node under its
+  own key with a declared gap of reason missing_source; a name whose kind is unknown is an undefined_object gap.
+  Code that reads or writes the schema is not in this graph: see the ontology data_access. A client variant of the
+  schema (pilot Bases/Custom/<variant>) is a separate graph of this ontology, scoped on the variant's own
+  application anchor (for example application:pilot-core with repository:pilot), holding only the objects
+  the client scripts create or alter, each linked by variant_of to the base object it extends.
+
+graph:
+  scope_anchor_types: [application, repository]
+  cardinality: one_per_scope
+  id_pattern: "database/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+type_groups:
+  relation: [table, view, materialized_view]
+  callable: [procedure, function, package]
+  data: ["@relation", column, sequence, synonym]
+  accessible: ["@data", "@callable"]
+  program: [procedure, function, package, package_body, trigger, object_type, scheduler_job]
+  schema_object: ["@relation", sequence, synonym, index, trigger, procedure, function, package, package_body,
+                  object_type, scheduler_job]
+  code_bearing: [view, materialized_view, trigger, procedure, function, package, package_body, object_type,
+                 scheduler_job, sql_file]
+
+# Holders for YAML merge keys; top-level keys starting with "x-" are ignored by the loader.
+x-object-attributes: &object_attributes
+  name:        { type: string, required: true, max_length: 128, description: "Oracle name in upper case, unqualified (a quoted identifier keeps its case)." }
+  source_file: { type: string, description: "Path of the file whose statement defines the object (the source of its defines link). Absent on a gap node." }
+  start_line:  { type: integer, volatile: true, description: "First line of the defining statement. A citation, never identity." }
+  comment:     { type: text, max_length: 4000, description: "Text of COMMENT ON, as written." }
+
+x-object: &object
+  anchor: inherit
+  gap: allowed
+  label_attribute: name
+  form: []
+  fallback_keys:
+    - [source_file]
+  locator: [source_file, start_line]
+
+x-routine-attributes: &routine_attributes
+  <<: *object_attributes
+  package_name:    { type: string, description: "Package of a member; absent for a standalone procedure or function." }
+  qualified_name:  { type: string, required: true, description: "PACKAGE.NAME for a member, NAME otherwise." }
+  key_ordinal:     { type: integer, description: "n of the ~n key suffix of a further overload; absent for the first one." }
+  parameters:      { type: "string[]", description: "Parameters as 'NAME MODE TYPE', in order." }
+  signature:       { type: string, description: "Normalized '(MODE TYPE, ...)[ RETURN TYPE]'; the form of the routine." }
+  visibility:      { type: enum, values: [standalone, public, private], required: true, description: "public: declared in the package spec; private: only in the body." }
+  defined_in_body: { type: boolean, description: "A public member also has a body; false when the body is missing or was not read." }
+  end_line:        { type: integer, volatile: true }
+
+x-routine: &routine
+  <<: *object
+  label_attribute: qualified_name
+  resolves_evidence: [code]
+  form: [signature]
+  fallback_keys:
+    - [package_name, signature]
+    - [source_file, start_line]
+
+x-reference-attributes: &reference_attributes
+  occurrences: { type: integer, required: true, volatile: true, description: "Number of occurrences merged into this link." }
+  first_line:  { type: integer, volatile: true, description: "First occurrence line in the source file (citation)." }
+  sites:       { type: "string[]", volatile: true, description: "Up to 8 occurrences 'path:line' (citations)." }
+
+node_types:
+  schema:
+    description: >
+      The Oracle schema (owner) the graph describes, and the pseudo-schema PUBLIC that holds public synonyms.
+      Contains every schema object. Its name comes from the producer's configuration (the owner the DDL is run as)
+      and from owner-qualified names in the DDL (pilot: PILDBA).
+    natural_key: { template: "schema:{NAME}", example: "schema:PILDBA", pattern: '^schema:[A-Za-z][A-Za-z0-9_$#]*$' }
+    anchor: inherit
+    gap: never
+    label_attribute: name
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name:      { type: string, required: true }
+      is_public: { type: boolean, description: "True for the pseudo-schema PUBLIC." }
+
+  table:
+    <<: *object
+    description: >
+      A table (CREATE TABLE). Its columns are column nodes it contains; the primary key, unique and check
+      constraints are attributes; a declared foreign key is a column_references link per column pair. A table named
+      by COMMENT ON TABLE, CREATE INDEX ON, ALTER TABLE or REFERENCES but created in no file read is a gap of reason
+      missing_source.
+    natural_key: { template: "table:{NAME}", example: "table:CNTRY", pattern: '^table:[A-Za-z][A-Za-z0-9_$#]*$' }
+    fallback_keys:
+      - [source_file]
+      - [comment]
+    attributes:
+      <<: *object_attributes
+      temporary:           { type: boolean, description: "GLOBAL TEMPORARY table." }
+      organization:        { type: string, description: "heap or index, when written." }
+      tablespace:          { type: string }
+      primary_key_name:    { type: string }
+      primary_key_columns: { type: "string[]", description: "Columns of the primary key, in order." }
+      unique_constraints:  { type: "string[]", description: "'NAME(COL1,COL2)' for each unique constraint." }
+      check_constraints:   { type: "string[]", description: "'NAME: condition' for each check constraint (NAME is '-' when unnamed)." }
+
+  column:
+    description: >
+      A column of a table, view or materialized view. Defined by the CREATE TABLE column list, by ALTER TABLE ADD in
+      any file read (a column the canonical CREATE lacks), or by the select list of a view. A column named by
+      COMMENT ON COLUMN, an index, a %TYPE, an INSERT column list or an UPDATE SET list but defined nowhere is a gap
+      of reason missing_source under its own key. ALTER TABLE MODIFY and DROP COLUMN in scripts are not applied: they
+      are recorded as operations of touches links.
+    natural_key: { template: "column:{TABLE}.{COLUMN}", example: "column:CNTRY.CNTRY_FLAG_SEPA", pattern: '^column:[A-Za-z][A-Za-z0-9_$#]*\.[A-Za-z][A-Za-z0-9_$#]*$' }
+    anchor: inherit
+    gap: allowed
+    label_attribute: qualified_name
+    form: [data_type]
+    fallback_keys:
+      - [table_name, comment]
+      - [table_name, position]
+    locator: [source_file, start_line]
+    attributes:
+      <<: *object_attributes
+      table_name:       { type: string, required: true, description: "Name of the table, view or materialized view that contains the column." }
+      qualified_name:   { type: string, required: true, description: "TABLE.COLUMN." }
+      data_type:        { type: string, description: "Base type in upper case: VARCHAR2, NUMBER, DATE, CHAR, CLOB, or a type name. Absent for a view column whose type is not written." }
+      data_length:      { type: integer }
+      data_precision:   { type: integer }
+      data_scale:       { type: integer }
+      length_semantics: { type: enum, values: [byte, char], description: "VARCHAR2(n BYTE) or VARCHAR2(n CHAR), when written." }
+      type_text:        { type: string, description: "Type as written, for example 'VARCHAR2(1 BYTE)'." }
+      nullable:         { type: boolean, description: "False for NOT NULL or a primary key column." }
+      default_value:    { type: string, description: "DEFAULT expression as written." }
+      position:         { type: integer, volatile: true, description: "Ordinal in the defining statement, from 1." }
+      in_primary_key:   { type: boolean }
+      defined_by:       { type: enum, values: [create_table, alter_table, view_select, none], required: true, description: "none on a gap node." }
+
+  view:
+    <<: *object
+    description: >
+      A view (CREATE [OR REPLACE] [FORCE] VIEW). Its columns are column nodes it contains, named by the explicit
+      column list or by the select list of its first SELECT; derived_column links say which base column a view
+      column selects, when the select item is a plain column reference.
+    natural_key: { template: "view:{NAME}", example: "view:VTITU_ADDR", pattern: '^view:[A-Za-z][A-Za-z0-9_$#]*$' }
+    resolves_evidence: [code]
+    fallback_keys:
+      - [source_file]
+      - [comment]
+    attributes:
+      <<: *object_attributes
+      force:           { type: boolean }
+      query_text:      { type: text, max_length: 20000, description: "The query as written, truncated to 20000 characters." }
+      query_truncated: { type: boolean }
+
+  materialized_view:
+    <<: *object
+    description: A materialized view (CREATE MATERIALIZED VIEW). Its columns are column nodes it contains.
+    natural_key: { template: "materialized_view:{NAME}", example: "materialized_view:MV_DEP", pattern: '^materialized_view:[A-Za-z][A-Za-z0-9_$#]*$' }
+    resolves_evidence: [code]
+    attributes:
+      <<: *object_attributes
+      build:           { type: string, description: "IMMEDIATE or DEFERRED, when written." }
+      refresh_method:  { type: string, description: "FAST, COMPLETE, FORCE or NEVER, when written." }
+      refresh_mode:    { type: string, description: "ON COMMIT or ON DEMAND, when written." }
+      refresh_start:   { type: string, description: "START WITH expression as written." }
+      refresh_next:    { type: string, description: "NEXT expression as written." }
+      query_text:      { type: text, max_length: 20000 }
+      query_truncated: { type: boolean }
+
+  sequence:
+    <<: *object
+    description: A sequence (CREATE SEQUENCE). Bounds are strings because Oracle bounds exceed 2^53.
+    natural_key: { template: "sequence:{NAME}", example: "sequence:SGR", pattern: '^sequence:[A-Za-z][A-Za-z0-9_$#]*$' }
+    attributes:
+      <<: *object_attributes
+      start_with:   { type: string }
+      increment_by: { type: integer }
+      min_value:    { type: string }
+      max_value:    { type: string }
+      cycle:        { type: boolean }
+      cache:        { type: integer, description: "0 for NOCACHE." }
+      ordered:      { type: boolean }
+
+  synonym:
+    <<: *object
+    description: >
+      A synonym (CREATE [OR REPLACE] [PUBLIC] SYNONYM). A public synonym is contained by schema PUBLIC and keyed
+      "synonym:PUBLIC.<NAME>". Its target is a synonym_for link.
+    natural_key: { template: "synonym:[PUBLIC.]{NAME}", example: "synonym:PUBLIC.ALLOW", pattern: '^synonym:(PUBLIC\.)?[A-Za-z][A-Za-z0-9_$#]*$' }
+    form: [target_name]
+    fallback_keys:
+      - [target_name]
+    attributes:
+      <<: *object_attributes
+      public:      { type: boolean, required: true }
+      target_name: { type: string, required: true, description: "Target as written: [OWNER.]NAME[@DBLINK]." }
+      db_link:     { type: string }
+
+  index:
+    <<: *object
+    description: >
+      An index (CREATE [UNIQUE|BITMAP] INDEX). indexes links it to its table, indexes_column to each indexed
+      column. An index on a table created in no file read points to that table as a gap node.
+    natural_key: { template: "index:{NAME}", example: "index:PK_ALLOW", pattern: '^index:[A-Za-z][A-Za-z0-9_$#]*$' }
+    fallback_keys:
+      - [table_name, columns]
+      - [source_file]
+    attributes:
+      <<: *object_attributes
+      table_name:  { type: string, required: true }
+      unique:      { type: boolean, required: true }
+      index_kind:  { type: enum, values: [normal, bitmap, function_based, other], required: true }
+      columns:     { type: "string[]", description: "Indexed columns in order." }
+      expressions: { type: "string[]", description: "Expressions of a function-based index, as written." }
+      tablespace:  { type: string }
+
+  object_type:
+    <<: *object
+    description: An object or collection type (CREATE [OR REPLACE] TYPE, with its TYPE BODY when there is one).
+    natural_key: { template: "object_type:{NAME}", example: "object_type:ADDRESS_SPLIT", pattern: '^object_type:[A-Za-z][A-Za-z0-9_$#]*$' }
+    resolves_evidence: [code]
+    attributes:
+      <<: *object_attributes
+      type_kind:       { type: enum, values: [object, varray, nested_table, incomplete, other], required: true }
+      element_type:    { type: string, description: "Element type of a collection, as written." }
+      attribute_names: { type: "string[]" }
+      has_body:        { type: boolean }
+
+  trigger:
+    <<: *object
+    description: >
+      A trigger (CREATE [OR REPLACE] TRIGGER). trigger_on links it to its table, view or schema; the names its
+      body mentions are references links (inference).
+    natural_key: { template: "trigger:{NAME}", example: "trigger:PAYT_MOD_BRANCH", pattern: '^trigger:[A-Za-z][A-Za-z0-9_$#]*$' }
+    resolves_evidence: [code]
+    form: [timing, events]
+    attributes:
+      <<: *object_attributes
+      table_name:     { type: string, description: "Table or view the trigger is on; absent for a schema or database trigger." }
+      timing:         { type: enum, values: [before, after, instead_of, compound, other], required: true }
+      events:         { type: "string[]", required: true, description: "insert, update, delete, or the DDL or database events, in lower case." }
+      update_columns: { type: "string[]", description: "Columns of UPDATE OF." }
+      for_each_row:   { type: boolean }
+      when_condition: { type: string }
+      end_line:       { type: integer, volatile: true }
+
+  procedure:
+    <<: *routine
+    description: >
+      A standalone procedure (CREATE [OR REPLACE] PROCEDURE) or a procedure of a package. A public member is
+      contained by its package, a private one by the package body.
+    natural_key:
+      template: "procedure:[{PACKAGE}.]{NAME}[~{n}]"
+      example: "procedure:ARCHIVERESTORETAX.ARCHIVE_TAX"
+      pattern: '^procedure:([A-Za-z][A-Za-z0-9_$#]*\.)?[A-Za-z][A-Za-z0-9_$#]*(~[1-9][0-9]*)?$'
+    attributes: *routine_attributes
+
+  function:
+    <<: *routine
+    description: A standalone function (CREATE [OR REPLACE] FUNCTION) or a function of a package, contained like a procedure.
+    natural_key:
+      template: "function:[{PACKAGE}.]{NAME}[~{n}]"
+      example: "function:ISSECTORVALID"
+      pattern: '^function:([A-Za-z][A-Za-z0-9_$#]*\.)?[A-Za-z][A-Za-z0-9_$#]*(~[1-9][0-9]*)?$'
+    attributes:
+      <<: *routine_attributes
+      return_type: { type: string, required: true }
+
+  package:
+    <<: *object
+    description: >
+      A package specification (CREATE [OR REPLACE] PACKAGE). Contains its public procedures and functions; its body
+      is a package_body node linked by implements_package.
+    natural_key: { template: "package:{NAME}", example: "package:ARCHIVERESTORETAX", pattern: '^package:[A-Za-z][A-Za-z0-9_$#]*$' }
+    resolves_evidence: [code]
+    attributes:
+      <<: *object_attributes
+      has_body: { type: boolean }
+      end_line: { type: integer, volatile: true }
+
+  package_body:
+    <<: *object
+    description: >
+      A package body (CREATE [OR REPLACE] PACKAGE BODY), kept apart from its specification because the code lives
+      here: it contains the private members, and the names it mentions outside a member are its references links.
+      A body the parser could not follow to its end is a gap of reason parse_failure (the members read stay).
+    natural_key: { template: "package_body:{NAME}", example: "package_body:ARCHIVERESTORETAX", pattern: '^package_body:[A-Za-z][A-Za-z0-9_$#]*$' }
+    resolves_evidence: [code]
+    attributes:
+      <<: *object_attributes
+      end_line: { type: integer, volatile: true }
+
+  scheduler_job:
+    <<: *object
+    description: >
+      A job created by DBMS_SCHEDULER.CREATE_JOB in a script (pilot Bases/Dev/Scheduler). The routine its
+      program runs is a references link (inference).
+    natural_key: { template: "scheduler_job:{NAME}", example: "scheduler_job:UPD_MGR_ID", pattern: '^scheduler_job:[A-Za-z][A-Za-z0-9_$#]*$' }
+    resolves_evidence: [code]
+    attributes:
+      <<: *object_attributes
+      program_name:    { type: string }
+      program_type:    { type: string, description: "PLSQL_BLOCK, STORED_PROCEDURE, EXECUTABLE, as written." }
+      action_text:     { type: text, max_length: 4000 }
+      repeat_interval: { type: string }
+      enabled:         { type: boolean }
+
+  sql_file:
+    description: >
+      A file read by the producer under the DDL root (pilot: Bases/Dev, about 2,060 files). Defines the objects whose
+      definition it holds (defines), touches the objects its other top-level statements name (touches), and runs
+      the files it starts (includes). Gap reasons: parse_failure when some statements were not understood (the
+      gap detail gives their count and first lines), unsupported_format for a file that is not SQL, missing_source
+      for a file that another file starts but that does not exist.
+    natural_key: { template: "file:{path}", example: "file:Bases/Dev/Tables/CNTRY.tab", pattern: '^file:[^/].*$' }
+    anchor: inherit
+    gap: allowed
+    label_attribute: path
+    resolves_evidence: [code]
+    form: []
+    fallback_keys:
+      - [content_hash]
+    locator: [path]
+    attributes:
+      path:                { type: string, required: true, description: "Path relative to the repository root, with '/' separators." }
+      folder:              { type: string, description: "First folder under the DDL root: Tables, Index, Procedures, Packages, Triggers, Types, Vue_materialisee, Sequences, Synonymes, Scheduler, Scripts." }
+      encoding:            { type: enum, values: [utf-8, iso-8859-1], description: "Strict UTF-8 when the bytes decode as such, otherwise ISO-8859-1 (most pilot files)." }
+      content_hash:        { type: string, volatile: true, description: "sha256 of the bytes." }
+      size:                { type: integer, volatile: true }
+      statements:          { type: integer, volatile: true, description: "Statements found." }
+      unparsed_statements: { type: integer, volatile: true, description: "Statements not understood (the parse_failure detail)." }
+      header_dbms:         { type: string, description: "DBMS named by the file header comment, as written." }
+
+  undefined_object:
+    description: >
+      A name a statement of this graph refers to, whose kind is unknown and that no file read defines: always a
+      gap. Reason unresolved_target for a name of this schema (it may be defined in a variant, by dynamic SQL or in a
+      file outside the perimeter); external_dependency for another owner, a database link, a SYS or dictionary view
+      (DBA_*, ALL_*, USER_*, V$*) or an Oracle-supplied package (DBMS_*, UTL_*). SQL functions and pseudo-columns
+      (SYSDATE, NVL, DUAL, ROWNUM) are language, not references.
+    natural_key: { template: "undefined:{NAME}", example: "undefined:VPAYT2SEC", pattern: '^undefined:.+$' }
+    anchor: inherit
+    gap: always
+    label_attribute: name
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name:                { type: string, required: true, description: "As referenced, upper case: NAME, OWNER.NAME or NAME@DBLINK." }
+      expected_kinds:      { type: "string[]", description: "Kinds the referring statements allow: table, view, sequence, procedure, function, package, object_type, synonym." }
+      referenced_columns:  { type: "string[]", description: "Column names referred to through this name." }
+      occurrences:         { type: integer, volatile: true }
+      referencing_objects: { type: integer, volatile: true }
+
+link_types:
+  contains:
+    class: contains
+    description: >
+      Logical containment: the schema contains its objects; a table, view or materialized view contains its
+      columns; a package contains its public members and a package body its private ones.
+    source: [schema, table, view, materialized_view, package, package_body]
+    target: ["@schema_object", column]
+    gap: never
+    typical: ["schema->@schema_object", "@relation->column", "package->procedure", "package->function",
+              "package_body->procedure", "package_body->function"]
+
+  defines:
+    class: contains
+    description: >
+      The file holds the statement the object was read from. When several files create the same object, the file of
+      the object's kind folder whose base name is the object name wins, otherwise the first in path order; the other
+      files touch the object with operation create.
+    source: [sql_file]
+    target: ["@schema_object", column]
+    gap: never
+    locator: [start_line]
+    attributes:
+      statement:  { type: string, required: true, description: "Statement kind in lower case, for example 'create table', 'alter table add'." }
+      start_line: { type: integer, volatile: true }
+
+  implements_package:
+    class: implements
+    description: The package body implements its specification. A body whose specification was read in no file points to the package as a gap node.
+    source: [package_body]
+    target: [package]
+    gap: allowed
+
+  indexes:
+    class: depends_on
+    description: The index is built on this table or materialized view (it does not exist without it).
+    source: [index]
+    target: [table, materialized_view, undefined_object]
+    gap: allowed
+
+  indexes_column:
+    class: depends_on
+    description: The index covers this column.
+    source: [index]
+    target: [column, undefined_object]
+    gap: allowed
+    attributes:
+      position:   { type: integer, required: true, description: "Rank in the index key, from 1." }
+      descending: { type: boolean }
+
+  trigger_on:
+    class: depends_on
+    description: The trigger fires on events of this table or view (or schema for a DDL trigger).
+    source: [trigger]
+    target: [table, view, schema, undefined_object]
+    gap: allowed
+
+  column_references:
+    class: depends_on
+    description: >
+      The column refers to a key column of another table. basis foreign_key: a declared FOREIGN KEY constraint (tool
+      evidence). basis naming_convention: the column has exactly the name of the single-column primary key of
+      another table, as in pilot where foreign keys are rarely declared (inference evidence). One link per
+      column pair.
+    source: [column]
+    target: [column]
+    gap: allowed
+    attributes:
+      basis:           { type: enum, values: [foreign_key, naming_convention], required: true }
+      constraint_name: { type: string, description: "For basis foreign_key." }
+      on_delete:       { type: string, description: "CASCADE or SET NULL, when written." }
+
+  synonym_for:
+    class: denotes
+    description: The synonym is a name for this object. A target in another schema or behind a database link is an undefined_object of reason external_dependency.
+    source: [synonym]
+    target: ["@accessible", object_type, undefined_object]
+    gap: allowed
+
+  references:
+    class: depends_on
+    description: >
+      Code of the source names this object inside a PL/SQL body, a view or materialized view query, a trigger body,
+      a type body, a scheduler action or an anonymous block of a script. Found by name by a tolerant parser:
+      inference evidence. A column is referenced only when its table is explicit (TABLE.COLUMN, a %TYPE, an INSERT
+      column list, an UPDATE SET list, or a single-table FROM); otherwise only the table is referenced. A reference
+      through a synonym targets the synonym.
+    source: ["@code_bearing"]
+    target: ["@accessible", object_type, undefined_object]
+    gap: allowed
+    locator: [first_line, sites]
+    attributes:
+      <<: *reference_attributes
+      usages: { type: "string[]", required: true, description: "select, insert, update, delete, merge, lock, call, type_ref (%TYPE), rowtype_ref (%ROWTYPE), nextval, other." }
+
+  touches:
+    class: depends_on
+    description: >
+      A top-level statement of a script names this object without being its definition: a second CREATE, ALTER,
+      DROP, RENAME, TRUNCATE, COMMENT, GRANT or DML (data fixes, migrations). Read by the parser from the statement
+      head: tool evidence. Names inside an anonymous block are references links instead.
+    source: [sql_file]
+    target: ["@schema_object", column, undefined_object]
+    gap: allowed
+    locator: [first_line, sites]
+    attributes:
+      <<: *reference_attributes
+      operations: { type: "string[]", required: true, description: "create, alter, drop, rename, truncate, comment, grant, insert, update, delete, merge." }
+
+  includes:
+    class: depends_on
+    description: The file runs this file (SQL*Plus START, @ or @@; $PILOT_BASE resolves to the DDL root). A started file that does not exist is a sql_file gap node of reason missing_source.
+    source: [sql_file]
+    target: [sql_file]
+    gap: allowed
+    locator: [first_line]
+    attributes:
+      as_written: { type: string, required: true }
+      first_line: { type: integer, volatile: true }
+
+  derived_column:
+    class: derives_from
+    description: The view or materialized view column selects this column (the select item is a plain column reference). Inference evidence.
+    source: [column]
+    target: [column, undefined_object]
+    gap: allowed
+    attributes:
+      expression: { type: string, description: "Select item as written." }
+
+  variant_of:
+    class: derives_from
+    description: >
+      In a client variant graph: the object or column extends or redefines this object of the base graph (same key
+      in the base graph, found by the producer: tool evidence). Objects that exist only in the variant have none.
+    source: ["@schema_object", column]
+    target: ["database/@schema_object", "database/column"]
+    gap: allowed
+
+constraints:
+  - id: columns_are_contained
+    kind: node_has_link_of_class
+    node_types: [column]
+    class: contains
+    direction: in
+    description: Every column is contained by a table, a view or a materialized view.
+  - id: objects_are_contained
+    kind: node_has_link_of_class
+    node_types: ["@schema_object"]
+    class: contains
+    direction: in
+    description: Every schema object is contained by its schema, and every package member by its package or body.
+  - id: objects_have_a_definition
+    kind: node_has_attribute
+    node_types: ["@schema_object", column]
+    attribute: source_file
+    description: Every object and column was read from a file; the violations are the missing_source gaps.
+  - id: indexes_index_a_relation
+    kind: node_has_link_of_class
+    node_types: [index]
+    class: depends_on
+    direction: out
+    description: Every index is built on a table or materialized view, or points to one as a gap.
+  - id: triggers_fire_on_something
+    kind: node_has_link_of_class
+    node_types: [trigger]
+    class: depends_on
+    direction: out
+    description: Every trigger fires on a table, view or schema, or points to one as a gap (any depends_on link counts; structure_resolved_or_gap checks trigger_on itself).
+  - id: bodies_implement_a_package
+    kind: node_has_link_of_class
+    node_types: [package_body]
+    class: implements
+    direction: out
+    description: Every package body implements its specification.
+  - id: files_have_an_encoding
+    kind: node_has_attribute
+    node_types: [sql_file]
+    attribute: encoding
+    description: Every file read has its encoding (Latin-1 and UTF-8 files are mixed in pilot).
+  - id: structure_resolved_or_gap
+    kind: link_target_resolved_or_gap
+    link_types: [implements_package, indexes, indexes_column, trigger_on, column_references, synonym_for, includes, variant_of]
+    description: Every structural link targets an object defined in a file read, or is a declared gap.
+  - id: references_resolved_or_gap
+    kind: link_target_resolved_or_gap
+    link_types: [references, touches, derived_column]
+    description: Every name found in code or scripts resolves to a defined object, or is a declared gap.

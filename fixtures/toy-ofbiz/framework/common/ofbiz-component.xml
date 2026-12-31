@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ofbiz-component name="common" enabled="true">
+  <resource-loader name="main" type="component"/>
+  <webapp name="common" title="Common" server="default-server" location="webapp/common" mount-point="/common"/>
+</ofbiz-component>

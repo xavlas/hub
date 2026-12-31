@@ -1,0 +1,6 @@
+## Invoice layout: lines, then totals
+<div class="invoice">
+  <h2>Invoice $invoice.order.id</h2>
+  #parse("invoice/lines.vt")
+  #parse("invoice/totals.vt")
+</div>

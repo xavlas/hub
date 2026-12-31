@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<forms xmlns="http://ofbiz.apache.org/Widget-Form">
+    <form name="FindToys" type="single" target="findToys" title="Find toys">
+        <alt-target target="updateToy" use-when="toy!=null"/>
+        <field name="toyId"><text/></field>
+        <field name="name"><text/></field>
+        <field name="submitButton"><submit/></field>
+    </form>
+</forms>

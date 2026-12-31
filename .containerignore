@@ -1,0 +1,13 @@
+codebasetest/
+**/node_modules/
+**/.codegraph/
+.git/
+docs/design-candidates/
+server/test/
+producers/codegraph/test/
+.claude/
+coverage/
+# The server image copies the whole context into its frontend build stage: client text and local keys stay out.
+**/runs/
+frontend/dist/
+compose/.env

@@ -1,0 +1,297 @@
+# KanopAI ontology proposal: process (VISION 6.6 "parcours contient étape", docs/PROCESS-BRIEF.md section 2).
+# Grammar: docs/DESIGN.md section 3.1. Draft for the process chantier: the governance path sends it to propose, then
+# publishes it as catalog/process/1.0.0.yaml with "proposal: <proposal key>" added. It refers to the ontologies
+# functional, technical and database, all published.
+#
+# A minimal BPMN 2.0 subset, enough for the settlement of a stock order and for a valid BPMN 2.0 XML export: process,
+# lane, task, event (start, end, intermediate; trigger none, message, timer), gateway (exclusive, parallel),
+# sequence_flow, message_flow, data_object. A new BPMN element is added by a new version of this ontology.
+#
+# Evidence rules (the producer deposits evidence, the kernel derives the level; VISION 6.2, 6.3):
+# - A step read in a specification is family document and targets the document node of the functional graph,
+#   {element: {key: "document:<reference>", graph: "functional/<app>"}}, with the section in citation. It resolves
+#   (functional/document resolves document) and caps at hypothesis.
+# - A name the agent matched mechanically (search_existing, find_elements) adds family inference with a note saying
+#   which search found it. Level hypothesis.
+# - Code: the elevation deposits code (or configuration) evidence that targets the technical node where it verified
+#   the claim (the main file of the executable, the method or Pro*C function that writes the table), so an
+#   implemented_by or uses_data link rises to asserted; contrary code evidence makes a contradiction for the workshop.
+# - The product owner's workshop deposits human evidence (supports or contradicts, overrules): confirmed or refuted.
+# - Gaps: a step that nobody can source is never left without a link: its realizes or implemented_by link comes from
+#   an unresolved_reference node with the name kept, declared a gap (unresolved_target). A cited table, executable
+#   or screen is never invented.
+kanopai_ontology: 1
+ontology: process
+version: 1.0.0
+status: published
+description: >
+  The business processes of one application, as a minimal BPMN 2.0 subset: a process holds lanes (an actor, a
+  system or an external party), the lanes hold tasks, events (start, end, intermediate; trigger none, message or
+  timer) and gateways (exclusive or parallel), sequence flows order them, message flows join lanes, data objects
+  stand for the documents a step handles. One graph per application (process/<application>), holding every process
+  of that application; every key of an element carries the id of its process, a short stable id the producer gives
+  (settlement-stock-order), and every element carries it in its process attribute. A task does not duplicate the
+  functional graph: functional nodes (requirements, screens, treatments, webservices, business rules) realize it,
+  technical or database code implements it (implemented_by), and it uses database tables and columns (uses_data).
+  Both implements links are stored from the implementing thing to the step (VISION 6.6, as code_implements in
+  functional), so "what realizes this step" is one incoming implements hop, and a traverse from a task follows
+  incoming implements to the treatment and the code, then depends_on to the tables. Search before create: resolve
+  every functional, technical and database name with search_existing and find_elements before linking; a name that
+  resolves to nothing is an unresolved_reference gap. A re-discovery of one process is a delta that restates every
+  element of the process and removes the ones it no longer has (keys starting with "<type>:<process id>/"); a
+  replace_scope "graph" restates every process of the application. In both, the evidence of other principals (a
+  workshop's human evidence) stays on the elements restated. Evidence: a step read in a specification is family
+  document targeting the document node of functional/<app> (hypothesis); code evidence on a technical node raises a
+  link to asserted; a workshop confirms or refutes.
+
+graph:
+  scope_anchor_types: [application]
+  cardinality: one_per_scope
+  id_pattern: "process/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+type_groups:
+  flow_node: [task, event, gateway]
+
+# Holders for YAML merge keys; top-level keys starting with "x-" are ignored by the loader.
+x-element: &element
+  anchor: inherit
+  gap: never
+  form: []
+  fallback_keys: []
+  locator: []
+  label_attribute: title
+
+x-in-process: &in_process
+  process: { type: string, required: true, description: "Id of the process the element belongs to (the part after 'process:')." }
+  title:   { type: string, required: true, max_length: 300, description: "Name of the element as the sources or the workshop give it." }
+  description: { type: text }
+
+node_types:
+  process:
+    <<: *element
+    description: A business process of the application (the settlement of a stock order). Contains its lanes and data objects; starts with its start events and ends with its end events.
+    natural_key: { template: "process:{process}", example: "process:settlement-stock-order", pattern: '^process:[a-z0-9][a-z0-9-]*$' }
+    duplicate_check: true
+    attributes:
+      process:     { type: string, required: true, description: "Short stable id given by the producer, [a-z0-9-]." }
+      title:       { type: string, required: true, max_length: 300 }
+      description: { type: text }
+      module:      { type: string, description: "Functional module the process belongs to, as the functional graph names it." }
+
+  lane:
+    <<: *element
+    description: A lane of a process (BPMN lane), one of an actor (a back-office user, the issuer), a system (the pilot application, a batch) or an external party (the broker, the depository). Contains the tasks, events and gateways it performs.
+    natural_key: { template: "lane:{process}/{lane}", example: "lane:settlement-stock-order/back-office", pattern: '^lane:[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$' }
+    attributes:
+      <<: *in_process
+      lane_kind: { type: enum, values: [actor, system, external], required: true }
+      order:     { type: integer, description: "Position of the lane from the top in the diagram." }
+
+  task:
+    <<: *element
+    description: >
+      A step of a process (BPMN task). Realized by functional nodes (realizes), implemented by code (implemented_by),
+      using tables and columns (uses_data). Its kind is the BPMN task type: user (a person on a screen), service (a
+      call to a system or a webservice), script (a batch treatment), manual (no system), send, receive, business_rule.
+    natural_key: { template: "task:{process}/{task}", example: "task:settlement-stock-order/book-settlement", pattern: '^task:[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$' }
+    duplicate_check: true
+    attributes:
+      <<: *in_process
+      task_kind: { type: enum, values: [user, service, script, manual, send, receive, business_rule, other], required: true }
+
+  event:
+    <<: *element
+    description: A BPMN event of a process. A start event begins it, an end event ends it, an intermediate event waits for a message or a timer within the flow.
+    natural_key: { template: "event:{process}/{event}", example: "event:settlement-stock-order/execution-notice-received", pattern: '^event:[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$' }
+    attributes:
+      <<: *in_process
+      kind:    { type: enum, values: [start, end, intermediate], required: true }
+      trigger: { type: enum, values: [none, message, timer], required: true }
+      timer:   { type: string, description: "For a timer: the delay or date as the sources give it (J+2, end of day)." }
+      message: { type: string, description: "For a message: the message received or sent (an execution notice, a file)." }
+
+  gateway:
+    <<: *element
+    description: A BPMN gateway. Exclusive (one outgoing flow, chosen by its condition) or parallel (every outgoing flow; joins wait for every incoming flow).
+    natural_key: { template: "gateway:{process}/{gateway}", example: "gateway:settlement-stock-order/order-executed", pattern: '^gateway:[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$' }
+    attributes:
+      <<: *in_process
+      kind: { type: enum, values: [exclusive, parallel], required: true }
+
+  data_object:
+    <<: *element
+    description: A BPMN data object of a process (an order, an execution notice, a settlement file). Tasks use it; it may stand for database tables (uses_data).
+    natural_key: { template: "data_object:{process}/{data_object}", example: "data_object:settlement-stock-order/execution-notice", pattern: '^data_object:[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$' }
+    attributes:
+      <<: *in_process
+
+  unresolved_reference:
+    description: >
+      A name that the sources cite for a step and that resolves to nothing in the graphs searched (an executable or
+      function with no technical node, a table or column absent from the database graph, a screen or treatment with
+      no functional node), or a step that nobody can source (expected_kind other, hint saying what is missing).
+      Always a gap; the realizes, implemented_by or uses_data link that cites it is declared a gap too. Kept so that
+      the gap list is the list of names to find.
+    natural_key: { template: "unresolved:{expected_kind}:{name}", example: "unresolved:executable:XSord03", pattern: '^unresolved:(executable|function|method|class|file|table|view|column|requirement|screen|treatment|webservice|business_rule|other):.+$' }
+    anchor: inherit
+    gap: always
+    label_attribute: name
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name:            { type: string, required: true, description: "As written in the source (TABLE.COLUMN in upper case for a column)." }
+      expected_kind:   { type: enum, values: [executable, function, method, class, file, table, view, column, requirement, screen, treatment, webservice, business_rule, other], required: true }
+      searched_graphs: { type: "string[]", description: "Graphs searched before declaring the gap." }
+      hint:            { type: text, description: "What the source says about it, in a few words." }
+
+link_types:
+  process_contains:
+    class: contains
+    description: The process contains this lane or data object.
+    source: [process]
+    target: [lane, data_object]
+    gap: never
+
+  lane_member:
+    class: contains
+    description: The lane performs this task, event or gateway (BPMN flowNodeRef). Every flow node is in exactly one lane.
+    source: [lane]
+    target: ["@flow_node"]
+    gap: never
+
+  starts_with:
+    class: precedes
+    description: The process begins with this start event (an event of kind start). With ends, it lets the completeness constraints check that every process has a start and an end.
+    source: [process]
+    target: [event]
+    gap: never
+
+  ends:
+    class: precedes
+    description: This end event (an event of kind end) ends the process. Stored from the event to the process.
+    source: [event]
+    target: [process]
+    gap: never
+
+  sequence_flow:
+    class: precedes
+    description: >
+      BPMN sequence flow: the source comes before the target in the process. An outgoing flow of an exclusive gateway
+      carries its condition; is_default marks the default flow. Both endpoints are in this graph.
+    source: ["@flow_node"]
+    target: ["@flow_node"]
+    gap: never
+    attributes:
+      condition:  { type: string, description: "Condition of an outgoing flow of an exclusive gateway, as the sources state it." }
+      is_default: { type: boolean, description: "Default flow of an exclusive gateway." }
+      order:      { type: integer, description: "Order of the outgoing flows of one node, for the layout." }
+
+  message_flow:
+    class: depends_on
+    description: BPMN message flow between two lanes, or between a task or event of one lane and one of another (the broker sends an execution notice).
+    source: [lane, task, event]
+    target: [lane, task, event]
+    gap: never
+    attributes:
+      message: { type: string, description: "The message, as the sources name it." }
+
+  uses_data:
+    class: depends_on
+    description: >
+      The task reads or writes this table, view or column (or this data object), or the data object stands for this
+      table. A table cited by a specification gives hypothesis; the elevation raises the link with code evidence on
+      the technical node that reads or writes it, reached from the code that implements the task, or contradicts it.
+    source: [task, data_object]
+    target: [data_object, "database/@accessible", "database/undefined_object", unresolved_reference]
+    gap: allowed
+    typical: ["task->data_object", "task->database/@relation", "task->database/column",
+              "data_object->database/@relation", "task->unresolved_reference"]
+    attributes:
+      access: { type: enum, values: [read, write, read_write, unknown], required: true }
+
+  realizes:
+    class: implements
+    description: >
+      This functional node realizes the step: the screen, treatment or webservice performs it, the requirement or
+      business rule specifies it. Stored from the functional node to the task, as VISION 6.6 says "écran implémente
+      étape de parcours" and as code_implements goes from code to the treatment: "what realizes this step" is one
+      incoming implements hop, and a traverse continues from the treatment to its code. A name with no functional
+      node is an unresolved_reference and the link is a declared gap.
+    source: ["functional/requirement", "functional/@subject", "functional/business_rule", unresolved_reference]
+    target: [task]
+    gap: allowed
+    typical: ["functional/treatment->task", "functional/screen->task", "functional/requirement->task",
+              "functional/business_rule->task", "functional/webservice->task", "unresolved_reference->task"]
+    attributes:
+      basis: { type: string, description: "How the functional node was found (the section that names it, a search)." }
+
+  implemented_by:
+    class: implements
+    description: >
+      This code implements the step (it reads "the task is implemented by this code"). Stored from the code to the
+      task, the convention of functional code_implements: the source is a node of a technical graph (the main file of
+      an executable, a method, a Pro*C function) or of a database graph (a trigger or package); a name with no node is
+      an unresolved_reference and the link is a declared gap.
+    source: ["technical/@code", "database/@program", unresolved_reference]
+    target: [task]
+    gap: allowed
+    typical: ["technical/file->task", "technical/method->task", "technical/function->task",
+              "database/@program->task", "unresolved_reference->task"]
+    attributes:
+      basis: { type: string, description: "How the code was found, for example 'executable directory name' or 'function writes the table'." }
+
+constraints:
+  - id: flow_nodes_are_in_a_lane
+    kind: node_has_link_of_class
+    node_types: ["@flow_node"]
+    class: contains
+    direction: in
+    description: Every task, event and gateway is contained by a lane.
+  - id: lanes_are_in_a_process
+    kind: node_has_link_of_class
+    node_types: [lane]
+    class: contains
+    direction: in
+    description: Every lane is contained by a process.
+  - id: processes_have_a_start
+    kind: node_has_link_of_class
+    node_types: [process]
+    class: precedes
+    direction: out
+    description: Every process has at least one start event (starts_with).
+  - id: processes_have_an_end
+    kind: node_has_link_of_class
+    node_types: [process]
+    class: precedes
+    direction: in
+    description: Every process has at least one end event (ends).
+  - id: tasks_and_gateways_have_an_incoming_flow
+    kind: node_has_link_of_class
+    node_types: [task, gateway]
+    class: precedes
+    direction: in
+    description: Every task and gateway is reached by a sequence flow.
+  - id: tasks_and_gateways_have_an_outgoing_flow
+    kind: node_has_link_of_class
+    node_types: [task, gateway]
+    class: precedes
+    direction: out
+    description: Every task and gateway leads somewhere by a sequence flow.
+  - id: sequence_flows_resolved
+    kind: link_target_resolved_or_gap
+    link_types: [sequence_flow]
+    description: Every sequence flow targets an active flow node of this graph. A violation is a flow left pointing to a step a delta removed.
+  - id: tasks_are_sourced
+    kind: node_has_link_of_class
+    node_types: [task]
+    class: implements
+    direction: in
+    description: Every task is realized by a functional node or implemented by code (realizes, implemented_by), or the link is a declared gap from an unresolved_reference.
+  - id: cited_targets_resolved_or_gap
+    kind: link_target_resolved_or_gap
+    link_types: [uses_data]
+    description: Every table, column or data object a task uses resolves to a non-gap node, or the link is a declared gap.

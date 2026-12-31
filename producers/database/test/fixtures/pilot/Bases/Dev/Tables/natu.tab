@@ -1,0 +1,23 @@
+-- ============================================================
+--   Nom de la base   :  PILOT
+--   Nom de SGBD      :  ORACLE Version 7.x
+--   Date de création :  01/08/2012  11:32
+-- ============================================================
+
+-- ============================================================
+--   Table : NATU
+-- ============================================================
+CREATE TABLE pildba.natu
+(
+    natu_code                        VARCHAR2(3)                     NOT NULL
+  , natu_libelle                     VARCHAR2(40)                    NOT NULL
+  , natu_rang                        NUMBER(2)                       NOT NULL
+  constraint PK_NATU primary key (natu_code)
+)
+/
+
+COMMENT ON COLUMN NATU.NATU_RANG IS 'Rang de la nature';
+COMMENT ON COLUMN NATU.NATU_CODE IS 'Code de la nature';
+COMMENT ON COLUMN NATU.NATU_LIBELLE IS 'Libellé de la nature';
+
+/

@@ -1,0 +1,17 @@
+{
+  "name": "@kanopai/producer-elevation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "kanopai-elevation": "./src/main.ts"
+  },
+  "dependencies": {
+    "@kanopai/producer-functional": "workspace:*",
+    "@kanopai/server": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.30.1"
+  }
+}

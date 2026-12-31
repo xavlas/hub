@@ -1,0 +1,88 @@
+{
+  "view": {
+    "id": "n-6ac13b0f81d693da930242cb",
+    "natural_key": "view:tables_without_ddl",
+    "name": "Tables used without DDL",
+    "presentation": "table",
+    "scope": "anchor",
+    "parameters": [
+      {
+        "name": "application",
+        "type": "anchor",
+        "optional": false
+      }
+    ]
+  },
+  "columns": ["name", "type", "graph", "gap_reason", "users", "used_by"],
+  "rows": [
+    [
+      "OdbcPackageIn",
+      "unresolved_object",
+      "data_access/ofbiz",
+      "unresolved_target",
+      2,
+      [
+        "org.apache.ofbiz.shipment.shipment::ShipmentServices::updateShipmentsFromStaging",
+        "org.apache.ofbiz.shipment.shipment::ShipmentServices::clearShipmentStagingInfo"
+      ]
+    ],
+    [
+      "OdbcPackageOut",
+      "unresolved_object",
+      "data_access/ofbiz",
+      "unresolved_target",
+      2,
+      [
+        "org.apache.ofbiz.shipment.shipment::ShipmentServices::fillShipmentStagingTables",
+        "org.apache.ofbiz.shipment.shipment::ShipmentServices::clearShipmentStagingInfo"
+      ]
+    ],
+    [
+      "OdbcShipmentOut",
+      "unresolved_object",
+      "data_access/ofbiz",
+      "unresolved_target",
+      2,
+      [
+        "org.apache.ofbiz.shipment.shipment::ShipmentServices::fillShipmentStagingTables",
+        "org.apache.ofbiz.shipment.shipment::ShipmentServices::clearShipmentStagingInfo"
+      ]
+    ],
+    [
+      "PosTerminalState",
+      "unresolved_object",
+      "data_access/ofbiz",
+      "unresolved_target",
+      1,
+      ["org.apache.ofbiz.accounting.thirdparty.gosoftware::RitaServices::ccRefund"]
+    ],
+    [
+      "ProductAndAssocTo",
+      "unresolved_object",
+      "data_access/ofbiz",
+      "unresolved_target",
+      1,
+      ["org.apache.ofbiz.product.product::ProductWorker::getProductFeaturesApplIncludeMarketingPackage"]
+    ],
+    [
+      "TestingTest",
+      "unresolved_object",
+      "data_access/ofbiz",
+      "unresolved_target",
+      1,
+      ["org.apache.ofbiz.entity.test::EntityTestSuite::purgeTestingByTypeId"]
+    ],
+    [
+      "WebSitePaymentSettingView",
+      "unresolved_object",
+      "data_access/ofbiz",
+      "unresolved_target",
+      1,
+      ["applications/order/src/main/groovy/org/apache/ofbiz/order/setup/PaymentSetup.groovy"]
+    ]
+  ],
+  "truncated": false,
+  "next_cursor": null,
+  "elapsed_ms": 91,
+  "applying_graphs": []
+}

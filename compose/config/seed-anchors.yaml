@@ -1,0 +1,25 @@
+# Operator seed of the dev compose (decision D16): submitted to graph "anchors" by KANOPAI_SEED_PRINCIPAL and
+# approved at startup by the other steward KANOPAI_SEED_REVIEWER (no self-approval). Only anchors that do not exist
+# yet are submitted.
+title: Operator seed of the pilot anchors (dev compose)
+evidence_catalog:
+  seed:
+    family: human
+    target: { uri: "file:///config/seed-anchors.yaml" }
+    note: Anchors seeded by the operator for the dev compose.
+items:
+  - op: upsert_node
+    key: "application:pilot"
+    type: application
+    attributes: { name: Pilot, aliases: [pilot], description: "Pilot application (test codebase of the MVP)." }
+    evidence: [{ ref: seed }]
+  - op: upsert_node
+    key: "repository:pilot"
+    type: repository
+    attributes: { name: pilot }
+    evidence: [{ ref: seed }]
+  - op: upsert_link
+    type: application_has_repository
+    source: { key: "application:pilot" }
+    target: { key: "repository:pilot" }
+    evidence: [{ ref: seed }]

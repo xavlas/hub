@@ -1,0 +1,16 @@
+packages:
+  - server
+  - packages/*
+  - producers/codegraph
+  - producers/database
+  - producers/data-access
+  - producers/descriptors
+  - producers/functional
+  - producers/elevation
+  - producers/process
+  - producers/workshop
+  - producers/web-ui
+  - producers/transaction-engine
+  - producers/batch
+  - frontend
+  - demo/ofbiz/*

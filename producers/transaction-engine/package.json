@@ -1,0 +1,19 @@
+{
+  "name": "@kanopai/producer-transaction-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "kanopai-transaction-engine": "./src/main.ts"
+  },
+  "dependencies": {
+    "@kanopai/producer-data-access": "workspace:*",
+    "@kanopai/producer-database": "workspace:*",
+    "@kanopai/producer-web-ui": "workspace:*",
+    "@kanopai/server": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.30.1"
+  }
+}

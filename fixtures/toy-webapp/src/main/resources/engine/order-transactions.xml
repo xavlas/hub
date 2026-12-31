@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+  <!-- Order creation: validate, save, bill -->
+  <bean id="createOrderTransaction" class="com.toyapp.engine.Transaction">
+    <property name="code" value="ORDER_CREATE"/>
+    <property name="steps">
+      <list>
+        <ref bean="validateOrderStep"/>
+        <ref bean="saveOrderStep"/>
+        <ref bean="billOrderStep"/>
+      </list>
+    </property>
+  </bean>
+
+  <!-- Order cancellation: the audit step is declared nowhere -->
+  <bean id="cancelOrderTransaction" class="com.toyapp.engine.Transaction">
+    <property name="code" value="ORDER_CANCEL"/>
+    <property name="steps">
+      <list>
+        <ref bean="validateOrderStep"/>
+        <ref bean="auditStep"/>
+        <bean class="com.toyapp.engine.Step">
+          <property name="name" value="Cancel the order"/>
+          <property name="actions">
+            <list>
+              <bean class="com.toyapp.engine.actions.NotifyCustomerAction">
+                <property name="template" value="order.cancelled"/>
+              </bean>
+            </list>
+          </property>
+        </bean>
+      </list>
+    </property>
+  </bean>
+
+  <bean id="validateOrderStep" class="com.toyapp.engine.Step">
+    <property name="name" value="Validate the order"/>
+    <property name="checks">
+      <list>
+        <bean class="com.toyapp.engine.checks.AmountPositiveCheck">
+          <property name="message" value="order.amount.positive"/>
+        </bean>
+        <bean class="com.toyapp.engine.checks.CustomerActiveCheck">
+          <property name="customers" ref="customerService"/>
+        </bean>
+        <ref bean="creditLimitCheck"/>
+        <bean class="com.toyapp.engine.checks.FraudCheck"/>
+      </list>
+    </property>
+  </bean>
+
+  <bean id="creditLimitCheck" class="com.toyapp.engine.checks.CreditLimitCheck">
+    <property name="limit" value="5000"/>
+    <property name="message" value="customer.credit.limit"/>
+  </bean>
+
+  <bean id="saveOrderStep" class="com.toyapp.engine.Step">
+    <property name="name" value="Save the order"/>
+    <property name="actions">
+      <list>
+        <ref bean="saveOrderAction"/>
+      </list>
+    </property>
+  </bean>
+
+  <bean id="saveOrderAction" class="com.toyapp.engine.actions.SaveOrderAction">
+    <property name="dao" ref="orderDao"/>
+  </bean>
+
+  <bean id="billOrderStep" class="com.toyapp.engine.Step">
+    <property name="name" value="Bill the order"/>
+    <property name="actions">
+      <list>
+        <bean class="com.toyapp.engine.actions.CallBillingAction">
+          <property name="client" ref="billingClient"/>
+          <property name="operation" value="CreateInvoice"/>
+        </bean>
+      </list>
+    </property>
+  </bean>
+
+  <bean id="customerService" class="com.toyapp.service.CustomerService"/>
+  <bean id="orderDao" class="com.toyapp.dao.OrderDao"/>
+  <bean id="billingClient" class="com.toyapp.backend.BillingClient">
+    <property name="endpoint" value="${billing.endpoint}"/>
+  </bean>
+</beans>

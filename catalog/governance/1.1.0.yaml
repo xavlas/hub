@@ -1,0 +1,166 @@
+# KanopAI catalog: governance graph (VISION 7.3, 7.4). Grammar: docs/DESIGN.md section 3.1.
+# Version 1.1.0 revises 1.0.0 after the pilot (docs/PILOT-REPORT.md section 4.2, docs/DECISIONS.md part 6):
+# - proposal_instruction.current and the link type supersedes: an instruction can be corrected by a newer one that
+#   says which earlier instruction it replaces, so that exactly one instruction of a proposal counts;
+# - production_commitment.principals: a commitment can name several principals (functional has two producers).
+# A governance graph of 1.0.0 migrates by a replace submission of 1.1.0 that the catalog sync builds at startup and a
+# steward reviews (ontology_version_change); that is the only use of graph.replace below.
+kanopai_ontology: 1
+ontology: governance
+version: 1.1.0
+status: published
+description: >
+  The system described with its own means (VISION 7.4): proposals of new ontologies, their
+  instruction by an external skill, the steward's decision, the producers' commitments to fill
+  an approved ontology, and the ontology versions published in the catalog. Exactly one graph of
+  this ontology exists, with id "governance". It is written through the operations propose,
+  record_proposal_instruction and decide_proposal, and by the kernel at startup for catalog
+  releases; producers do not submit to it directly. A question such as "why does this graph type
+  exist, who proposed it, who approved it, who committed to fill it" is answered by traversing
+  this graph from an ontology_release node. An instruction is corrected by recording a new one that
+  names the instruction it replaces (supersedes link): the replaced one has current false, and the
+  steward's decision considers the current instruction only.
+
+graph:
+  scope_anchor_types: []
+  cardinality: single
+  id_pattern: governance
+  default_owner: "role:steward"
+  always_review: false
+  replace: graph                 # 1.0.0 had none; see the header: used only to migrate a graph of 1.0.0
+
+x-governance-type: &governance_type
+  anchor: inherit
+  gap: never
+  form: []
+  fallback_keys: []
+  locator: []
+
+node_types:
+  proposal:
+    <<: *governance_type
+    description: A request for an ontology that does not exist yet, pushed by an agent or a person (VISION 7.3).
+    label_attribute: title
+    duplicate_check: true
+    natural_key: { template: "proposal:{id}", example: "proposal:20261013T153012Z-3f9a" }
+    attributes:
+      title:             { type: string, required: true, max_length: 200 }
+      why:               { type: text, required: true, description: "Why a new graph type is needed." }
+      missing_today:     { type: text, required: true, description: "What the system cannot represent today." }
+      proposed_name:     { type: string, required: true, description: "Proposed ontology name, ^[a-z][a-z0-9_]*$." }
+      ontology_draft:    { type: text, required: true, description: "Draft ontology YAML in the grammar of DESIGN.md 3.1 (node types, link types, relation class of each link)." }
+      anchor_types:      { type: "string[]", required: true, description: "Anchor types the proposed graphs would attach to." }
+      interfaces:        { type: text, required: true, description: "Existing graphs it would interface with, and through which links." }
+      producers:         { type: text, required: true, description: "Who would fill it." }
+      evidence_families: { type: "string[]", required: true, description: "Evidence families the producers would deposit." }
+      enriches:          { type: string, description: "Name of an existing ontology, when the proposal is really an enrichment of it." }
+      draft_issues:      { type: "string[]", description: "Problems the catalog loader found in ontology_draft when the proposal was recorded." }
+      state:             { type: enum, values: [open, instructed, approved, rejected, converted_to_enrichment, withdrawn], required: true }
+
+  proposal_instruction:
+    <<: *governance_type
+    description: The result of the external instruction skill. Its first question is whether the proposal is really a new graph type or an enrichment of an existing ontology.
+    label_attribute: verdict
+    natural_key: { template: "instruction:{id}", example: "instruction:20261014T091500Z-77c1" }
+    attributes:
+      verdict:            { type: enum, values: [new_graph_type, enrichment_of_existing, duplicate, insufficient], required: true }
+      summary:            { type: text, required: true }
+      enrichment_target:  { type: string, description: "Ontology to enrich, when verdict is enrichment_of_existing." }
+      suggested_ontology: { type: text, description: "Revised ontology YAML suggested by the skill." }
+      current:            { type: boolean, description: "False once a newer instruction supersedes this one. Absent means true (instructions recorded under 1.0.0). A proposal has exactly one current instruction; the decision considers that one only." }
+
+  decision:
+    <<: *governance_type
+    description: The decision of a catalog steward on a proposal. Only stewards write decisions.
+    label_attribute: outcome
+    writers: ["role:steward"]
+    natural_key: { template: "decision:{id}", example: "decision:20261015T100000Z-a01b" }
+    attributes:
+      outcome:   { type: enum, values: [approved, rejected, converted_to_enrichment], required: true }
+      rationale: { type: text, required: true }
+      next_step: { type: text, description: "The manual step that follows (publishing a YAML file in catalog/)." }
+
+  production_commitment:
+    <<: *governance_type
+    description: A producer's commitment to fill graphs of an approved ontology. No ontology enters the catalog without one (VISION 7.3).
+    label_attribute: producer
+    natural_key: { template: "commitment:{id}", example: "commitment:20261015T100000Z-c3d4" }
+    attributes:
+      producer:          { type: string, required: true, description: "Tool, skill or person that will fill the graphs." }
+      team:              { type: string, required: true }
+      principal:         { type: string, description: "Principal id that will submit (kept from 1.0.0; principals is the complete list)." }
+      principals:        { type: "string[]", description: "Every principal id that will submit, when the ontology has several producers. Each exists in the principals file and may deposit evidence_families." }
+      evidence_families: { type: "string[]", required: true }
+
+  ontology_release:
+    <<: *governance_type
+    description: An ontology version present in the catalog. Written by the kernel at startup for every loaded catalog file.
+    label_attribute: ref
+    writers: ["role:steward"]
+    natural_key: { template: "ontology:{name}@{version}", example: "ontology:technical@1.0.0" }
+    attributes:
+      ref:     { type: string, required: true, description: "name@version." }
+      name:    { type: string, required: true }
+      version: { type: string, required: true }
+      release_status: { type: enum, values: [published, deprecated], required: true, description: "Catalog status of the version (the attribute name status is reserved for the derived status)." }
+      sha256:  { type: string, required: true, description: "sha256 of the YAML file as loaded." }
+      file:    { type: string, required: true, description: "Path of the file in catalog/." }
+      yaml:    { type: text, required: true, description: "Source of the YAML file." }
+
+link_types:
+  instructs:
+    class: concerns
+    description: The instruction is about this proposal.
+    source: [proposal_instruction]
+    target: [proposal]
+    gap: never
+  supersedes:
+    class: derives_from
+    description: The new instruction replaces this earlier instruction of the same proposal, which stops counting (its current attribute becomes false).
+    source: [proposal_instruction]
+    target: [proposal_instruction]
+    gap: never
+  decides_proposal:
+    class: decides
+    description: The decision settles this proposal.
+    source: [decision]
+    target: [proposal]
+    gap: never
+  commits_to:
+    class: concerns
+    description: The commitment answers this proposal.
+    source: [production_commitment]
+    target: [proposal]
+    gap: never
+  released_from:
+    class: derives_from
+    description: The catalog release was born from this proposal.
+    source: [ontology_release]
+    target: [proposal]
+    gap: never
+  enriches:
+    class: concerns
+    description: The proposal turned into an enrichment of this catalog release.
+    source: [proposal]
+    target: [ontology_release]
+    gap: never
+  proposal_concerns:
+    class: concerns
+    description: Anchors the proposed graphs would attach to, or the project or workshop where the need appeared.
+    source: [proposal]
+    target: ["anchors/*"]
+    gap: never
+
+constraints:
+  - id: proposals_are_instructed
+    kind: node_has_link_of_class
+    node_types: [proposal]
+    class: concerns
+    direction: in
+    description: Every proposal has an instruction or a commitment pointing to it.
+  - id: decisions_settle_a_proposal
+    kind: node_has_link_of_class
+    node_types: [decision]
+    class: decides
+    direction: out
+    description: Every decision settles a proposal.

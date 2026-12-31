@@ -1,0 +1,188 @@
+# DRAFT, outside the catalog (docs/SOLO-BRIEF.md, decision 5): dependencies@1.0.0, use case 2 "a vulnerability is
+# published on a dependency". It enters catalog/dependencies/1.0.0.yaml only once proven on public data (Apache OFBiz)
+# with a reference connector, a view and a deliverable. The file is written in the catalog's format so that the loader
+# validates it as is (the format requires "status: published"; the status of this file is a draft, see README.md).
+# Grammar: docs/DESIGN.md section 3.1. It refers to the ontology technical, published.
+#
+# Evidence rules (the connector deposits evidence, the kernel derives the level; VISION 6.2, 6.3):
+# - What the connector reads exactly (a declaration in a build file, a line of a lock file, an SBOM, an advisory range
+#   it compared) cites its shared tool evidence, {family: tool, target: {uri: "kanopai-dependencies:<run id>?rev=<commit>"}}.
+#   Level asserted. The OSV export it read is named in source_file of the advisory, with its date.
+# - uses_library cites the same tool evidence when the package came from a jar listing or an npm specifier, and the run's
+#   inference evidence ("<uri>#guess") when it came from a group prefix: level hypothesis.
+# - Gaps: a version behind a placeholder, a BOM or a parent POM that is not in the workspace is an unresolved_reference
+#   with the text kept; an imported package no library claims is an unresolved_reference too. The transitive tree is
+#   declared absent in header.perimeter (coverage partial, excludes "transitive dependencies") unless a lock file, a
+#   resolved tree or an SBOM was read.
+kanopai_ontology: 1
+ontology: dependencies
+version: 1.0.0
+status: published
+audience: technical
+description: >
+  The libraries one application (or one repository) depends on, the advisories that touch them, and the files that use
+  them. The build units (a pom.xml, a Gradle project, a package.json, a pyproject.toml) declare library versions; a lock
+  file, a resolved tree or an SBOM, when one was read, says which library version pulls which; an advisory read from an
+  OSV export is linked to the library versions its ranges contain; and the files of the technical graph that import a
+  package of a library are linked to that library version (uses_library, stored here, from the technical file). The
+  graph holds no function-level fact: "this file uses the library", never "this method calls the vulnerable function",
+  which is an analysis asked once per advisory and not loaded. One graph per application or repository
+  (dependencies/<application>), replaced as a whole by its connector (replace_scope "graph"). Keys never hold a position:
+  a build module is keyed by the path of its build file, a library version by its coordinate and version, an advisory by
+  its OSV id. Default link keys are used. Traversal for the retest of an advisory: advisory, incoming affects
+  to library versions, incoming uses_library to technical files, then the technical, web_ui, transaction_engine and
+  process graphs upward as for any code change.
+
+graph:
+  scope_anchor_types: [application, repository]
+  cardinality: one_per_scope
+  id_pattern: "dependencies/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: graph
+
+node_types:
+  build_module:
+    description: >
+      A build unit of the application: a Maven pom.xml, a Gradle project (build.gradle, build.gradle.kts), a package.json,
+      a pyproject.toml. It declares the libraries it depends on. When the build file is itself indexed in the technical
+      graph the connector may link it, but the graph does not need it.
+    natural_key: { template: "module:{path}", example: "module:framework/base/build.gradle", pattern: '^module:[^/].*$' }
+    anchor: inherit
+    gap: never
+    label_attribute: path
+    form: []
+    fallback_keys: []
+    locator: [path, line]
+    attributes:
+      path:      { type: string, required: true, description: "Path of the build file relative to the repository root, with '/' separators." }
+      ecosystem: { type: enum, values: [maven, gradle, npm, pypi, other], required: true }
+      line:      { type: integer, volatile: true, description: "First line of the declaration block (citation)." }
+
+  library_version:
+    description: >
+      One version of one library, identified like a package URL without qualifiers: ecosystem, group and name, version.
+      Declared by a build module, pulled by another library version when a resolved tree is known, affected by an
+      advisory. A library built by another repository of the same application is marked internal_repository.
+    natural_key: { template: "lib:{ecosystem}:{name}@{version}", example: "lib:maven:org.apache.commons:commons-csv@1.10.0", pattern: '^lib:(maven|npm|pypi|other):\S+@\S+$' }
+    anchor: inherit
+    gap: never
+    label_attribute: name
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      ecosystem:           { type: enum, values: [maven, npm, pypi, other], required: true }
+      name:                { type: string, required: true, description: "group:artifact for Maven, the package name for npm and PyPI." }
+      version:             { type: string, required: true, description: "As resolved by the connector (no placeholder: a version it could not resolve is a gap)." }
+      packages:            { type: "string[]", description: "Java packages or top-level modules the library holds, when the connector read the jars; absent otherwise." }
+      internal_repository: { type: string, description: "The repository of this application that builds the library, when there is one." }
+
+  advisory:
+    description: >
+      A published vulnerability advisory (OSV id), brought as a file and filtered to the libraries of the graph. It is
+      linked to the library versions its affected ranges contain. It holds the summary and the dates, never a score of
+      its own making.
+    natural_key: { template: "advisory:{advisory_id}", example: "advisory:GHSA-xxxx-xxxx-xxxx", pattern: '^advisory:\S+$' }
+    anchor: inherit
+    gap: never
+    label_attribute: advisory_id
+    form: []
+    fallback_keys: []
+    locator: [source_file]
+    attributes:
+      advisory_id:      { type: string, required: true, description: "The OSV id." }
+      aliases:          { type: "string[]", description: "CVE and other identifiers." }
+      summary:          { type: text, max_length: 2000 }
+      severity:         { type: string, description: "As the advisory writes it (CVSS vector or label)." }
+      published:        { type: date }
+      modified:         { type: date }
+      affected_symbols: { type: "string[]", description: "Classes or methods the advisory names, when it does (rare for Maven)." }
+      source_file:      { type: string, required: true, volatile: true, description: "The OSV export the advisory was read from, with its date." }
+
+  unresolved_reference:
+    description: >
+      What the connector saw and could not settle: a version written as a placeholder, a BOM or a parent POM that is not in
+      the workspace, a package no library claims. Always a gap; the text is kept as written so that the gap list is the
+      list of things to ask for (a parent POM, an SBOM, the jars).
+    natural_key: { template: "unresolved:{expected_kind}:{name}", example: "unresolved:version:${springVersion}", pattern: '^unresolved:(version|library|package|other):.+$' }
+    anchor: inherit
+    gap: always
+    label_attribute: name
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name:          { type: string, required: true, description: "As written in the source." }
+      expected_kind: { type: enum, values: [version, library, package, other], required: true }
+      hint:          { type: text, description: "What the connector knows about it (the properties searched, the parent named)." }
+
+link_types:
+  declares:
+    class: depends_on
+    gap: allowed
+    locator: [declared_as]
+    description: >
+      The build module declares this library version. The target is an unresolved_reference when the version could not be
+      resolved (declared gap, the text kept in declared_as).
+    source: [build_module]
+    target: [library_version, unresolved_reference]
+    typical: ["build_module->library_version", "build_module->unresolved_reference"]
+    attributes:
+      scope:       { type: enum, values: [compile, runtime, test, other], required: true }
+      direct:      { type: boolean, required: true, description: "True when written in the build file, false when read from a resolved tree." }
+      declared_as: { type: string, description: "The declaration as written, placeholder included." }
+
+  pulls:
+    class: depends_on
+    gap: never
+    locator: []
+    description: >
+      The first library version needs the second, as a lock file, a resolved tree or an SBOM says. Absent when none was
+      read: the graph then declares the transitive tree partial.
+    source: [library_version]
+    target: [library_version]
+    typical: ["library_version->library_version"]
+
+  affects:
+    class: concerns
+    gap: never
+    locator: []
+    description: The advisory affects this library version, computed by the connector from the ranges of the advisory.
+    source: [advisory]
+    target: [library_version]
+    typical: ["advisory->library_version"]
+    attributes:
+      fixed_in: { type: string, description: "The first version the advisory says fixes it, when it says." }
+
+  uses_library:
+    class: depends_on
+    gap: allowed
+    locator: [first_line]
+    description: >
+      A file of the technical graph imports a package of this library version. Stored from the file to the library, so
+      that the climb from a library to the code is one incoming hop. basis says how the package was attributed: package_list
+      (the jar), npm_specifier (the module name), group_prefix (a guess from the group id, level hypothesis). A package
+      no library claims is a link to an unresolved_reference (declared gap).
+    source: ["technical/file"]
+    target: [library_version, unresolved_reference]
+    typical: ["technical/file->library_version", "technical/file->unresolved_reference"]
+    attributes:
+      imports:     { type: "string[]", description: "Up to 8 imported names (fully qualified for Java), sorted." }
+      occurrences: { type: integer, required: true, volatile: true, description: "Import statements merged into this link." }
+      first_line:  { type: integer, volatile: true, description: "Line of the first import (citation)." }
+      basis:       { type: enum, values: [package_list, npm_specifier, group_prefix], required: true }
+
+constraints:
+  - id: module_declares_libraries
+    kind: node_has_link_of_class
+    node_types: [build_module]
+    class: depends_on
+    direction: out
+    description: A build module that declares nothing was read wrongly, or is empty and should not be in the graph.
+  - id: references_resolved_or_gap
+    kind: link_target_resolved_or_gap
+    link_types: [declares, uses_library]
+    description: >
+      Every declaration and every use of a library resolves to an active node, or is a declared gap. A violation is a
+      uses_library link whose technical file a re-index of the code removed.

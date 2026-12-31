@@ -1,0 +1,19 @@
+{
+  "name": "@kanopai/demo-ofbiz-services",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "kanopai-demo-ofbiz-services": "./src/main.ts"
+  },
+  "dependencies": {
+    "@kanopai/producer-data-access": "workspace:*",
+    "@kanopai/producer-database": "workspace:*",
+    "@kanopai/producer-transaction-engine": "workspace:*",
+    "@kanopai/producer-web-ui": "workspace:*",
+    "@kanopai/server": "workspace:*"
+  }
+}

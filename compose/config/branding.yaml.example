@@ -1,0 +1,10 @@
+# Client branding of the frontend (docs/FRONTEND-BUILD-BRIEF.md 1), served as JSON at GET /app/branding and read at
+# every call (no restart needed). Copy to branding.yaml next to it; loaded from KANOPAI_BRANDING. An absent file is
+# the neutral branding: KanopAI · Capgemini only. Every key is optional.
+#
+# client_name: shown in the sidebar header of the client hub.
+# accent:      one #RRGGBB colour, taken among the brand secondaries or tints (docs/BRAND-TOKENS.md).
+# logo:        a file name in this same directory (svg, png, jpg or webp), served at GET /app/branding/logo.
+client_name: "[Nom du client]"
+accent: "#1DB8F2"
+logo: client-logo.svg

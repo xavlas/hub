@@ -1,0 +1,161 @@
+# KanopAI catalog: anchor registry (VISION 4.4). Grammar: docs/DESIGN.md section 3.1.
+kanopai_ontology: 1
+ontology: anchors
+version: 1.0.0
+status: published
+description: >
+  The anchor registry: the pivot objects of the information system, with identifiers shared
+  by every team (VISION 4.4). Exactly one graph of this ontology exists, with id "anchors".
+  Every submission to it is reviewed by a catalog steward; it is never auto-approved.
+  The natural key of an anchor is "<anchor_type>:<slug>", where slug uses lowercase letters,
+  digits, ".", "_" and "-" (for example "application:pilot").
+  Before proposing an anchor, call find_anchors with its name and aliases: the instruction
+  reports probable duplicates by name, but only a human can decide that two names are one object.
+  An object that has no anchor yet is declared by producers as an unresolved_anchor gap in their
+  own graph; the list of those gaps is the list of anchors to create.
+
+graph:
+  scope_anchor_types: []
+  cardinality: single
+  id_pattern: anchors
+  default_owner: "role:steward"
+  always_review: true
+  replace: none
+
+# YAML anchors below are holders for merge keys; top-level keys starting with "x-" are ignored by the loader.
+x-anchor-attributes: &anchor_attributes
+  name:         { type: string, required: true, max_length: 200, description: "Display name, as people say it." }
+  description:  { type: text, description: "What the object is, in one or two sentences." }
+  aliases:      { type: "string[]", description: "Other names in use (acronyms, trigrams, legacy names). Used by search before create." }
+  external_ids: { type: "string[]", description: "Identifiers in enterprise repositories, written 'system:id' (for example 'cmdb:APP-0042')." }
+
+x-anchor-type: &anchor_type
+  anchor: self
+  gap: never
+  label_attribute: name
+  duplicate_check: true
+  form: []
+  fallback_keys: []
+  locator: []
+
+node_types:
+  application:
+    <<: *anchor_type
+    description: An application of the information system, a deployable software system that someone answers for.
+    anchor_types: [application]
+    natural_key: { template: "application:{slug}", example: "application:pilot", pattern: "^application:[a-z0-9][a-z0-9._-]{0,62}$" }
+    attributes:
+      <<: *anchor_attributes
+      lifecycle: { type: enum, values: [planned, active, decommissioning, retired], description: "Lifecycle stage, when known." }
+
+  repository:
+    <<: *anchor_type
+    description: A source code repository. A technical graph is scoped on one application and one repository.
+    anchor_types: [repository]
+    natural_key: { template: "repository:{slug}", example: "repository:pilot", pattern: "^repository:[a-z0-9][a-z0-9._-]{0,62}$" }
+    attributes:
+      <<: *anchor_attributes
+      url:            { type: string, description: "Clone URL, when there is one." }
+      default_branch: { type: string }
+
+  external_system:
+    <<: *anchor_type
+    description: A system outside the analysed estate (vendor package, partner system, SaaS) that applications exchange with.
+    anchor_types: [external_system]
+    natural_key: { template: "external_system:{slug}", example: "external_system:swift-network", pattern: "^external_system:[a-z0-9][a-z0-9._-]{0,62}$" }
+    attributes:
+      <<: *anchor_attributes
+      vendor: { type: string }
+
+  project:
+    <<: *anchor_type
+    description: A transformation project or mission (migration, decommissioning, takeover, scoping).
+    anchor_types: [project]
+    natural_key: { template: "project:{slug}", example: "project:pilot-migration", pattern: "^project:[a-z0-9][a-z0-9._-]{0,62}$" }
+    attributes:
+      <<: *anchor_attributes
+      starts_on: { type: date, description: "ISO 8601 date." }
+      ends_on:   { type: date, description: "ISO 8601 date." }
+
+  workshop:
+    <<: *anchor_type
+    description: A dated workshop session or series. Human evidence (family human) usually cites a workshop.
+    anchor_types: [workshop]
+    natural_key: { template: "workshop:{slug}", example: "workshop:2026-10-13-pilot-scoping", pattern: "^workshop:[a-z0-9][a-z0-9._-]{0,62}$" }
+    attributes:
+      <<: *anchor_attributes
+      held_on:      { type: date, required: true, description: "ISO 8601 date of the (first) session." }
+      participants: { type: "string[]", description: "Names or team ids of the participants." }
+
+  team:
+    <<: *anchor_type
+    description: A team of the client or of the delivery organisation that owns graphs or produces content.
+    anchor_types: [team]
+    natural_key: { template: "team:{slug}", example: "team:pilot-dev", pattern: "^team:[a-z0-9][a-z0-9._-]{0,62}$" }
+    attributes:
+      <<: *anchor_attributes
+
+link_types:
+  application_has_repository:
+    class: contains
+    description: The application's code lives in this repository.
+    source: [application]
+    target: [repository]
+    gap: never
+
+  project_has_workshop:
+    class: contains
+    description: The workshop belongs to the project.
+    source: [project]
+    target: [workshop]
+    gap: never
+
+  project_concerns:
+    class: concerns
+    description: The project is about this application, repository or external system.
+    source: [project]
+    target: [application, repository, external_system]
+    gap: never
+
+  workshop_concerns:
+    class: concerns
+    description: The workshop is about this application, repository or external system.
+    source: [workshop]
+    target: [application, repository, external_system]
+    gap: never
+
+  team_responsible_for:
+    class: concerns
+    description: The team answers for this application or repository (informative; write rights live in the principals file).
+    source: [team]
+    target: [application, repository]
+    gap: never
+
+  same_anchor:
+    class: same_as
+    description: >
+      Two anchors designate one object (a merge, VISION 14). Both anchors stay addressable and
+      everything that points to either keeps working; nothing is re-pointed.
+    source: ["*"]
+    target: ["*"]
+    gap: never
+    attributes:
+      reason: { type: text, required: true, description: "Why the two anchors are the same object." }
+
+constraints:
+  - id: application_has_repository
+    kind: node_has_link_of_class
+    node_types: [application]
+    class: contains
+    direction: out
+    description: Every application is linked to at least one repository.
+  - id: anchors_are_named
+    kind: node_has_attribute
+    node_types: [application, repository, external_system, project, workshop, team]
+    attribute: name
+    description: Every anchor has a display name.
+  - id: workshops_are_dated
+    kind: node_has_attribute
+    node_types: [workshop]
+    attribute: held_on
+    description: Every workshop has a date.

@@ -1,0 +1,6 @@
+# The Windows wrapper of the field zip keeps CRLF line endings on every checkout.
+scripts/package/template/kanopai.cmd text eol=crlf
+# The POSIX wrapper keeps LF, also on a Windows checkout (GitHub Actions windows-latest builds the zips).
+scripts/package/template/kanopai.sh text eol=lf
+# The toy fixture keeps its bytes (ISO-8859-1, CRLF) on every checkout: the producers are tested on them.
+fixtures/toy-webapp/** -text

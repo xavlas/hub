@@ -1,0 +1,37 @@
+// The workshop producer: a session kept in a local file, closed into a batch of submissions; open notes for the
+// agents. The session itself is @kanopai/workshop-session, re-exported here for the existing importers.
+export {
+  addNote,
+  addQuestion,
+  answerKey,
+  answerQuestion,
+  type Batch,
+  type BatchOptions,
+  buildBatch,
+  type ElementRef,
+  type EvidencePart,
+  evidenceHeader,
+  evidenceParts,
+  NATURES,
+  type Nature,
+  NOTE_REASONS,
+  type NoteReason,
+  noteKey,
+  openSession,
+  type PendingDecisionInput,
+  parseElementRef,
+  questionKey,
+  questionState,
+  recap,
+  type Session,
+  SessionInputError,
+  sessionHeader,
+  sessionKey,
+  TOOL,
+  VERDICTS,
+  type Verdict,
+  WORKSHOP_ONTOLOGY,
+  workshopItems,
+} from "@kanopai/workshop-session";
+export { EXIT, exitCodeOf, RUNS, runCli } from "./cli.ts";
+export { loadSession, readPending, saveSession } from "./files.ts";

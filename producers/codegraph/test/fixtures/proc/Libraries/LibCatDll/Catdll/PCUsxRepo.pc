@@ -1,0 +1,382 @@
+#define SQLCA_STORAGE_CLASS extern
+#include <sqlca.h>
+#define ORACA_STORAGE_CLASS extern
+#include <oraca.h>
+#include <string.h>
+#include <plsdll.h>
+#ifndef SERVER
+  #include <sqlproto.h>
+#endif
+#ifndef ORACLE
+#include <SI_usxrepo.h>
+#include <SAI_usxrepo.h>
+#endif
+#include "PCusxrepo.h"
+// Table de reference: donnees lues par les programmes batch
+
+ EXEC SQL BEGIN DECLARE SECTION;
+   #include <SI_usxrepo.h>
+   #include <SAI_usxrepo.h>
+   static SI_usxrepo    sHost;                  // simple structure for ORACLE access
+   static SAI_usxrepo   tHost;                  // array structure for ORACLE access
+   static char     cHostQuery[LGMAX_QUERY]; // string holding the query
+   static char     cHostRowid[LGMAX_ROWID];     // string holding the rowid
+   static int      nHostCount;               // integer receiving a count
+   static SC_usxrepo    rHostCle;                 // structure holding the key of the table
+ EXEC SQL END DECLARE SECTION;
+
+ EXEC SQL DECLARE STA_USXREPO STATEMENT; // dynamic SQL statement
+ EXEC SQL DECLARE CUR_USXREPO CURSOR FOR STA_USXREPO; // cursor of the statement
+ EXEC SQL DECLARE STA_USXREPO_BATCH STATEMENT; // dynamic SQL statement
+ EXEC SQL DECLARE CUR_USXREPO_BATCH CURSOR FOR STA_USXREPO_BATCH; // cursor of the statement
+
+ static int nStatus;   // integer receiving the ORACLE status of the queries
+
+EXEC SQL WHENEVER SQLERROR DO sqlerror((int)sqlca.sqlcode, sqlstm.stmt,sqlstm.sqhstv,sqlstm.sqhstl,sqlstm.arrsiz,cHostQuery,cHostRowid);
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOInitStruct
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Initialises a variable of type SI_: numeric fields
+//  to zero, strings to the empty string.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPOInitStruct(SI_usxrepo &rCible)
+{
+   rCible.usx_iden = 0;
+   strcpy(rCible.usx_repo, EMPTY_STRING);
+   rCible.usx_amount = 0;
+   strcpy(rCible.usx_date, EMPTY_STRING);
+   strcpy(rCible.usx_status, EMPTY_STRING);
+   rCible.i_usx_iden = 0;
+   rCible.i_usx_repo = 0;
+   rCible.i_usx_amount = 0;
+   rCible.i_usx_date = 0;
+   rCible.i_usx_status = 0;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOInitArray
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Initialises a variable of type SAI_ (array of rows).
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPOInitArray(SAI_usxrepo &tCible)
+{
+   for (int i = 0; i < NB_ROWS_MAX; i++) {
+      tCible.usx_iden[i] = 0;
+      strcpy(tCible.usx_repo[i], EMPTY_STRING);
+      tCible.usx_amount[i] = 0;
+      strcpy(tCible.usx_date[i], EMPTY_STRING);
+      strcpy(tCible.usx_status[i], EMPTY_STRING);
+   }
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOSelectRowid
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its rowid.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPOSelectRowid(char *sRowid, SI_usxrepo &rHost)
+{
+   strcpy(cHostRowid, sRowid);
+   EXEC SQL SELECT usx_iden, usx_repo, usx_amount, usx_date, usx_status
+     INTO :sHost.usx_iden:i_usx_iden, :sHost.usx_repo:i_usx_repo, :sHost.usx_amount:i_usx_amount, :sHost.usx_date:i_usx_date, :sHost.usx_status:i_usx_status
+      FROM USXREPO
+      WHERE ROWID = :cHostRowid;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOSelectCle
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its key.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPOSelectCle(SC_usxrepo &rCle, SI_usxrepo &rHost)
+{
+   rHostCle = rCle;
+   EXEC SQL SELECT usx_iden, usx_repo, usx_amount, usx_date, usx_status
+     INTO :sHost.usx_iden:i_usx_iden, :sHost.usx_repo:i_usx_repo, :sHost.usx_amount:i_usx_amount, :sHost.usx_date:i_usx_date, :sHost.usx_status:i_usx_status
+      FROM USXREPO
+      WHERE usx_iden = :rHostCle.usx_iden;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOOpen
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Opens the cursor on a dynamic query.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPOOpen(char *cTables, char *cWhere)
+{
+   sprintf(cHostQuery, "SELECT %s FROM %s WHERE %s", "usx_iden, usx_repo, usx_amount, usx_date, usx_status", cTables, cWhere);
+   EXEC SQL PREPARE STA_USXREPO FROM :cHostQuery;
+   EXEC SQL OPEN CUR_USXREPO;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOFetch
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Fetches the next row of the cursor.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPOFetch(int &nFetche, SI_usxrepo &rHost)
+{
+   EXEC SQL FETCH CUR_USXREPO
+      INTO :sHost.usx_iden:i_usx_iden, :sHost.usx_repo:i_usx_repo, :sHost.usx_amount:i_usx_amount, :sHost.usx_date:i_usx_date, :sHost.usx_status:i_usx_status;
+   nFetche = (sqlca.sqlcode == 0) ? 1 : 0;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOClose
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Closes the cursor.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPOClose()
+{
+   EXEC SQL CLOSE CUR_USXREPO;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOUpdate
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Updates one row.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPOUpdate(SI_usxrepo &rHost)
+{
+   sHost = rHost;
+   EXEC SQL UPDATE USXREPO
+      SET usx_repo = :sHost.usx_repo:i_usx_repo, usx_amount = :sHost.usx_amount:i_usx_amount, usx_date = :sHost.usx_date:i_usx_date, usx_status = :sHost.usx_status:i_usx_status
+      WHERE ROWID = :sHost.rowid;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOInsert
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Inserts one row.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPOInsert(SI_usxrepo &rHost)
+{
+   sHost = rHost;
+   EXEC SQL INSERT INTO USXREPO (usx_iden, usx_repo, usx_amount, usx_date, usx_status)
+      VALUES (:sHost.usx_iden:i_usx_iden, :sHost.usx_repo:i_usx_repo, :sHost.usx_amount:i_usx_amount, :sHost.usx_date:i_usx_date, :sHost.usx_status:i_usx_status);
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPODeleteRowid
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Deletes one row by its rowid.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPODeleteRowid(char *sRowid)
+{
+   strcpy(cHostRowid, sRowid);
+   EXEC SQL DELETE FROM USXREPO WHERE ROWID = :cHostRowid;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPODeleteCle
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Deletes one row by its key.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPODeleteCle(SC_usxrepo &rCle)
+{
+   rHostCle = rCle;
+   EXEC SQL DELETE FROM USXREPO WHERE usx_iden = :rHostCle.usx_iden;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOSelockRowid
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its rowid and locks it.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPOSelockRowid(char *sRowid, SI_usxrepo &rHost)
+{
+   strcpy(cHostRowid, sRowid);
+   EXEC SQL SELECT usx_iden, usx_repo, usx_amount, usx_date, usx_status
+     INTO :sHost.usx_iden:i_usx_iden, :sHost.usx_repo:i_usx_repo, :sHost.usx_amount:i_usx_amount, :sHost.usx_date:i_usx_date, :sHost.usx_status:i_usx_status
+      FROM USXREPO
+      WHERE ROWID = :cHostRowid FOR UPDATE NOWAIT;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOSelockCle
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its key and locks it.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPOSelockCle(SC_usxrepo &rCle, SI_usxrepo &rHost)
+{
+   rHostCle = rCle;
+   EXEC SQL SELECT usx_iden, usx_repo, usx_amount, usx_date, usx_status
+     INTO :sHost.usx_iden:i_usx_iden, :sHost.usx_repo:i_usx_repo, :sHost.usx_amount:i_usx_amount, :sHost.usx_date:i_usx_date, :sHost.usx_status:i_usx_status
+      FROM USXREPO
+      WHERE usx_iden = :rHostCle.usx_iden FOR UPDATE NOWAIT;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOExiste
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Tells whether a row exists for the key.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+int PCUSXREPOExiste(SC_usxrepo &rCle)
+{
+   rHostCle = rCle;
+   EXEC SQL SELECT COUNT(*) INTO :nHostCount FROM USXREPO WHERE usx_iden = :rHostCle.usx_iden;
+   return nHostCount > 0;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOCommit
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Commits the transaction.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPOCommit()
+{
+   EXEC SQL COMMIT;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOTrim
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Removes the trailing spaces of the strings.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPOTrim(SI_usxrepo &rHost)
+{
+   PlString::Trim(rHost.usx_repo);
+   PlString::Trim(rHost.usx_date);
+   PlString::Trim(rHost.usx_status);
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPOValidate
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Counts the mandatory strings left empty.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+int PCUSXREPOValidate(SI_usxrepo &rHost)
+{
+   int nErrors = 0;
+   if (strlen(rHost.usx_repo) == 0)
+      nErrors++;
+   if (strlen(rHost.usx_date) == 0)
+      nErrors++;
+   if (strlen(rHost.usx_status) == 0)
+      nErrors++;
+   return nErrors;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCUSXREPORollback
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Rolls the transaction back.
+//                                                                      //
+// Table USXREPO :
+//----------------------------------------------------------------------//
+void PCUSXREPORollback()
+{
+   EXEC SQL ROLLBACK;
+}

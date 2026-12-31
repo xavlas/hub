@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://java.sun.com/xml/ns/javaee" version="3.0">
+    <display-name>Toy</display-name>
+    <context-param>
+        <description>The location of the main-decorator screen to use for this webapp.</description>
+        <param-name>mainDecoratorLocation</param-name>
+        <param-value>component://toy/widget/ToyScreens.xml</param-value>
+    </context-param>
+    <context-param>
+        <param-name>controllerConfigURL</param-name>
+        <param-value>/WEB-INF/controller.xml</param-value>
+    </context-param>
+</web-app>

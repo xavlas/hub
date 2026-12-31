@@ -1,0 +1,134 @@
+# KanopAI dev stack (DESIGN.md section 10): Neo4j, the KanopAI server (MCP over HTTP) and the CodeGraph producer,
+# which indexes codebasetest/ and submits technical/pilot. Podman only:
+#   podman-compose -f compose/podman-compose.yml up -d --build
+# Sized for a podman machine of 5 CPUs and 3.7 GB: CodeGraph's peak (about 1.8 GB) and Neo4j's (about 2 GB) never
+# overlap, because Neo4j waits for codegraph-index to finish. The passwords below are dev-only defaults; the API keys have no default and come from compose/.env
+# (cp compose/.env.example compose/.env, once), so
+# the published ports bind to loopback; KANOPAI_BIND_ADDRESS (compose/.env.example) exposes them deliberately.
+name: kanopai
+
+services:
+  codegraph-index:                      # one-shot: copies codebasetest into a volume and indexes it, before Neo4j starts
+    build: { context: .., dockerfile: compose/producer-codegraph.Containerfile }
+    command: ["node", "producers/codegraph/src/main.ts", "index"]
+    environment:
+      APP: pilot
+      # The parts of a shared repository (server/src/contract/applications.ts): empty, the code carries no application.
+      APPLICATION_PATHS: ${APPLICATION_PATHS:-}
+      REUSE_INDEX: ${REUSE_INDEX:-0}
+      PROC_BRIDGE: ${PROC_BRIDGE:-1}    # 0: no Pro*C shadow files, the .pc files stay unindexed
+      DO_NOT_TRACK: "1"
+      CODEGRAPH_NO_DAEMON: "1"
+      CODEGRAPH_NO_WATCH: "1"
+      CODEGRAPH_PARSE_WORKERS: "2"
+      CODEGRAPH_RESOLVE_WORKERS: "1"
+      NODE_OPTIONS: --max-old-space-size=1024
+    volumes:
+      - ../codebasetest:/codebase:ro      # read-only: the host tree is never written
+      - codebase-work:/work
+    restart: "no"
+
+  neo4j:
+    image: docker.io/library/neo4j:5.26.30-community
+    depends_on:
+      codegraph-index: { condition: service_completed_successfully }   # the two memory peaks never overlap
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-kanopai-dev-neo4j}
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1g
+      NEO4J_server_memory_pagecache_size: 512m
+      NEO4J_db_memory_transaction_total_max: 512m
+      NEO4J_db_memory_transaction_max: 256m
+      NEO4J_db_tx__log_rotation_retention__policy: "2 files"
+      NEO4J_db_tx__log_rotation_size: 128m
+      NEO4J_dbms_usage__report_enabled: "false"
+      NEO4J_server_jvm_additional: "-XX:+ExitOnOutOfMemoryError"
+    ports: ["${KANOPAI_BIND_ADDRESS:-127.0.0.1}:7474:7474", "${KANOPAI_BIND_ADDRESS:-127.0.0.1}:7687:7687"]
+    volumes: ["neo4j-data:/data", "neo4j-logs:/logs"]
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#neo4j/}\" 'RETURN 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  kanopai-server:
+    build: { context: .., dockerfile: compose/server.Containerfile }
+    depends_on:
+      neo4j: { condition: service_healthy }
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-kanopai-dev-neo4j}
+      KANOPAI_READER_USER: kanopai_reader
+      KANOPAI_READER_PASSWORD: ${KANOPAI_READER_PASSWORD:-kanopai-dev-reader}
+      KANOPAI_READ_LAYER_URL: bolt://localhost:7687
+      KANOPAI_PRINCIPALS: /config/principals.yaml
+      KANOPAI_AUDIENCES: /config/audiences.yaml
+      KANOPAI_BRANDING: /config/branding.yaml     # client name, accent and logo of the frontend; absent: neutral
+      KANOPAI_FRONTEND_DIR: /app/frontend/dist    # the static build baked into the image, served under /app
+      # Code excerpts of GET /app/source: empty (the default) answers 404. Dev only: set KANOPAI_SOURCE_ROOT=/source in
+      # compose/.env and uncomment the codebasetest mount below.
+      KANOPAI_SOURCE_ROOT: ${KANOPAI_SOURCE_ROOT:-}
+      # Language of the queue's reasons and suggested actions (list_pending_decisions): fr or en.
+      KANOPAI_LANGUAGE: ${KANOPAI_LANGUAGE:-fr}
+      KANOPAI_SEED_FILE: /config/seed-anchors.yaml
+      KANOPAI_SEED_PRINCIPAL: steward
+      KANOPAI_SEED_REVIEWER: steward-2     # approves the seed: nobody approves their own submission (H2)
+      KANOPAI_CATALOG: /app/catalog
+      KANOPAI_DATA: /data
+      KANOPAI_PORT: "3000"
+      KANOPAI_REQUIRE_KEYS: "1"            # no silent default key: a principal without a key stops the server
+      KANOPAI_INSTANCE: hub-dev
+      KANOPAI_KEY_STEWARD: ${KANOPAI_KEY_STEWARD}
+      KANOPAI_KEY_STEWARD2: ${KANOPAI_KEY_STEWARD2}
+      KANOPAI_KEY_OPERATOR: ${KANOPAI_KEY_OPERATOR}
+      KANOPAI_KEY_CODEGRAPH: ${KANOPAI_KEY_CODEGRAPH}
+      KANOPAI_KEY_AGENT: ${KANOPAI_KEY_AGENT}
+      KANOPAI_KEY_READER: ${KANOPAI_KEY_READER}
+      KANOPAI_KEY_DDL: ${KANOPAI_KEY_DDL}
+      KANOPAI_KEY_SCAN: ${KANOPAI_KEY_SCAN}
+      KANOPAI_KEY_FUNCTIONAL: ${KANOPAI_KEY_FUNCTIONAL}
+      KANOPAI_KEY_ELEVATION: ${KANOPAI_KEY_ELEVATION}
+      KANOPAI_KEY_PROCESS: ${KANOPAI_KEY_PROCESS}
+      NODE_OPTIONS: --max-old-space-size=768
+    ports: ["${KANOPAI_BIND_ADDRESS:-127.0.0.1}:3000:3000"]
+    # catalog/ is mounted over the copy baked into the image, so that publishing a YAML file only needs a restart
+    # of this container (DESIGN.md 5.11); a rebuild is needed only for server code.
+    volumes:
+      - kanopai-data:/data
+      - ./config:/config:ro
+      - ../catalog:/app/catalog:ro
+      - ../skills:/app/skills:ro          # the run kit of the screen "Kit des équipes" (GET /app/kit/catalog); project-skills/ is the hub's own folder, mount it as /app/project-skills when it exists
+      - ../codebasetest:/source:ro        # DEV ONLY: the indexed checkout for GET /app/source, read-only
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  producer-codegraph:                   # one-shot: reads the index from the volume and submits technical/pilot
+    build: { context: .., dockerfile: compose/producer-codegraph.Containerfile }
+    command: ["node", "producers/codegraph/src/main.ts", "submit"]
+    depends_on:
+      kanopai-server: { condition: service_healthy }
+    environment:
+      KANOPAI_MCP_URL: http://kanopai-server:3000/mcp
+      KANOPAI_API_KEY: ${KANOPAI_KEY_CODEGRAPH}
+      APP: pilot
+      APPLICATION_PATHS: ${APPLICATION_PATHS:-}
+      ON_BEHALF_OF: operator
+      LOW_CONFIDENCE_THRESHOLD: "0.6"
+      DO_NOT_TRACK: "1"
+      # Runs next to Neo4j and the server. Node 24's default young generation lets the streamed items pile up to about
+      # 450 MB RSS on pilot; 8 MB semi-spaces keep the adapter near 250 MB at the same speed.
+      NODE_OPTIONS: --max-old-space-size=384 --max-semi-space-size=8
+    volumes: ["codebase-work:/work"]
+    restart: "no"
+
+volumes:
+  neo4j-data: {}
+  neo4j-logs: {}
+  kanopai-data: {}
+  codebase-work: {}

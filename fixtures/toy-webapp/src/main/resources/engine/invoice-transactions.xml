@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+  <!-- Steps of this file inherit their class from an abstract parent bean -->
+  <bean id="baseStep" class="com.toyapp.engine.Step" abstract="true"/>
+
+  <bean id="issueInvoiceTransaction" class="com.toyapp.engine.Transaction">
+    <property name="code" value="INVOICE_ISSUE"/>
+    <property name="steps">
+      <list>
+        <ref bean="computeInvoiceStep"/>
+        <ref bean="sendInvoiceStep"/>
+      </list>
+    </property>
+  </bean>
+
+  <bean id="computeInvoiceStep" parent="baseStep">
+    <property name="name" value="Compute the invoice"/>
+    <property name="checks">
+      <list>
+        <ref bean="creditLimitCheck"/>
+      </list>
+    </property>
+    <property name="actions">
+      <list>
+        <bean class="com.toyapp.engine.actions.CallBillingAction">
+          <property name="client" ref="billingClient"/>
+          <property name="operation" value="ComputeInvoice"/>
+        </bean>
+      </list>
+    </property>
+  </bean>
+
+  <bean id="sendInvoiceStep" parent="baseStep">
+    <property name="name" value="Send the invoice"/>
+    <property name="actions">
+      <list>
+        <bean class="com.toyapp.engine.actions.NotifyCustomerAction">
+          <property name="template" value="invoice.sent"/>
+        </bean>
+      </list>
+    </property>
+  </bean>
+</beans>

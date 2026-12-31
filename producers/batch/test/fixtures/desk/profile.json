@@ -1,0 +1,9 @@
+{
+  "queue_table": "JOB_REQUEST",
+  "requests": [{ "setter": "SetJobId", "classes": ["JobRequest"] }],
+  "saves": ["Save"],
+  "job_table": "JOB",
+  "job_scripts": ["db/jobs.sql"],
+  "shell_dirs": ["ops/bin"],
+  "startup_scripts": ["ops/bin/startup.sh"]
+}

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Toy entity model of the OFBiz demonstrator fixtures: three entities, one extend-entity, one view-entity and a
+     relation to an entity no file defines (Uom, which a real OFBiz holds in its common component). -->
+<entitymodel xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <title>Toy entity model</title>
+    <version>1.0</version>
+
+    <entity entity-name="ToyCustomer"
+            package-name="org.example.toy.customer"
+            title="Toy Customer">
+      <field name="customerId" type="id"></field>
+      <field name="customerName" type="name"></field>
+      <field name="creditLimit" type="currency-amount"></field>
+      <field name="active" type="indicator"></field>
+      <prim-key field="customerId"/>
+    </entity>
+
+    <entity entity-name="ToyOrder"
+            package-name="org.example.toy.order"
+            title="Toy Order">
+      <field name="orderId" type="id"></field>
+      <field name="customerId" type="id"></field>
+      <field name="orderDate" type="date-time"></field>
+      <field name="grandTotal" type="currency-amount"></field>
+      <field name="statusId" type="id"></field>
+      <field name="currencyUomId" type="id"></field>
+      <field name="channel" type="toy-channel"></field>
+      <prim-key field="orderId"/>
+      <relation type="one" fk-name="TOY_ORD_CUST" rel-entity-name="ToyCustomer">
+        <key-map field-name="customerId"/>
+      </relation>
+      <relation type="one" fk-name="TOY_ORD_UOM" rel-entity-name="Uom">
+        <key-map field-name="currencyUomId" rel-field-name="uomId"/>
+      </relation>
+      <relation type="many" rel-entity-name="ToyOrderItem">
+        <key-map field-name="orderId"/>
+      </relation>
+    </entity>
+
+    <entity entity-name="ToyOrderItem"
+            package-name="org.example.toy.order"
+            title="Toy Order Item"
+            table-name="TOY_ORDER_LINE">
+      <field name="orderId" type="id"></field>
+      <field name="orderItemSeqId" type="id"></field>
+      <field name="productName" type="name"></field>
+      <field name="quantity" type="fixed-point"></field>
+      <field name="unitPrice" type="currency-precise"></field>
+      <prim-key field="orderId"/>
+      <prim-key field="orderItemSeqId"/>
+      <relation type="one" fk-name="TOY_ITEM_ORD" rel-entity-name="ToyOrder">
+        <key-map field-name="orderId"/>
+      </relation>
+    </entity>
+
+    <extend-entity entity-name="ToyOrder">
+      <field name="approverId" type="id"></field>
+      <field name="invoicedAt" type="date-time"></field>
+      <relation type="one-nofk" title="Approver" rel-entity-name="ToyCustomer">
+        <key-map field-name="approverId" rel-field-name="customerId"/>
+      </relation>
+    </extend-entity>
+
+    <view-entity entity-name="ToyOrderSummary"
+                 package-name="org.example.toy.order"
+                 title="Toy Order and Customer View Entity">
+      <member-entity entity-alias="OH" entity-name="ToyOrder"/>
+      <member-entity entity-alias="CU" entity-name="ToyCustomer"/>
+      <alias-all entity-alias="OH">
+        <exclude field="currencyUomId"/>
+      </alias-all>
+      <alias entity-alias="CU" name="buyerName" field="customerName"/>
+      <alias entity-alias="OH" name="orderTotal" field="grandTotal" function="sum"/>
+      <view-link entity-alias="OH" rel-entity-alias="CU">
+        <key-map field-name="customerId"/>
+      </view-link>
+    </view-entity>
+</entitymodel>

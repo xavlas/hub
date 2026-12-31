@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+  <!-- Wrapper style: a transaction holds a list of wrapper beans (a key, the steps it depends on, two flags), and
+       the real step is a property of the wrapper. Order comes from the dependency lists, not from the list order.
+       The checks are recognised by their class prefix (Verify...); two of their classes are declared nowhere. -->
+  <bean id="refundOrderTransaction" class="com.toyapp.engine.Transaction">
+    <property name="code" value="ORDER_REFUND"/>
+    <property name="stages">
+      <list>
+        <bean class="com.toyapp.engine.Stage">
+          <property name="key" value="CHECK_ORDER"/>
+          <property name="optional" value="false"/>
+          <property name="audited" value="true"/>
+          <property name="step">
+            <bean class="com.toyapp.engine.Step">
+              <property name="name" value="Check the order"/>
+              <property name="verifications">
+                <list>
+                  <bean class="com.toyapp.engine.checks.VerifyOrderPaid"/>
+                  <bean class="com.toyapp.engine.checks.VerifyRefundWindow">
+                    <property name="message" value="refund.window.closed"/>
+                  </bean>
+                </list>
+              </property>
+            </bean>
+          </property>
+        </bean>
+        <bean class="com.toyapp.engine.Stage">
+          <property name="key" value="RESTOCK"/>
+          <property name="optional" value="false"/>
+          <property name="audited" value="false"/>
+          <property name="dependsOn">
+            <list>
+              <value>CHECK_ORDER</value>
+            </list>
+          </property>
+          <property name="step">
+            <bean class="com.toyapp.engine.Step">
+              <property name="name" value="Put the goods back in stock"/>
+              <property name="tasks">
+                <list>
+                  <bean class="com.toyapp.engine.actions.SaveOrderAction">
+                    <property name="dao" ref="orderDao"/>
+                  </bean>
+                </list>
+              </property>
+            </bean>
+          </property>
+        </bean>
+        <bean class="com.toyapp.engine.Stage">
+          <property name="key" value="CREDIT_CUSTOMER"/>
+          <property name="optional" value="true"/>
+          <property name="audited" value="true"/>
+          <property name="dependsOn">
+            <list>
+              <value>CHECK_ORDER</value>
+            </list>
+          </property>
+          <property name="step">
+            <bean class="com.toyapp.engine.Step">
+              <property name="name" value="Credit the customer"/>
+              <!-- The step runs a script: its logic is not in a Java class -->
+              <property name="script" value="classpath:scripts/credit-customer.groovy"/>
+              <property name="tasks">
+                <list>
+                  <bean class="com.toyapp.engine.actions.CallBillingAction">
+                    <property name="client" ref="billingClient"/>
+                    <property name="operation" value="CreditInvoice"/>
+                  </bean>
+                </list>
+              </property>
+            </bean>
+          </property>
+        </bean>
+        <bean class="com.toyapp.engine.Stage">
+          <property name="key" value="NOTIFY"/>
+          <property name="optional" value="false"/>
+          <property name="audited" value="false"/>
+          <property name="dependsOn">
+            <list>
+              <value>RESTOCK</value>
+              <value>CREDIT_CUSTOMER</value>
+            </list>
+          </property>
+          <property name="step" ref="notifyRefundStep"/>
+        </bean>
+      </list>
+    </property>
+  </bean>
+
+  <!-- A second transaction reuses the notification step through a reference -->
+  <bean id="closeRefundTransaction" class="com.toyapp.engine.Transaction">
+    <property name="code" value="REFUND_CLOSE"/>
+    <property name="stages">
+      <list>
+        <bean class="com.toyapp.engine.Stage">
+          <property name="key" value="REVIEW"/>
+          <property name="optional" value="false"/>
+          <property name="audited" value="true"/>
+          <property name="step">
+            <bean class="com.toyapp.engine.Step">
+              <property name="name" value="Review the refund"/>
+              <property name="verifications">
+                <list>
+                  <bean class="com.toyapp.engine.checks.VerifyRefundWindow"/>
+                </list>
+              </property>
+            </bean>
+          </property>
+        </bean>
+        <bean class="com.toyapp.engine.Stage">
+          <property name="key" value="NOTIFY"/>
+          <property name="optional" value="false"/>
+          <property name="audited" value="false"/>
+          <property name="dependsOn">
+            <list>
+              <value>REVIEW</value>
+            </list>
+          </property>
+          <property name="step" ref="notifyRefundStep"/>
+        </bean>
+        <!-- A direct step: no wrapper around it, so it is the step itself (the same flags and dependencies apply) -->
+        <bean id="ARCHIVE" class="com.toyapp.engine.Step">
+          <property name="name" value="Archive the refund"/>
+          <property name="optional" value="true"/>
+          <property name="dependsOn">
+            <list>
+              <value>NOTIFY</value>
+            </list>
+          </property>
+        </bean>
+      </list>
+    </property>
+  </bean>
+
+  <bean id="notifyRefundStep" class="com.toyapp.engine.Step">
+    <property name="name" value="Tell the customer"/>
+    <property name="tasks">
+      <list>
+        <bean class="com.toyapp.engine.actions.NotifyCustomerAction">
+          <property name="template" value="refund.done"/>
+        </bean>
+      </list>
+    </property>
+  </bean>
+</beans>

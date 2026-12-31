@@ -1,0 +1,267 @@
+-- ============================================================
+--   Nom de la base   :  PILOT
+--   Nom de SGBD      :  ORACLE Version 13.0
+--   Date de création :  27/09/2010  15:51
+-- ============================================================
+
+-- ============================================================
+--   Table : PAYT
+-- ============================================================
+create table PAYT
+(
+    PAYT_IDEN                NUMBER(12)             not null,
+    CURR_IDEN                VARCHAR2(3)            not null,
+    ISSU_IDEN                NUMBER(8)              null    ,
+    ADMN_IDEN                NUMBER(8)              null    ,
+    HOLD_IDEN                NUMBER(7)              null    ,
+    TITU_NUME                NUMBER(2)              null    ,
+    ISSU_DEST_DEN            NUMBER(8)              null    ,
+    PARM_IDEN                NUMBER(8)              null    ,
+    SO_IDEN                  NUMBER(6)              null    ,
+    MVTO_NUME                NUMBER(9)              null    ,
+    GRPR_IDEN                VARCHAR2(10)           null    ,
+    GRPR_IDEN2               VARCHAR2(10)           null    ,
+    PAYT_MONT                NUMBER(18,6)           null    ,
+    PAYT_DATE                DATE                   null    ,
+    PAYT_TYPE                VARCHAR2(12)           null    ,
+    PAYT_MODE_REGL           VARCHAR2(8)            null    ,
+    PAYT_DATE_VIRT           DATE                   null    ,
+    PAYT_NUME_VIRT           NUMBER(9)              null    ,
+    PAYT_LIBE                VARCHAR2(31)           null    ,
+    PAYT_INDI_ENRI           VARCHAR2(1)            null    ,
+    PAYT_DATE_LETR_CHEQ      DATE                   null    ,
+    PAYT_STAT_REGL           VARCHAR2(15)           null    ,
+    PAYT_NUME_CHEQ_THEO      NUMBER(7)              null    ,
+    PAYT_NUME_CHEQ_REEL      NUMBER(7)              null    ,
+    PAYT_INDI_BLOQ           VARCHAR2(1)            null    ,
+    PAYT_MONT_VIRT           NUMBER(18,6)           null    ,
+    BKA_BANK                 NUMBER(5)              null    ,
+    BKA_AGEN                 NUMBER(5)              null    ,
+    BKA_ACCT                 VARCHAR2(11)           null    ,
+    BKA_CLE                  NUMBER(2)              null    ,
+    BKA_DOMI                 VARCHAR2(15)           null    ,
+    ADRE_INFO_BATI           VARCHAR2(32)           null    ,
+    ADRE_INFO_RUE            VARCHAR2(32)           null    ,
+    ADRE_COMP                VARCHAR2(32)           null    ,
+    ADRE_CODP                VARCHAR2(5)            null    ,
+    ADRE_NOM_COMU            VARCHAR2(27)           null    ,
+    CNTRY_IDEN               VARCHAR2(3)            null    ,
+    PAYT_NUME_LOT            NUMBER(12)             null    ,
+    PAYT_BENE                VARCHAR2(32)           null    ,
+    PAYT_INDI_EXTR           VARCHAR2(1)            null    ,
+    PAYT_DATE_GENE_CRE       DATE                   null    ,
+    PAYT_CURR_COUR           NUMBER(18,6)           null    ,
+    SALE_NUME                NUMBER(12)             null    ,
+    FBK_BANK_CODE            VARCHAR2(10)           null    ,
+    FBK_AGEN                 VARCHAR2(5)            null    ,
+    FBK_CTRL_INTE            VARCHAR2(5)            null    ,
+    FBK_CPT1                 VARCHAR2(25)           null    ,
+    FBK_CPT2                 VARCHAR2(10)           null    ,
+    FBK_CTRL_FIN             VARCHAR2(5)            null    ,
+    FBK_BIC                  VARCHAR2(11)           null    ,
+    FBK_BANK_NOM             VARCHAR2(35)           null    ,
+    FBK_BANK_ADRE            VARCHAR2(105)          null    ,
+    FBK_IBAN                 VARCHAR2(34)           null    ,
+    BANK_CNTRY_ID            VARCHAR2(3)            null    ,
+    FBK_BIC_INTE             VARCHAR2(11)           null    ,
+    PAYT_INDI_EDIT_SALE      VARCHAR2(1)            null    ,
+    FBK_BIC2                 VARCHAR2(11)           null    ,
+    PAYT_LIBR                VARCHAR2(400)          null    ,
+    SUPP_IDEN                VARCHAR2(12)           null    ,
+    MGR_IDEN                 VARCHAR2(10)            null    ,
+    PAYT_INDI_CRE_ANN        VARCHAR2(1)            null    ,
+    PAYT_DATE_CRE_ANN        DATE                   null    ,
+    PAYT_INDI_RETS           VARCHAR2(1)            null    ,
+    PAYT_INDI_CRI            VARCHAR2(1)            null    ,
+    CURR2SO_DATE             DATE                   null    ,
+    PAYT_ISSU_CNTRY          VARCHAR2(3)            null    ,
+    PAYT_ISSU_BANQUE         NUMBER(5)              null    ,
+    PAYT_ISSU_AGENCE         NUMBER(5)              null    ,
+    PAYT_ISSU_COMPTE         VARCHAR2(11)           null    ,
+    PAYT_ISSU_CLE            NUMBER(2)              null    ,
+    PAYT_ISSU_BIC            VARCHAR2(11)           null    ,
+    PAYT_ISSU_IBAN           VARCHAR2(34)           null    ,
+    PAYT_ISSU_DOMI           VARCHAR2(15)           null    ,
+    FBK_NOM_BANK_INTER       VARCHAR2(35 BYTE)      null    ,
+    FBK_NOM_ADR_AGEN_INTER   VARCHAR2(105 BYTE)     null    ,
+    FBK_NUME_ACCT_BANK_BENEF  VARCHAR2(35 BYTE)     null    ,
+    FBK_NOM_BANK_COUVERTURE   VARCHAR2(35 BYTE)     null    ,
+    FBK_NOM_ADR_AGENCE_COUV   VARCHAR2(105 BYTE)    null    ,
+    FBK_NUME_ACCT_BANK_INTER  VARCHAR2(35 BYTE)     null    ,
+    SORD_IDEN                  NUMBER(8)            null    ,
+    PAYT_INDI_REMB             VARCHAR2(1 BYTE)     null    ,
+    PAYT_INDI_REGROUP_AUT      VARCHAR2(1 BYTE)     null    ,
+    PAYT_INDI_REGROUP          VARCHAR2(1 BYTE)     null    ,
+    PAYT_REF_MATCH             VARCHAR2(14)         null    ,	--SPEC134
+    ENTP_CODE                  VARCHAR2(10)         null    ,  --SPEC128 gestion du remboursement de retenue
+    TAXR_IDEN                  NUMBER(12)           null    ,  --SPEC128 gestion du remboursement de retenue
+    TYPE_COORDONNEES           VARCHAR2 (10)        null    ,
+    PAYT_NUME_LOT_TAX          NUMBER   (12)        null    ,
+	CNTRY_INDI_SEPA 			varchar2(1)			null	,	--SPEC134		
+	PAYT_MONT_TAX_RECL 			NUMBER(30,6)        null	,	--SPEC183
+	PAYT_MONT_FRCH 				NUMBER(30,6)		null	,	--SPEC183
+	PAYT_MONT_CALL				NUMBER(15,3)		null	,	--SPEC212 appel de fonds
+	PAYT_NUME_LOT_SEPA			VARCHAR2 (23)		null	,	--SPEC209
+	PAYT_DEST_DORM				VARCHAR2(3)			null	,	--SPEC248 B_PIL_PAYT_010
+	PAYT_DATE_VIRT_DORM			DATE				null	,	--SPEC248 B_PIL_PAYT_020
+	PAYT_LOT_NUME_DORM			NUMBER(5)			null	,	--SPEC248 B_PIL_PAYT_030
+	PAYT_REF_UNIQ_DORM			VARCHAR2(30)		null	,	--SPEC248 B_PIL_PAYT_040
+	PAYT_INDI_RET_DORM			VARCHAR2(1)			null	,	--SPEC248 B_PIL_PAYT_050
+	PAYT_NUME_EDIT				NUMBER(9)			null	,	--ticket5309050
+	MVTS_IDEN					NUMBER(9)			null	,	--SPEC283 B_PIL_PAYT_130
+	PAYT_ORD_VISE 				VARCHAR2(1)			null	,	--SPEC271 B_PIL_PAYT_140
+	PAYT_MONT_ORIG 				NUMBER(18,6)		null	,	--SPEC245 B_PIL_PAYT_245_020
+	PAYT_UTIL_MODIF_MONT 		VARCHAR2(10)		null	,	--SPEC245 B_PIL_PAYT_245_030
+	PAYT_DATE_MODIF_MONT 		DATE				null	,	--SPEC245 B_PIL_PAYT_245_040
+    INDI_TYPE_BANQ              NUMBER(1)          default 1,   --SPEC316
+	INDI_REGL_CREA              VARCHAR2(1)      default 'N',   --SPEC322b
+	PAYT_MODE_REGL_ORIG         VARCHAR2(8)         null    ,   --SPEC485
+	REFE_OPE_IDEN				VARCHAR2(8)			null	,
+	PAYT_INDI_REGR_SEQ_AUT		VARCHAR2(1)		 default 'N',	--SPEC644
+	PAYT_INDI_SEQ				VARCHAR2(1)			null	,	--SPEC644
+	FBK_STAT_VALI				VARCHAR2(12)		null	,	--SPEC655
+	CODE_ROUT_IDEN			VARCHAR2(6)			null	,	--SPEC591B
+	FBK_ADRE_NOM_COMU 			VARCHAR2(27),
+	FBK_ADRE_NOM_RUE 			VARCHAR2(32),
+	FBK_ADRE_CODP 				VARCHAR2(16),
+	FBK_ADRE_BAT_NUME 			VARCHAR2(16),
+	FBK_ADRE_DIST_NOM 			VARCHAR2(35),
+	FBK_ADRE_ETAT_NOM 			VARCHAR2(35),
+	FBK_ADRE_BOIT_POST 		VARCHAR2(16),
+	FBK_ADRE_APP_NUME 			VARCHAR2(70),
+	FBK_ADRE_ETAG 				VARCHAR2(70),
+	FBK_ADRE_DEPA_NOM 			VARCHAR2(70),
+	FBK_ADRE_SOUS_DEPA_NOM 	VARCHAR2(70),
+	CNTRY_IDEN_FISC		 	VARCHAR2(3),
+	DATE_PRES_CHEQUE				DATE				null	,
+    constraint PK_PAYT primary key (PAYT_IDEN)
+)
+/
+COMMENT ON COLUMN PAYT.PAYT_STAT_REGL IS 'Statut de règlement';
+COMMENT ON COLUMN PAYT.PAYT_NUME_CHEQ_THEO IS 'Numéro de chèque théorique';
+COMMENT ON COLUMN PAYT.PAYT_NUME_CHEQ_REEL IS 'Numéro de chèque réel';
+COMMENT ON COLUMN PAYT.PAYT_INDI_BLOQ IS 'Indicateur de blocage';
+COMMENT ON COLUMN PAYT.PAYT_MONT_VIRT IS 'Montant du virement ou lettre chèque';
+COMMENT ON COLUMN PAYT.BKA_BANK IS 'Banque';
+COMMENT ON COLUMN PAYT.BKA_AGEN IS 'Agence';
+COMMENT ON COLUMN PAYT.BKA_ACCT IS 'Compte';
+COMMENT ON COLUMN PAYT.BKA_CLE IS 'Clé du compte';
+COMMENT ON COLUMN PAYT.BKA_DOMI IS 'Domiciliation';
+COMMENT ON COLUMN PAYT.ADRE_INFO_BATI IS 'Batiment de l''adresse';
+COMMENT ON COLUMN PAYT.ADRE_INFO_RUE IS 'Rue de l''adresse';
+COMMENT ON COLUMN PAYT.ADRE_COMP IS 'Complément d''adresse';
+COMMENT ON COLUMN PAYT.ADRE_CODP IS 'Code postal';
+COMMENT ON COLUMN PAYT.ADRE_NOM_COMU IS 'Nom de commune de l''adresse';
+COMMENT ON COLUMN PAYT.CNTRY_IDEN IS 'Identifiant du pays';
+COMMENT ON COLUMN PAYT.PAYT_NUME_LOT IS 'Numéro de lot';
+COMMENT ON COLUMN PAYT.PAYT_BENE IS 'Bénéficiaire';
+COMMENT ON COLUMN PAYT.PAYT_INDI_EXTR IS 'Indicateur d''extraction';
+COMMENT ON COLUMN PAYT.PAYT_DATE_GENE_CRE IS 'Date de génération du compte rendu';
+COMMENT ON COLUMN PAYT.PAYT_CURR_COUR IS 'Cours de la devise';
+COMMENT ON COLUMN PAYT.SALE_NUME IS 'Numéro de cession';
+COMMENT ON COLUMN PAYT.FBK_BANK_CODE IS 'Code banque du compte étranger';
+COMMENT ON COLUMN PAYT.FBK_AGEN IS 'Code agence du compte étranger';
+COMMENT ON COLUMN PAYT.FBK_CTRL_INTE IS 'Contrôle intermédiaire';
+COMMENT ON COLUMN PAYT.FBK_CPT1 IS 'Compte (partie 1) du compte étranger';
+COMMENT ON COLUMN PAYT.FBK_CPT2 IS 'Compte (partie 2) du compte étranger';
+COMMENT ON COLUMN PAYT.FBK_CTRL_FIN IS 'Contrôle final';
+COMMENT ON COLUMN PAYT.FBK_BIC IS 'BIC du compte étranger';
+COMMENT ON COLUMN PAYT.FBK_BANK_NOM IS 'Nom de la banque';
+COMMENT ON COLUMN PAYT.FBK_BANK_ADRE IS 'Nom ou adresse de l''agence';
+COMMENT ON COLUMN PAYT.FBK_IBAN IS 'Code IBAN';
+COMMENT ON COLUMN PAYT.BANK_CNTRY_ID IS 'Pays de règlement';
+COMMENT ON COLUMN PAYT.FBK_BIC_INTE IS 'BIC de la banque intermédiaire';
+COMMENT ON COLUMN PAYT.PAYT_INDI_EDIT_SALE IS 'Indicateur d''édition';
+COMMENT ON COLUMN PAYT.FBK_BIC2 IS 'BIC du conservateur';
+COMMENT ON COLUMN PAYT.PAYT_LIBR IS 'Champ libre';
+COMMENT ON COLUMN PAYT.SUPP_IDEN IS 'Identifiant du support';
+COMMENT ON COLUMN PAYT.MGR_IDEN IS 'Identifiant du gestionnaire';
+COMMENT ON COLUMN PAYT.PAYT_INDI_CRE_ANN IS 'Indicateur de compte rendu annulant';
+COMMENT ON COLUMN PAYT.PAYT_DATE_CRE_ANN IS 'Date du compte rendu annulant';
+COMMENT ON COLUMN PAYT.PAYT_INDI_RETS IS 'Indicateur de reversement';
+COMMENT ON COLUMN PAYT.PAYT_INDI_CRI IS 'Indicateur de compte rendu intégré';
+COMMENT ON COLUMN PAYT.CURR2SO_DATE IS 'Date de cours';
+COMMENT ON COLUMN PAYT.FBK_NOM_BANK_INTER IS 'Nom banque intermédiaire';
+COMMENT ON COLUMN PAYT.FBK_NOM_ADR_AGEN_INTER IS 'Agence banque intermédiaire';
+COMMENT ON COLUMN PAYT.FBK_NUME_ACCT_BANK_BENEF IS 'Compte bénéficiaire banque intermédiaire';
+COMMENT ON COLUMN PAYT.FBK_NOM_BANK_COUVERTURE IS 'Nom banque de couverture';
+COMMENT ON COLUMN PAYT.FBK_NOM_ADR_AGENCE_COUV IS 'Agence banque de couverture';
+COMMENT ON COLUMN PAYT.FBK_NUME_ACCT_BANK_INTER IS 'Compte bénéficiaire banque intermédiaire';
+COMMENT ON COLUMN PAYT.SORD_IDEN IS 'Identifiant ordre de bourse';
+COMMENT ON COLUMN PAYT.PAYT_INDI_REMB IS 'Indicateur de paiement de type remboursement';
+COMMENT ON COLUMN PAYT.PAYT_ISSU_CNTRY IS 'Identifiant pays émetteur';
+COMMENT ON COLUMN PAYT.PAYT_ISSU_BANQUE IS 'Code banque émetteur';
+COMMENT ON COLUMN PAYT.PAYT_ISSU_AGENCE IS 'Code agence émetteur';
+COMMENT ON COLUMN PAYT.PAYT_ISSU_COMPTE IS 'Code compte émetteur';
+COMMENT ON COLUMN PAYT.PAYT_ISSU_CLE IS 'Clé émetteur';
+COMMENT ON COLUMN PAYT.PAYT_ISSU_BIC IS 'Code BIC émetteur';
+COMMENT ON COLUMN PAYT.PAYT_ISSU_IBAN IS 'Code IBAN émetteur';
+COMMENT ON COLUMN PAYT.PAYT_ISSU_DOMI IS 'Code domiciliation émetteur';
+COMMENT ON COLUMN PAYT.PAYT_INDI_REGROUP_AUT IS 'Indicateur de regroupement d''ordre de paiement autorisé';
+COMMENT ON COLUMN PAYT.PAYT_INDI_REGROUP IS 'Indicateur de regroupement';
+COMMENT ON COLUMN PAYT.PAYT_REF_MATCH IS 'Numéro identifiant le regroupement d''ordre de paiement';
+COMMENT ON COLUMN PAYT.ENTP_CODE IS 'Code de l''entreprise';
+COMMENT ON COLUMN PAYT.TAXR_IDEN IS 'Identifiant somme à reverser';
+COMMENT ON COLUMN PAYT.TYPE_COORDONNEES IS 'Type de coordonnées';
+COMMENT ON COLUMN PAYT.PAYT_NUME_LOT_TAX IS 'Numéro de lot de retenue';
+COMMENT ON COLUMN PAYT.CNTRY_INDI_SEPA IS 'Indicateur d''appartenance à la zone SEPA';
+COMMENT ON COLUMN PAYT.PAYT_MONT_TAX_RECL IS 'Frais de remboursement de retenue';
+COMMENT ON COLUMN PAYT.PAYT_MONT_FRCH IS 'Frais de paiement';
+COMMENT ON COLUMN PAYT.PAYT_MONT_CALL IS 'Montant de l''appel de fonds';
+COMMENT ON COLUMN PAYT.PAYT_NUME_LOT_SEPA IS 'Numéro de lot SEPA';
+COMMENT ON COLUMN PAYT.PAYT_DEST_DORM IS 'Destination des fonds en déshérence';
+COMMENT ON COLUMN PAYT.PAYT_DATE_VIRT_DORM IS 'Date de virement des fonds en déshérence';
+COMMENT ON COLUMN PAYT.PAYT_LOT_NUME_DORM IS 'Numéro de lot de transfert des fonds en déshérence';
+COMMENT ON COLUMN PAYT.PAYT_REF_UNIQ_DORM IS 'Référence unique d opération de transfert';
+COMMENT ON COLUMN PAYT.PAYT_INDI_RET_DORM IS 'Indicateur de rétention des fonds en déshérence';
+COMMENT ON COLUMN PAYT.PAYT_NUME_EDIT IS 'Numero d''edition';
+COMMENT ON COLUMN PAYT.MVTS_IDEN IS 'Identifiant mouvement de part';
+COMMENT ON COLUMN PAYT.PAYT_ORD_VISE IS 'Ordre visé';
+COMMENT ON COLUMN PAYT.INDI_TYPE_BANQ IS 'Type de banque';
+COMMENT ON COLUMN PAYT.PAYT_MONT_ORIG IS 'Montant d''origine';
+COMMENT ON COLUMN PAYT.PAYT_UTIL_MODIF_MONT IS 'Utilisateur ayant modifié le montant';
+COMMENT ON COLUMN PAYT.PAYT_DATE_MODIF_MONT IS 'Date et heure de modification du montant';
+COMMENT ON COLUMN PAYT.INDI_REGL_CREA IS 'Indicateur de règlement de créancier';
+COMMENT ON COLUMN PAYT.PAYT_MODE_REGL_ORIG IS 'Mode de paiement avant paiement hors application';
+COMMENT ON COLUMN PAYT.PAYT_IDEN IS 'Identifiant du paiement';
+COMMENT ON COLUMN PAYT.CURR_IDEN IS 'Identifiant de la devise';
+COMMENT ON COLUMN PAYT.ISSU_IDEN IS 'Identifiant de l''émetteur';
+COMMENT ON COLUMN PAYT.ADMN_IDEN IS 'Intermédiaire administrateur';
+COMMENT ON COLUMN PAYT.HOLD_IDEN IS 'Identifiant de l''actionnaire';
+COMMENT ON COLUMN PAYT.TITU_NUME IS 'Identifiant du titulaire';
+COMMENT ON COLUMN PAYT.ISSU_DEST_DEN IS 'Identifiant émetteur destinataire';
+COMMENT ON COLUMN PAYT.PARM_IDEN IS 'Identifiant mandataire';
+COMMENT ON COLUMN PAYT.SO_IDEN IS 'Identifiant de l''opération sur titres';
+COMMENT ON COLUMN PAYT.MVTO_NUME IS 'Numéro du mouvement de l''opération';
+COMMENT ON COLUMN PAYT.GRPR_IDEN IS 'Identifiant regroupement';
+COMMENT ON COLUMN PAYT.GRPR_IDEN2 IS 'Identifiant regroupement 2';
+COMMENT ON COLUMN PAYT.PAYT_MONT IS 'Montant de paiement';
+COMMENT ON COLUMN PAYT.PAYT_DATE IS 'Date ordre paiement';
+COMMENT ON COLUMN PAYT.PAYT_TYPE IS 'Type de virement';
+COMMENT ON COLUMN PAYT.PAYT_MODE_REGL IS 'Mode de règlement paiement';
+COMMENT ON COLUMN PAYT.PAYT_DATE_VIRT IS 'Date de virement ou lettre chèque';
+COMMENT ON COLUMN PAYT.PAYT_NUME_VIRT IS 'Numéro de virement ou lettre chèque';
+COMMENT ON COLUMN PAYT.PAYT_LIBE IS 'Libellé paiement';
+COMMENT ON COLUMN PAYT.PAYT_INDI_ENRI IS 'Indicateur d''enrichissement';
+COMMENT ON COLUMN PAYT.PAYT_DATE_LETR_CHEQ IS 'Date de lettre chèque';
+COMMENT ON COLUMN PAYT.PAYT_INDI_REGR_SEQ_AUT IS 'Indicateur de regroupement autorisé par compte de séquestre';
+COMMENT ON COLUMN PAYT.PAYT_INDI_SEQ IS 'Indicateur de paiement séquestré';
+COMMENT ON COLUMN PAYT.FBK_STAT_VALI IS 'Statut de validation du compte de l''ordre de paiement ';
+COMMENT ON COLUMN PAYT.CODE_ROUT_IDEN IS 'Code de routage';
+
+COMMENT ON COLUMN PAYT.FBK_ADRE_NOM_COMU IS 'Ville de l''adresse du compte';
+COMMENT ON COLUMN PAYT.FBK_ADRE_NOM_RUE IS 'Nom de la rue de l''adresse du compte';
+COMMENT ON COLUMN PAYT.FBK_ADRE_CODP IS 'Code postal de l''adresse du compte';
+COMMENT ON COLUMN PAYT.FBK_ADRE_BAT_NUME IS 'Numéro de bâtiment de l''adresse du compte';
+COMMENT ON COLUMN PAYT.FBK_ADRE_DIST_NOM  IS 'District de l''adresse du compte';
+COMMENT ON COLUMN PAYT.FBK_ADRE_ETAT_NOM IS 'Région / Etat de l''adresse du compte';
+COMMENT ON COLUMN PAYT.FBK_ADRE_BOIT_POST IS 'Boite postale de l''adresse du compte';
+COMMENT ON COLUMN PAYT.FBK_ADRE_APP_NUME IS 'Numéro d''appartement de l''adresse du compte';
+COMMENT ON COLUMN PAYT.FBK_ADRE_ETAG IS 'Numéro d''étage de l''adresse du compte';
+COMMENT ON COLUMN PAYT.FBK_ADRE_DEPA_NOM IS 'Département de l''adresse du compte';
+COMMENT ON COLUMN PAYT.FBK_ADRE_SOUS_DEPA_NOM IS 'Sous département de l''adresse du compte';
+COMMENT ON COLUMN PAYT.CNTRY_IDEN_FISC IS 'Identifiant du pays fiscal';
+COMMENT ON COLUMN PAYT.REFE_OPE_IDEN IS 'Référence opération';
+COMMENT ON COLUMN PAYT.DATE_PRES_CHEQUE IS 'Date de prescription du paiement par chèque';
+
+/

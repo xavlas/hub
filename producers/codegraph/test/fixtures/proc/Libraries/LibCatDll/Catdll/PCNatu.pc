@@ -1,0 +1,401 @@
+#define SQLCA_STORAGE_CLASS extern
+#include <sqlca.h>
+#define ORACA_STORAGE_CLASS extern
+#include <oraca.h>
+#include <string.h>
+#include <plsdll.h>
+#ifndef SERVER
+  #include <sqlproto.h>
+#endif
+#ifndef ORACLE
+#include <SI_natu.h>
+#include <SAI_natu.h>
+#endif
+#include "PCnatu.h"
+// Table de référence: données lues par les programmes batch
+
+ EXEC SQL BEGIN DECLARE SECTION;
+   #include <SI_natu.h>
+   #include <SAI_natu.h>
+   static SI_natu    sHost;                  // simple structure for ORACLE access
+   static SAI_natu   tHost;                  // array structure for ORACLE access
+   static char     cHostQuery[LGMAX_QUERY]; // string holding the query
+   static char     cHostRowid[LGMAX_ROWID];     // string holding the rowid
+   static int      nHostCount;               // integer receiving a count
+   static SC_natu    rHostCle;                 // structure holding the key of the table
+ EXEC SQL END DECLARE SECTION;
+
+ EXEC SQL DECLARE STA_NATU STATEMENT; // dynamic SQL statement
+ EXEC SQL DECLARE CUR_NATU CURSOR FOR STA_NATU; // cursor of the statement
+ EXEC SQL DECLARE STA_NATU_BATCH STATEMENT; // dynamic SQL statement
+ EXEC SQL DECLARE CUR_NATU_BATCH CURSOR FOR STA_NATU_BATCH; // cursor of the statement
+
+ static int nStatus;   // integer receiving the ORACLE status of the queries
+
+EXEC SQL WHENEVER SQLERROR DO sqlerror((int)sqlca.sqlcode, sqlstm.stmt,sqlstm.sqhstv,sqlstm.sqhstl,sqlstm.arrsiz,cHostQuery,cHostRowid);
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUInitStruct
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Initialises a variable of type SI_: numeric fields
+//  to zero, strings to the empty string.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUInitStruct(SI_natu &rCible)
+{
+   strcpy(rCible.natu_iden, EMPTY_STRING);
+   strcpy(rCible.natu_libe, EMPTY_STRING);
+   rCible.natu_code = 0;
+   strcpy(rCible.natu_date_debu, EMPTY_STRING);
+   strcpy(rCible.natu_date_fin, EMPTY_STRING);
+   rCible.i_natu_iden = 0;
+   rCible.i_natu_libe = 0;
+   rCible.i_natu_code = 0;
+   rCible.i_natu_date_debu = 0;
+   rCible.i_natu_date_fin = 0;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUInitArray
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Initialises a variable of type SAI_ (array of rows).
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUInitArray(SAI_natu &tCible)
+{
+   for (int i = 0; i < NB_ROWS_MAX; i++) {
+      strcpy(tCible.natu_iden[i], EMPTY_STRING);
+      strcpy(tCible.natu_libe[i], EMPTY_STRING);
+      tCible.natu_code[i] = 0;
+      strcpy(tCible.natu_date_debu[i], EMPTY_STRING);
+      strcpy(tCible.natu_date_fin[i], EMPTY_STRING);
+   }
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUSelectRowid
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its rowid.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUSelectRowid(char *sRowid, SI_natu &rHost)
+{
+   strcpy(cHostRowid, sRowid);
+   EXEC SQL SELECT natu_iden, natu_libe, natu_code, natu_date_debu, natu_date_fin
+     INTO :sHost.natu_iden:i_natu_iden, :sHost.natu_libe:i_natu_libe, :sHost.natu_code:i_natu_code, :sHost.natu_date_debu:i_natu_date_debu, :sHost.natu_date_fin:i_natu_date_fin
+      FROM NATU
+      WHERE ROWID = :cHostRowid;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUSelectCle
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its key.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUSelectCle(SC_natu &rCle, SI_natu &rHost)
+{
+   rHostCle = rCle;
+   EXEC SQL SELECT natu_iden, natu_libe, natu_code, natu_date_debu, natu_date_fin
+     INTO :sHost.natu_iden:i_natu_iden, :sHost.natu_libe:i_natu_libe, :sHost.natu_code:i_natu_code, :sHost.natu_date_debu:i_natu_date_debu, :sHost.natu_date_fin:i_natu_date_fin
+      FROM NATU
+      WHERE natu_iden = :rHostCle.natu_iden;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUOpen
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Opens the cursor on a dynamic query.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUOpen(char *cTables, char *cWhere)
+{
+   sprintf(cHostQuery, "SELECT %s FROM %s WHERE %s", "natu_iden, natu_libe, natu_code, natu_date_debu, natu_date_fin", cTables, cWhere);
+   EXEC SQL PREPARE STA_NATU FROM :cHostQuery;
+   EXEC SQL OPEN CUR_NATU;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUFetch
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Fetches the next row of the cursor.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUFetch(int &nFetche, SI_natu &rHost)
+{
+   EXEC SQL FETCH CUR_NATU
+      INTO :sHost.natu_iden:i_natu_iden, :sHost.natu_libe:i_natu_libe, :sHost.natu_code:i_natu_code, :sHost.natu_date_debu:i_natu_date_debu, :sHost.natu_date_fin:i_natu_date_fin;
+   nFetche = (sqlca.sqlcode == 0) ? 1 : 0;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUClose
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Closes the cursor.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUClose()
+{
+   EXEC SQL CLOSE CUR_NATU;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUUpdate
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Updates one row.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUUpdate(SI_natu &rHost)
+{
+   sHost = rHost;
+   EXEC SQL UPDATE NATU
+      SET natu_libe = :sHost.natu_libe:i_natu_libe, natu_code = :sHost.natu_code:i_natu_code, natu_date_debu = :sHost.natu_date_debu:i_natu_date_debu, natu_date_fin = :sHost.natu_date_fin:i_natu_date_fin
+      WHERE ROWID = :sHost.rowid;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUInsert
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Inserts one row.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUInsert(SI_natu &rHost)
+{
+   sHost = rHost;
+   EXEC SQL INSERT INTO NATU (natu_iden, natu_libe, natu_code, natu_date_debu, natu_date_fin)
+      VALUES (:sHost.natu_iden:i_natu_iden, :sHost.natu_libe:i_natu_libe, :sHost.natu_code:i_natu_code, :sHost.natu_date_debu:i_natu_date_debu, :sHost.natu_date_fin:i_natu_date_fin);
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUDeleteRowid
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Deletes one row by its rowid.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUDeleteRowid(char *sRowid)
+{
+   strcpy(cHostRowid, sRowid);
+   EXEC SQL DELETE FROM NATU WHERE ROWID = :cHostRowid;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUDeleteCle
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Deletes one row by its key.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUDeleteCle(SC_natu &rCle)
+{
+   rHostCle = rCle;
+   EXEC SQL DELETE FROM NATU WHERE natu_iden = :rHostCle.natu_iden;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUSelockRowid
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its rowid and locks it.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUSelockRowid(char *sRowid, SI_natu &rHost)
+{
+   strcpy(cHostRowid, sRowid);
+   EXEC SQL SELECT natu_iden, natu_libe, natu_code, natu_date_debu, natu_date_fin
+     INTO :sHost.natu_iden:i_natu_iden, :sHost.natu_libe:i_natu_libe, :sHost.natu_code:i_natu_code, :sHost.natu_date_debu:i_natu_date_debu, :sHost.natu_date_fin:i_natu_date_fin
+      FROM NATU
+      WHERE ROWID = :cHostRowid FOR UPDATE NOWAIT;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUSelockCle
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Reads one row by its key and locks it.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUSelockCle(SC_natu &rCle, SI_natu &rHost)
+{
+   rHostCle = rCle;
+   EXEC SQL SELECT natu_iden, natu_libe, natu_code, natu_date_debu, natu_date_fin
+     INTO :sHost.natu_iden:i_natu_iden, :sHost.natu_libe:i_natu_libe, :sHost.natu_code:i_natu_code, :sHost.natu_date_debu:i_natu_date_debu, :sHost.natu_date_fin:i_natu_date_fin
+      FROM NATU
+      WHERE natu_iden = :rHostCle.natu_iden FOR UPDATE NOWAIT;
+   rHost = sHost;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUExiste
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Tells whether a row exists for the key.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+int PCNATUExiste(SC_natu &rCle)
+{
+   rHostCle = rCle;
+   EXEC SQL SELECT COUNT(*) INTO :nHostCount FROM NATU WHERE natu_iden = :rHostCle.natu_iden;
+   return nHostCount > 0;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUNextNumber
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Draws the next value of a sequence (PL/SQL block).
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+int PCNATUNextNumber(char *cName)
+{
+   int nSeq = 0;
+   EXEC SQL EXECUTE
+   BEGIN
+     NextSequence(:cName, :nSeq);
+   END;
+   END-EXEC;
+   return nSeq;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUCount
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Counts the rows that satisfy a condition.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+int PCNATUCount(char *cWhere)
+{
+   sprintf(cHostQuery, "SELECT COUNT(*) FROM %s WHERE %s", "NATU", cWhere);
+   EXEC SQL PREPARE STA_NATU_BATCH FROM :cHostQuery;
+   EXEC SQL EXECUTE STA_NATU_BATCH INTO :nHostCount;
+   return nHostCount;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUCommit
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Commits the transaction.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUCommit()
+{
+   EXEC SQL COMMIT;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATURollback
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Rolls the transaction back.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATURollback()
+{
+   EXEC SQL ROLLBACK;
+}
+
+//----------------------------------------------------------------------//
+//                                                                      //
+// NAME : PCNATUTrim
+//                                                                      //
+//----------------------------------------------------------------------//
+// Description :                                                        //
+//                                                                      //
+//  Removes the trailing spaces of the strings.
+//                                                                      //
+// Table NATU :
+//----------------------------------------------------------------------//
+void PCNATUTrim(SI_natu &rHost)
+{
+   PlString::Trim(rHost.natu_iden);
+   PlString::Trim(rHost.natu_libe);
+   PlString::Trim(rHost.natu_date_debu);
+   PlString::Trim(rHost.natu_date_fin);
+}

@@ -1,0 +1,166 @@
+{
+  "items": [
+    {
+      "id": "n-337a780a896ce6be80eb9fcf",
+      "graph_id": "technical/ofbiz",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:this.getDelegator().store",
+      "label": "this.getDelegator().store",
+      "status": "gap"
+    },
+    {
+      "id": "n-9342aae69725d19aa9f694b3",
+      "graph_id": "technical/ofbiz",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:value.getDelegator().store",
+      "label": "value.getDelegator().store",
+      "status": "gap"
+    },
+    {
+      "id": "n-6ab9681c12fc791790f0d0c6",
+      "graph_id": "technical/ofbiz",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:new StringBuilder(\"DEPRECATED: the service \").append",
+      "label": "new StringBuilder(\"DEPRECATED: the service \").append",
+      "status": "gap"
+    },
+    {
+      "id": "n-83cb329902b02bb5c048bf81",
+      "graph_id": "technical/ofbiz",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:new StringBuilder(\"DEPRECATED: the service \").append().append",
+      "label": "new StringBuilder(\"DEPRECATED: the service \").append().append",
+      "status": "gap"
+    },
+    {
+      "id": "n-3b2d3ceda5faa1a4768be989",
+      "graph_id": "technical/ofbiz",
+      "type": "method",
+      "natural_key": "method:framework/entity/src/main/java/org/apache/ofbiz/entity/GenericValue.java#org.apache.ofbiz.entity::GenericValue::store",
+      "label": "org.apache.ofbiz.entity::GenericValue::store",
+      "status": "asserted"
+    },
+    {
+      "id": "n-c72eaaee763ceded28e4d993",
+      "graph_id": "technical/ofbiz",
+      "type": "method",
+      "natural_key": "method:framework/entity/src/main/java/org/apache/ofbiz/entity/Delegator.java#org.apache.ofbiz.entity::Delegator::store",
+      "label": "org.apache.ofbiz.entity::Delegator::store",
+      "status": "asserted"
+    },
+    {
+      "id": "n-f2a846fd1cc4514a78d8aa42",
+      "graph_id": "technical/ofbiz",
+      "type": "method",
+      "natural_key": "method:framework/entity/src/main/java/org/apache/ofbiz/entity/GenericDelegator.java#org.apache.ofbiz.entity::GenericDelegator::store",
+      "label": "org.apache.ofbiz.entity::GenericDelegator::store",
+      "status": "asserted"
+    },
+    {
+      "id": "n-01e09003880861cb92abde33",
+      "graph_id": "technical/ofbiz",
+      "type": "method",
+      "natural_key": "method:applications/manufacturing/src/main/java/org/apache/ofbiz/manufacturing/jobshopmgt/ProductionRun.java#org.apache.ofbiz.manufacturing.jobshopmgt::ProductionRun::store",
+      "label": "org.apache.ofbiz.manufacturing.jobshopmgt::ProductionRun::store",
+      "status": "asserted"
+    },
+    {
+      "id": "n-7976b5276eb5f7f243e3f137",
+      "graph_id": "technical/ofbiz",
+      "type": "method",
+      "natural_key": "method:framework/entity/src/main/java/org/apache/ofbiz/entity/datasource/ReadOnlyHelperDAO.java#org.apache.ofbiz.entity.datasource::ReadOnlyHelperDAO::store",
+      "label": "org.apache.ofbiz.entity.datasource::ReadOnlyHelperDAO::store",
+      "status": "asserted"
+    },
+    {
+      "id": "n-d1cabc9b23a87b9b618e1fdb",
+      "graph_id": "technical/ofbiz",
+      "type": "method",
+      "natural_key": "method:framework/entity/src/main/java/org/apache/ofbiz/entity/datasource/GenericHelperDAO.java#org.apache.ofbiz.entity.datasource::GenericHelperDAO::store",
+      "label": "org.apache.ofbiz.entity.datasource::GenericHelperDAO::store",
+      "status": "asserted"
+    },
+    {
+      "id": "n-fb2e26a1f869e8fda2357887",
+      "graph_id": "technical/ofbiz",
+      "type": "method",
+      "natural_key": "method:framework/entity/src/main/java/org/apache/ofbiz/entity/datasource/GenericHelper.java#org.apache.ofbiz.entity.datasource::GenericHelper::store",
+      "label": "org.apache.ofbiz.entity.datasource::GenericHelper::store",
+      "status": "asserted"
+    },
+    {
+      "id": "n-a31c8aae9a90656ac220da15",
+      "graph_id": "technical/ofbiz",
+      "type": "file",
+      "natural_key": "file:applications/order/src/main/groovy/org/apache/ofbiz/order/entry/StorePaymentOptions.groovy",
+      "label": "applications/order/src/main/groovy/org/apache/ofbiz/order/entry/StorePaymentOptions.groovy",
+      "status": "asserted"
+    },
+    {
+      "id": "n-c8442bac7def0b19334d019c",
+      "graph_id": "technical/ofbiz",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:buff.append(\"Product Store Group [\").append().append",
+      "label": "buff.append(\"Product Store Group [\").append().append",
+      "status": "gap"
+    },
+    {
+      "id": "n-670f56778326720200959454",
+      "graph_id": "technical/ofbiz",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:\"Element must include the \\\"method-name\\\" attribute.\".concat",
+      "label": "\"Element must include the \\\"method-name\\\" attribute.\".concat",
+      "status": "gap"
+    },
+    {
+      "id": "n-947dbb9002fbb7a372615845",
+      "graph_id": "technical/ofbiz",
+      "type": "file",
+      "natural_key": "file:applications/order/minilang/order/OrderServices.xml",
+      "label": "applications/order/minilang/order/OrderServices.xml",
+      "status": "asserted"
+    },
+    {
+      "id": "n-dc97b6f9c7cba41f680c01fd",
+      "graph_id": "technical/ofbiz",
+      "type": "file",
+      "natural_key": "file:applications/order/minilang/order/OrderSimpleMethods.xml",
+      "label": "applications/order/minilang/order/OrderSimpleMethods.xml",
+      "status": "asserted"
+    },
+    {
+      "id": "n-0757b062d38f09e29cd54493",
+      "graph_id": "technical/ofbiz",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:new StringBuilder(\"DEPRECATED: the service \")\n                    .append(name).append().append",
+      "label": "new StringBuilder(\"DEPRECATED: the service \")\n                    .append(name).append().append",
+      "status": "gap"
+    },
+    {
+      "id": "n-e3d9292241a8b5777e6a77ca",
+      "graph_id": "technical/ofbiz",
+      "type": "unresolved_reference",
+      "natural_key": "unresolved:(function ($) {\n\tvar themes_loaded = [];\n\t// this variable stores the path to the themes folder - if left as false - it will be autodetected\n\t$.jstree._themes = false;\n\t$.jstree.plugin(\"themes\", {\n\t\t__init : function () {\n\t\t\tthis.get_container()\n\t\t\t\t.bind(\"init.jstree\", $.proxy(function () {\n\t\t\t\t\t\tvar s = this._get_settings().themes;\n\t\t\t\t\t\tthis.data.themes.dots = s.dots;\n\t\t\t\t\t\tthis.data.themes.icons = s.icons;\n\t\t\t\t\t\tthis.set_theme(s.theme, s.url);\n\t\t\t\t\t}, this))\n\t\t\t\t.bind(\"lo…#68b9286d885646dc",
+      "label": "(function ($) {\n\tvar themes_loaded = [];\n\t// this variable stores the path to the themes folder - if left as false - it will be autodetected\n\t$.jstree._themes = false;\n\t$.jstree.plugin(\"themes\", {\n\t\t__init : function () {\n\t\t\tthis.get_container()\n\t\t\t\t.bind(\"init.jstree\", $.proxy(function () {\n\t\t\t\t\t\tvar s = this._get_settings().themes;\n\t\t\t\t\t\tthis.data.themes.dots = s.dots;\n\t\t\t\t\t\tthis.data.themes.icons = s.icons;\n\t\t\t\t\t\tthis.set_theme(s.theme, s.url);\n\t\t\t\t\t}, this))\n\t\t\t\t.bind(\"lo…",
+      "status": "gap"
+    },
+    {
+      "id": "n-f9246dd58693e70e36e4d1f9",
+      "graph_id": "technical/ofbiz",
+      "type": "field",
+      "natural_key": "field:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderContentWrapper.java#org.apache.ofbiz.order.order::OrderContentWrapper::order",
+      "label": "org.apache.ofbiz.order.order::OrderContentWrapper::order",
+      "status": "asserted"
+    },
+    {
+      "id": "n-0a2f11ada830d8131139e729",
+      "graph_id": "technical/ofbiz",
+      "type": "file",
+      "natural_key": "file:applications/order/src/main/groovy/org/apache/ofbiz/order/order/ReceivePayment.groovy",
+      "label": "applications/order/src/main/groovy/org/apache/ofbiz/order/order/ReceivePayment.groovy",
+      "status": "asserted"
+    }
+  ],
+  "next_cursor": "eyJvIjoyMH0",
+  "applying_graphs": []
+}

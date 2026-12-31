@@ -1,0 +1,7 @@
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<div class="header">
+  <a href="${pageContext.request.contextPath}/home">Home</a>
+  <a href="<%= request.getContextPath() %>/order.do?task=list">Orders</a>
+  <a href="<c:url value='/customer.do?command=list'/>">Customers</a>
+</div>
+<%@ include file="messages.jspf" %>

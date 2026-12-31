@@ -1,0 +1,57 @@
+{
+  "element_id": "n-d305f035da220a9826eb2aac",
+  "locator": {},
+  "supports": [
+    {
+      "id": "e-4224a30ea4b57a2fd61ebdd3",
+      "family": "inference",
+      "declared_family": "document",
+      "polarity": "supports",
+      "resolution": "unresolved",
+      "target": { "uri": "file:applications/order/src/docs/asciidoc/_include/Help-order-view.adoc" },
+      "target_element_id": null,
+      "citation": "Warehouse Fulfillment Path (lines 165-185)",
+      "note": null,
+      "overrules": [],
+      "overruled_by": null,
+      "shared": false,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "at": "2026-10-22T12:45:44.127Z"
+      }
+    },
+    {
+      "id": "e-c0f3f4173b73ef432e00f18d",
+      "family": "inference",
+      "declared_family": "document",
+      "polarity": "supports",
+      "resolution": "unresolved",
+      "target": { "uri": "file:applications/accounting/src/docs/asciidoc/_include/acc-invoices.adoc" },
+      "target_element_id": null,
+      "citation": "Invoices: an invoice is created when the shipment goes into the 'Packed' status (lines 45-46)",
+      "note": null,
+      "overrules": [],
+      "overruled_by": null,
+      "shared": false,
+      "origin": {
+        "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+        "principal": "process",
+        "team": "project",
+        "at": "2026-10-22T12:45:44.127Z"
+      }
+    }
+  ],
+  "contradicts": [],
+  "overruled": [],
+  "last_reaffirmed": {
+    "submission_id": "s-20261022T124544Z-01310b674acf0d16",
+    "at": "2026-10-22T12:45:44.318Z",
+    "tool": "kanopai-process",
+    "tool_version": "0.1.0",
+    "evidence_ids": []
+  },
+  "next_cursor": null,
+  "applying_graphs": []
+}

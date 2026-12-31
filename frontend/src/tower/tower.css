@@ -1,0 +1,349 @@
+/* The control tower: the frame and the shared components of the tower mockups (local/tour-maquettes/parts/README.md),
+   with their exact values. Everything is scoped under .kt-board so that the process viewer keeps its own look.
+   Hover rules carry !important because a component may force a background inline. */
+
+.kt-board {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  /* the mockups are 1440 × 900; below this the columns would crush, so the page scrolls instead */
+  min-width: 1280px;
+  min-height: 760px;
+  overflow: hidden;
+  background: #ffffff;
+  font-family: Ubuntu, system-ui, sans-serif;
+  font-weight: 400;
+  color: #121a38;
+  -webkit-font-smoothing: antialiased;
+}
+.kt-board button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  margin: 0;
+}
+.kt-board a {
+  color: #0058ab;
+  text-decoration: none;
+}
+.kt-board a:hover {
+  color: #0058ab;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.kt-board :focus {
+  outline: none;
+}
+.kt-board :focus-visible {
+  outline: 2px solid #0058ab;
+  outline-offset: 2px;
+}
+.kt-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* --- frame ------------------------------------------------------------------------------------------------------ */
+
+.kt-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #121a38 0%, #0058ab 30%, #1db8f2 70%, #00d5d0 100%);
+}
+.kt-header {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 65px;
+  box-sizing: border-box;
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #dde3ee;
+}
+.kt-platform-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #dde3ee;
+  background: #ffffff;
+  color: #4a5675;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 14px;
+  cursor: pointer;
+}
+.kt-platform-pill[aria-current="true"] {
+  background: #121a38;
+  border-color: #121a38;
+  color: #ffffff;
+  cursor: default;
+}
+.kt-tower-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #121a38;
+  border: 1.5px solid #121a38;
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 16px;
+}
+.kt-rail-nav {
+  position: absolute;
+  left: 6px;
+  top: 83px;
+  bottom: 12px;
+  width: 38px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 3;
+}
+.kt-board .kt-rail {
+  width: 38px;
+  height: 36px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #4a5675;
+  cursor: pointer;
+}
+.kt-board .kt-rail:hover {
+  text-decoration: none;
+  color: #4a5675;
+}
+.kt-board .kt-rail[aria-current="page"],
+.kt-board .kt-rail[aria-current="page"]:hover {
+  background: #121a38;
+  color: #ffffff;
+}
+.kt-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 26, 56, 0.12);
+  border: 0;
+  padding: 0;
+  z-index: 4;
+}
+.kt-drawer {
+  position: absolute;
+  left: 6px;
+  top: 83px;
+  width: 268px;
+  box-sizing: border-box;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #ffffff;
+  border: 1px solid #dde3ee;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(18, 26, 56, 0.18);
+  z-index: 5;
+}
+.kt-board .kt-drawer-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: #121a38;
+}
+.kt-board .kt-drawer-entry:hover {
+  text-decoration: none;
+  color: #121a38;
+  background: #f4f6fa;
+}
+.kt-board .kt-drawer-entry[aria-current="page"] {
+  background: #f4f6fa;
+}
+.kt-drawer-name {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.kt-drawer-line {
+  font-size: 11.5px;
+  line-height: 15px;
+  color: #6b7590;
+}
+.kt-crumbs-line {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  top: 85px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.kt-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.kt-board .kt-crumb-link {
+  font-size: 13px;
+  color: #4a5675;
+}
+.kt-crumb-current {
+  font-size: 14px;
+  font-weight: 500;
+  color: #121a38;
+}
+.kt-crumb-sep {
+  font-size: 13px;
+  color: #b9c3da;
+}
+.kt-board .kt-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #4a5675;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.kt-board .kt-strip:hover {
+  text-decoration: none;
+  color: #4a5675;
+}
+.kt-board .kt-strip:hover .kt-strip-t {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.kt-strip-alert {
+  color: #e9041e;
+}
+.kt-main {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  top: 133px;
+  bottom: 40px;
+}
+.kt-provenance {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 10px;
+  height: 16px;
+  font-size: 11px;
+  line-height: 16px;
+  color: #6b7590;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- base classes of the frame helmet ------------------------------------------------------------------------- */
+/* The mockups set these properties inline and win over them with !important on hover; here the components leave the
+   hovered property to the class, so no !important is needed. */
+
+.kt-row {
+  background: transparent;
+}
+.kt-row:hover,
+.kt-row[aria-current="true"] {
+  background: #f4f6fa;
+}
+.kt-row-navy {
+  background: #1c2547;
+}
+.kt-row-navy:hover {
+  background: #26305a;
+}
+.kt-card {
+  transition:
+    box-shadow 0.2s,
+    opacity 0.3s;
+}
+.kt-card:hover {
+  box-shadow: 0 6px 18px #121a3824;
+}
+.kt-pick {
+  border: 1px solid #dde3ee;
+}
+.kt-pick:hover {
+  border-color: #b9c3da;
+}
+.kt-ghost {
+  border: 1px solid #dde3ee;
+}
+.kt-ghost:hover:not(:disabled) {
+  border-color: #121a38;
+}
+.kt-ghost-navy {
+  border: 1px solid #2f3a66;
+}
+.kt-ghost-navy:hover:not(:disabled) {
+  border-color: #dfe5f3;
+}
+.kt-scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #dde3ee transparent;
+}
+.kt-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.kt-scroll::-webkit-scrollbar-thumb {
+  background: #dde3ee;
+  border-radius: 999px;
+}
+.kt-scroll-navy {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #2c3660 transparent;
+}
+.kt-scroll-navy::-webkit-scrollbar {
+  width: 6px;
+}
+.kt-scroll-navy::-webkit-scrollbar-thumb {
+  background: #2c3660;
+  border-radius: 999px;
+}
+@keyframes kt-sheet {
+  from {
+    opacity: 0.5;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.kt-sheet {
+  animation: 0.5s cubic-bezier(0.22, 1, 0.36, 1) kt-sheet;
+}
+.kt-board button:disabled {
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kt-board * {
+    /* biome-ignore lint/complexity/noImportantStyles: must win over the inline transitions of the components */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must win over the inline transitions of the components */
+    transition: none !important;
+  }
+}
+
+/* the search of the Explorer has its own cross */
+.kt-search::-webkit-search-cancel-button {
+  display: none;
+}

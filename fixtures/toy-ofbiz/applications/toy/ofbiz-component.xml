@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ofbiz-component name="toy" enabled="true" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <resource-loader name="main" type="component"/>
+  <entity-resource type="model" reader-name="main" loader="main" location="entitydef/entitymodel.xml"/>
+  <service-resource type="model" loader="main" location="servicedef/services.xml"/>
+  <service-resource type="eca" loader="main" location="servicedef/secas.xml"/>
+  <webapp name="toy" title="Toy" server="default-server" location="webapp/toy" base-permission="TOY" mount-point="/toy"/>
+</ofbiz-component>

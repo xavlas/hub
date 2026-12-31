@@ -1,0 +1,30 @@
+{
+  "view": {
+    "id": "n-0e0260cb590ef5dcd44d64eb",
+    "natural_key": "view:application_layers",
+    "name": "Layers of an application",
+    "presentation": "diagram",
+    "scope": "anchor",
+    "parameters": [{ "name": "application", "type": "anchor", "optional": false }]
+  },
+  "columns": ["source", "target", "label", "count", "kind"],
+  "rows": [
+    ["check", null, "check", 90, "transaction_engine"],
+    ["entry_point", null, "entry_point", 772, "web_ui"],
+    ["step", null, "step", 467, "transaction_engine"],
+    ["template", null, "template", 497, "web_ui"],
+    ["transaction", null, "transaction", 467, "transaction_engine"],
+    ["entry_point", "entry_point", "navigates", 123, "depends_on"],
+    ["entry_point", "template", "renders", 329, "depends_on"],
+    ["method", "entry_point", "code_implements", 112, "implements"],
+    ["step", "check", "has_check", 90, "contains"],
+    ["template", "entry_point", "navigates", 292, "depends_on"],
+    ["template", "entry_point", "submits_to", 161, "depends_on"],
+    ["template", "method", "calls_code", 18, "depends_on"],
+    ["transaction", "step", "has_step", 467, "contains"]
+  ],
+  "truncated": false,
+  "next_cursor": null,
+  "elapsed_ms": 19,
+  "applying_graphs": []
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-engine-xml>
+    <RecurrenceRule recurrenceRuleId="R1" frequency="MINUTELY" intervalNumber="2" countNumber="-1"/>
+    <RecurrenceInfo recurrenceInfoId="I1" recurrenceRuleId="R1"/>
+    <JobSandbox jobId="PURGE" jobName="Purge old jobs" serviceName="purgeOldJobs" tempExprId="MIDNIGHT_DAILY"/>
+    <JobSandbox jobId="SYNC" jobName="Sync" serviceName="runSync" recurrenceInfoId="I1"/>
+    <!-- <JobSandbox jobId="OFF" serviceName="disabledService"/> -->
+</entity-engine-xml>

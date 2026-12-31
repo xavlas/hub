@@ -1,0 +1,261 @@
+{
+"objet" : "Allowance",
+"si" : "SI_allow",
+"table" : "ALLOW",
+
+    "fields": [
+        {
+            "field": "allow_date_debu",
+            "id": 1,
+            "pk": true,
+            "nullable": false,
+            "type_donnees_bdd": "DATE",
+            "type_donnees_cpp": "char[20]",
+            "getter": "GetDateDebut",
+            "setter": "SetDateDebut",
+            "has_null_condition": true,
+            "null_condition": "CS_DATE_DEFAULT"
+        },
+        {
+            "field": "allow_natu",
+            "id": 2,
+            "pk": true,
+            "nullable": false,
+            "type_donnees_bdd": "VARCHAR2(14)",
+            "type_donnees_cpp": "char[15]",
+            "getter": "GetNatureAllowance",
+            "setter": "SetNatureAllowance",
+            "has_null_condition": false
+        },
+        {
+            "field": "allow_date_fin",
+            "id": 3,
+            "pk": false,
+            "nullable": true,
+            "type_donnees_bdd": "DATE",
+            "type_donnees_cpp": "char[20]",
+            "getter": "GetDateFin",
+            "setter": "SetDateFin",
+            "has_null_condition": true,
+            "null_condition": "CS_DATE_DEFAULT"
+        },
+        {
+            "field": "allow_libe",
+            "id": 4,
+            "pk": false,
+            "nullable": false,
+            "type_donnees_bdd": "VARCHAR2(32)",
+            "type_donnees_cpp": "char[33]",
+            "getter": "GetLibelleAllowance",
+            "setter": "SetLibelleAllowance",
+            "has_null_condition": false
+        },
+        {
+            "field": "allow_mont",
+            "id": 5,
+            "pk": false,
+            "nullable": false,
+            "type_donnees_bdd": "NUMBER(18,6)",
+            "type_donnees_cpp": "double",
+            "getter": "GetMontantAllowance",
+            "setter": "SetMontantAllowance",
+            "has_null_condition": false
+        },
+        {
+            "field": "allow_rowid",
+            "id": 6,
+            "pk": false,
+            "nullable": false,
+            "type_donnees_bdd": "VARCHAR2(19)",
+            "type_donnees_cpp": "char[19]",
+            "getter": "GetRowid",
+            "setter": "SetRowid",
+            "has_null_condition": false
+        }
+    ]
+,
+
+    "fonctions": [
+        {
+            "nom": "InitRec",
+            "pcFonction": "PCALLOWInitStruct",
+            "params": [],
+            "sortie": "void"
+        },
+        {
+            "nom": "InitTab",
+            "pcFonction": "PCALLOWInitArray",
+            "params": [
+                { "nom": "nIndice", "type": "int" }
+            ],
+            "sortie": "void"
+        },
+        {
+            "nom": "TAllowance",
+            "pcFonction": "",
+            "params": [],
+            "sortie": ""
+        },
+        {
+            "nom": "~TAllowance",
+            "pcFonction": "",
+            "params": [],
+            "sortie": ""
+        },
+        {
+            "nom": "SelectRowid",
+            "pcFonction": "PCALLOWSelectRowid",
+            "params": [
+                { "nom": "sRowid", "type": "char*" }
+            ],
+            "sortie": "void"
+        },
+        {
+            "nom": "SelectCle",
+            "pcFonction": "PCALLOWSelectCle",
+            "params": [
+                { "nom": "rCle", "type": "SC_allow" }
+            ],
+            "sortie": "void"
+        },
+        {
+            "nom": "SelectMulti",
+            "pcFonction": "PCALLOWOpen",
+            "params": [
+                { "nom": "cTables", "type": "char*" },
+                { "nom": "cWhere", "type": "char*" }
+            ],
+            "sortie": "void"
+        },
+        {
+            "nom": "Fetch",
+            "pcFonction": "PCALLOWFetch",
+            "params": [
+                { "nom": "nFetche", "type": "int&" }
+            ],
+            "sortie": "void"
+        },
+        {
+            "nom": "Close",
+            "pcFonction": "PCALLOWClose",
+            "params": [],
+            "sortie": "void"
+        },
+        {
+            "nom": "Update",
+            "pcFonction": "PCALLOWUpdate",
+            "params": [],
+            "sortie": "void"
+        },
+        {
+            "nom": "Insert",
+            "pcFonction": "PCALLOWInsert",
+            "params": [],
+            "sortie": "void"
+        },
+        {
+            "nom": "DeleteRowid",
+            "pcFonction": "PCALLOWDeleteRowid",
+            "params": [
+                { "nom": "sRowid", "type": "char*" }
+            ],
+            "sortie": "void"
+        },
+        {
+            "nom": "DeleteCle",
+            "pcFonction": "PCALLOWDeleteCle",
+            "params": [
+                { "nom": "rCle", "type": "SC_allow" }
+            ],
+            "sortie": "void"
+        },
+        {
+            "nom": "LockRowid",
+            "pcFonction": "PCALLOWSelockRowid",
+            "params": [
+                { "nom": "sRowid", "type": "char*" },
+                { "nom": "nWait", "type": "int" }
+            ],
+            "sortie": "void"
+        },
+        {
+            "nom": "LockCle",
+            "pcFonction": "PCALLOWSelockCle",
+            "params": [
+                { "nom": "rCle", "type": "SC_allow" },
+                { "nom": "nWait", "type": "int" }
+            ],
+            "sortie": "void"
+        },
+        {
+            "nom": "ExisteCle",
+            "pcFonction": "PCALLOWExiste",
+            "params": [
+                { "nom": "rCle", "type": "SC_allow" },
+                { "nom": "nNbEnrg", "type": "int&" }
+            ],
+            "sortie": "void"
+        },
+        {
+            "nom": "StructToAllowance",
+            "pcFonction": "",
+            "params": [
+                { "nom": "poAllowance", "type": "CAllowance*" }
+            ],
+            "sortie": "void"
+        },
+        {
+            "nom": "AllowanceToStruct",
+            "pcFonction": "",
+            "params": [
+                { "nom": "poAllowance", "type": "CAllowance*" }
+            ],
+            "sortie": "void"
+        },
+        {
+            "nom": "ArrayToStruct",
+            "pcFonction": "PCALLOWInitStruct",
+            "params": [
+                { "nom": "nIndice", "type": "int" },
+                { "nom": "rDest", "type": "SI_allow&" }
+            ],
+            "sortie": "void"
+        }
+    ]
+
+,
+
+    "fonctionsCclasse": [
+        {
+            "nom": "Rechercher",
+            "params": [
+                { "nom": "param1", "type": "SI_allow*&" },
+                { "nom": "param2", "type": "int" },
+                { "nom": "param3", "type": "int" },
+                { "nom": "param4", "type": "char*" },
+                { "nom": "param5", "type": "char*" }
+            ],
+            "sortie": "int",
+            "static": true
+        },
+        {
+            "nom": "Existe",
+            "params": [
+                { "nom": "param1", "type": "CDate" },
+                { "nom": "param2", "type": "char*" },
+                { "nom": "param3", "type": "int&" }
+            ],
+            "sortie": "void",
+            "static": true
+        },
+        {
+            "nom": "Existe",
+            "params": [
+                { "nom": "param1", "type": "int&" }
+            ],
+            "sortie": "void",
+            "static": false
+        }
+    ]
+
+}

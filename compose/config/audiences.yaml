@@ -1,0 +1,12 @@
+# Default audience per ontology (docs/FOUNDATIONS-BRIEF.md 1.ter, docs/DESIGN.md 3.1): who can unblock what is pending
+# in its graphs. An ontology's own `audience` header key wins; this table covers the ontologies published before the
+# key existed (the key enters each of them at its next version). Values: business, technical, governance; one value or
+# a list of two distinct values. Loaded from KANOPAI_AUDIENCES; an absent file is an empty table.
+ontologies:
+  technical: technical
+  database: technical
+  data_access: technical
+  functional: business
+  process: business
+  governance: governance
+  anchors: governance

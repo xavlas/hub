@@ -1,0 +1,322 @@
+{
+  "start": {
+    "id": "n-f4914a2d48c2696f26f8829f",
+    "kind": "node",
+    "graph_id": "process/ofbiz-order",
+    "ontology": "process",
+    "type": "task",
+    "natural_key": "task:order-to-cash/store-order",
+    "label": "Store the order",
+    "status": "asserted",
+    "confidence": "asserted",
+    "explanation": {
+      "level_basis": "realized",
+      "realized_by": "technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java#org.apache.ofbiz.order.order::OrderServices::createOrder",
+      "caps": [],
+      "status_rule": "asserted: realized by technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java#org.apache.ofbiz.order.order::OrderServices::createOrder",
+      "next_step": "The code realises this element (technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java#org.apache.ofbiz.order.order::OrderServices::createOrder, through an implements link): its level rests on that element and that link, and falls back when either is retired or refuted. Human confirmation (a workshop or an arbitration) would raise it to confirmed."
+    },
+    "attributes": {
+      "description": "The order is created in the system with a unique reference number and the status Created. In the code, the processorder request runs CheckOutEvents.createOrder, which calls the storeOrder service.",
+      "task_kind": "service",
+      "title": "Store the order",
+      "process": "order-to-cash"
+    },
+    "evidence_count": 2,
+    "origin": {
+      "submission_id": "s-20261022T093729Z-eae2878fb5428103",
+      "principal": "process",
+      "team": "project",
+      "person": "operator",
+      "tool": "process",
+      "tool_version": "0.1.0",
+      "graph_version": 1,
+      "at": "2026-10-22T09:37:29.552Z",
+      "imported_from": null
+    },
+    "updated_at": "2026-10-22T09:37:29.552Z",
+    "retired": false
+  },
+  "nodes": [
+    {
+      "id": "n-a9bd6531aaaf98ad7fc9ae2b",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/create-order",
+      "label": "Review and create the order",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized",
+        "realized_by": "technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/shoppingcart/CheckOutEvents.java#org.apache.ofbiz.order.shoppingcart::CheckOutEvents::createOrder",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "On Order Confirmation the order taker fixes any discrepancy through the top bar, then clicks [Create Order] once the customer approves.",
+        "task_kind": "user",
+        "title": "Review and create the order",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T093729Z-eae2878fb5428103",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T09:37:29.552Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:37:29.552Z",
+      "retired": false
+    },
+    {
+      "id": "n-06389da319a18a0e00247dcd",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "task",
+      "natural_key": "task:order-to-cash/send-confirmation",
+      "label": "Send the order confirmation mail",
+      "status": "asserted",
+      "confidence": "asserted",
+      "explanation": {
+        "level_basis": "realized",
+        "realized_by": "technical/ofbiz::method:applications/order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java#org.apache.ofbiz.order.order::OrderServices::sendOrderConfirmNotification",
+        "caps": ["partial_coverage"],
+        "status_rule": "asserted",
+        "next_step": "The graph it relies on is partially covered. Completing that graph's coverage lifts the cap."
+      },
+      "attributes": {
+        "description": "The system mails the order confirmation to the customer. In the code the request chain is processorder, checkDenyList, processpayment, clearcart, emailorder: the mail goes after the checkout payment processing.",
+        "task_kind": "send",
+        "title": "Send the order confirmation mail",
+        "process": "order-to-cash"
+      },
+      "evidence_count": 2,
+      "origin": {
+        "submission_id": "s-20261022T093729Z-eae2878fb5428103",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T09:37:29.552Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:37:29.552Z",
+      "retired": false
+    },
+    {
+      "id": "n-a55c5f86ca16b1e3389eff09",
+      "kind": "node",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "lane",
+      "natural_key": "lane:order-to-cash/system",
+      "label": "OFBiz",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {
+        "description": "The OFBiz services and their ECA rules, run by the requests of the order manager and the Facility Manager or by a status change.",
+        "title": "OFBiz",
+        "order": 5,
+        "process": "order-to-cash",
+        "lane_kind": "system"
+      },
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093729Z-eae2878fb5428103",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T09:37:29.552Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:37:29.552Z",
+      "retired": false
+    }
+  ],
+  "links": [
+    {
+      "id": "l-precedes-b8734ca46d0881d3ca4019f1",
+      "kind": "link",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "sequence_flow",
+      "natural_key": "sequence_flow(task:order-to-cash/create-order->task:order-to-cash/store-order)",
+      "label": "sequence_flow(task:order-to-cash/create-order->task:order-to-cash/store-order)",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {},
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093729Z-eae2878fb5428103",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T09:37:29.552Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:37:29.552Z",
+      "retired": false,
+      "class": "precedes",
+      "link_state": "intact",
+      "source_state": "intact",
+      "target_state": "intact",
+      "source": {
+        "id": "n-a9bd6531aaaf98ad7fc9ae2b",
+        "graph_id": "process/ofbiz-order",
+        "type": "task",
+        "natural_key": "task:order-to-cash/create-order",
+        "label": "Review and create the order",
+        "retired": false
+      },
+      "target": {
+        "id": "n-f4914a2d48c2696f26f8829f",
+        "graph_id": "process/ofbiz-order",
+        "type": "task",
+        "natural_key": "task:order-to-cash/store-order",
+        "label": "Store the order",
+        "retired": false
+      }
+    },
+    {
+      "id": "l-precedes-825a9634ea4aea6bb5863c2c",
+      "kind": "link",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "sequence_flow",
+      "natural_key": "sequence_flow(task:order-to-cash/store-order->task:order-to-cash/send-confirmation)",
+      "label": "sequence_flow(task:order-to-cash/store-order->task:order-to-cash/send-confirmation)",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {},
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093729Z-eae2878fb5428103",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T09:37:29.552Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:37:29.552Z",
+      "retired": false,
+      "class": "precedes",
+      "link_state": "intact",
+      "source_state": "intact",
+      "target_state": "intact",
+      "source": {
+        "id": "n-f4914a2d48c2696f26f8829f",
+        "graph_id": "process/ofbiz-order",
+        "type": "task",
+        "natural_key": "task:order-to-cash/store-order",
+        "label": "Store the order",
+        "retired": false
+      },
+      "target": {
+        "id": "n-06389da319a18a0e00247dcd",
+        "graph_id": "process/ofbiz-order",
+        "type": "task",
+        "natural_key": "task:order-to-cash/send-confirmation",
+        "label": "Send the order confirmation mail",
+        "retired": false
+      }
+    },
+    {
+      "id": "l-contains-7092e6be939c6f3c0b79be6f",
+      "kind": "link",
+      "graph_id": "process/ofbiz-order",
+      "ontology": "process",
+      "type": "lane_member",
+      "natural_key": "lane_member(lane:order-to-cash/system->task:order-to-cash/store-order)",
+      "label": "lane_member(lane:order-to-cash/system->task:order-to-cash/store-order)",
+      "status": "hypothesis",
+      "confidence": "hypothesis",
+      "explanation": {
+        "level_basis": "inference",
+        "caps": [],
+        "status_rule": "hypothesis",
+        "next_step": "Add supporting evidence of family code, configuration, contract or tool that resolves to an existing element, or human confirmation. A code citation counts only when it resolves to a node whose type lists code in resolves_evidence (technical symbols and files, database code objects)."
+      },
+      "attributes": {},
+      "evidence_count": 1,
+      "origin": {
+        "submission_id": "s-20261022T093729Z-eae2878fb5428103",
+        "principal": "process",
+        "team": "project",
+        "person": "operator",
+        "tool": "process",
+        "tool_version": "0.1.0",
+        "graph_version": 1,
+        "at": "2026-10-22T09:37:29.552Z",
+        "imported_from": null
+      },
+      "updated_at": "2026-10-22T09:37:29.552Z",
+      "retired": false,
+      "class": "contains",
+      "link_state": "intact",
+      "source_state": "intact",
+      "target_state": "intact",
+      "source": {
+        "id": "n-a55c5f86ca16b1e3389eff09",
+        "graph_id": "process/ofbiz-order",
+        "type": "lane",
+        "natural_key": "lane:order-to-cash/system",
+        "label": "OFBiz",
+        "retired": false
+      },
+      "target": {
+        "id": "n-f4914a2d48c2696f26f8829f",
+        "graph_id": "process/ofbiz-order",
+        "type": "task",
+        "natural_key": "task:order-to-cash/store-order",
+        "label": "Store the order",
+        "retired": false
+      }
+    }
+  ],
+  "frontier": [
+    { "graph_id": "database/ofbiz", "links": 9 },
+    { "graph_id": "technical/ofbiz", "links": 2 },
+    { "graph_id": "transaction_engine/ofbiz-order", "links": 2 }
+  ],
+  "hops": [{ "hop": 1, "nodes": 3, "links": 3, "frontier_links": 13 }],
+  "truncated": false,
+  "applying_graphs": []
+}

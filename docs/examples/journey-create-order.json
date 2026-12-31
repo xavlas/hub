@@ -1,0 +1,107 @@
+{
+  "application": "toyapp",
+  "process": "create-an-order",
+  "title": "Create an order",
+  "description": "A clerk enters an order; the engine checks the amount, the customer and the credit limit before saving it.",
+  "module": "Orders",
+  "pass": 1,
+  "lanes": [
+    { "id": "clerk", "title": "Order clerk", "kind": "actor" },
+    { "id": "toyapp", "title": "Toyapp", "kind": "system" }
+  ],
+  "steps": [
+    {
+      "id": "order-requested",
+      "type": "event",
+      "kind": "start",
+      "title": "Order requested",
+      "lane": "clerk",
+      "next": ["fill-the-order-form"]
+    },
+    {
+      "id": "fill-the-order-form",
+      "title": "Fill the order form",
+      "kind": "user",
+      "lane": "clerk",
+      "realized_by": [
+        {
+          "link": "ui_realizes",
+          "graph": "web_ui/toyapp",
+          "key": "template:src/main/webapp/WEB-INF/jsp/order/edit.jsp",
+          "basis": "the order form posts task=save"
+        }
+      ],
+      "next": ["save-the-order"]
+    },
+    {
+      "id": "save-the-order",
+      "title": "Save the order",
+      "kind": "service",
+      "lane": "toyapp",
+      "realized_by": [
+        {
+          "link": "ui_realizes",
+          "graph": "web_ui/toyapp",
+          "key": "entry_point:ANY:/order.do?task=save",
+          "basis": "the entry point the form submits to"
+        },
+        {
+          "link": "implemented_by",
+          "graph": "technical/toyapp",
+          "key": "method:src/main/java/com/toyapp/web/OrderServlet.java#com.toyapp.web::OrderServlet::save",
+          "basis": "the handler of task=save",
+          "citation": "src/main/java/com/toyapp/web/OrderServlet.java:56"
+        },
+        {
+          "link": "engine_realizes",
+          "graph": "transaction_engine/toyapp",
+          "key": "transaction:createOrderTransaction",
+          "basis": "OrderService.create runs it"
+        }
+      ],
+      "uses_data": [{ "graph": "database/toyapp", "key": "table:ORDERS", "access": "write" }],
+      "next": ["order-valid"]
+    },
+    {
+      "id": "order-valid",
+      "type": "gateway",
+      "kind": "exclusive",
+      "title": "Order valid?",
+      "lane": "toyapp",
+      "next": [
+        { "to": "order-created", "condition": "every check passes" },
+        { "to": "order-refused", "condition": "a check fails", "default": true }
+      ]
+    },
+    { "id": "order-created", "type": "event", "kind": "end", "title": "Order created", "lane": "toyapp" },
+    { "id": "order-refused", "type": "event", "kind": "end", "title": "Order refused", "lane": "toyapp" }
+  ],
+  "rules": [
+    {
+      "title": "The amount of an order is strictly positive",
+      "condition": "the order amount is zero or negative",
+      "effect": "the order is refused with the message order.amount.positive",
+      "method": "method:src/main/java/com/toyapp/engine/checks/AmountPositiveCheck.java#com.toyapp.engine.checks::AmountPositiveCheck::verify",
+      "citation": "src/main/java/com/toyapp/engine/checks/AmountPositiveCheck.java:14",
+      "steps": ["order-valid"],
+      "uses_data": [{ "graph": "database/toyapp", "key": "column:ORDERS.AMOUNT", "access": "read" }]
+    },
+    {
+      "title": "The customer of an order is active",
+      "condition": "the customer of the order is not active",
+      "effect": "the order is refused with the message customer.inactive",
+      "method": "method:src/main/java/com/toyapp/engine/checks/CustomerActiveCheck.java#com.toyapp.engine.checks::CustomerActiveCheck::verify",
+      "citation": "src/main/java/com/toyapp/engine/checks/CustomerActiveCheck.java:19",
+      "steps": ["order-valid"],
+      "uses_data": [{ "graph": "database/toyapp", "key": "column:CUSTOMER.IS_ACTIVE", "access": "read" }]
+    },
+    {
+      "title": "A credit limit is set",
+      "condition": "the credit limit configured for the check is zero or less",
+      "effect": "the order is refused with the message customer.credit.limit",
+      "method": "method:src/main/java/com/toyapp/engine/checks/CreditLimitCheck.java#com.toyapp.engine.checks::CreditLimitCheck::verify",
+      "citation": "src/main/java/com/toyapp/engine/checks/CreditLimitCheck.java:16",
+      "steps": ["order-valid", "save-the-order"]
+    }
+  ]
+}

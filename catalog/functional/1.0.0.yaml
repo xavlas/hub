@@ -1,0 +1,387 @@
+# KanopAI ontology proposal: functional (VISION 2.4 and 7.2), shaped by what two pilot SPECs need.
+# Grammar: docs/DESIGN.md section 3.1. Draft for the pilot (docs/PILOT-BRIEF.md). The governance agent
+# sends it to propose, then publishes it as catalog/functional/1.0.0.yaml with "proposal: <proposal key>" added.
+# It refers to the ontologies technical and database: propose and publish database first (README.md).
+#
+# Evidence rules (the producer deposits evidence, the kernel derives the level; VISION 6.2, 6.3):
+# - What a document states is family document. This ontology makes document resolvable (document lists it in
+#   resolves_evidence): a document evidence must target the document node, {element: {key: "document:<reference>"}},
+#   with the section and the requirement id in citation, for example "§2.1.1, S_PIL_PIL05_600_010". A document
+#   evidence that targets a URI no longer resolves and is downgraded to inference (both cap at hypothesis). The
+#   document node itself cites itself, with the file name and its sha256 in citation.
+# - A name the agent matched mechanically (search_existing, find_elements) adds family inference with a note saying
+#   which search found it. Level hypothesis.
+# - Elevation: the elevation skill deposits code evidence that targets the technical node (or the database code node)
+#   where it found the claim verified, for example the method or enum member that reads the column cited, reached
+#   from the executable through depends_on links; configuration evidence that targets the build project file naming
+#   the executable verifies a code_implements link. Both resolve, so the link rises to asserted. When the code
+#   reachable from the executable does not use what the document says, the skill deposits contrary code evidence
+#   on that link (polarity contradicts, target the executable's main file node, note saying what was searched and
+#   how deep): the link becomes a contradiction to settle in a workshop, never silently accepted.
+# - A workshop deposits human evidence: confirmed.
+# - Gaps: a name that resolves to nothing becomes an unresolved_reference node with the name kept, and the link that
+#   would have pointed to it points to it and is declared a gap of reason unresolved_target. A cited table, column,
+#   executable or screen is never invented.
+kanopai_ontology: 1
+ontology: functional
+version: 1.0.0
+status: published
+proposal: "proposal:20261014T155040Z-713d9921fcd38cee"
+description: >
+  The functional knowledge of one application as its documents state it (VISION 2.4): specification documents
+  and the changes they specify, requirements with their identifiers, business rules, modules, screens, treatments
+  (a batch executable and its shell), webservices; and the links from these to the code that implements them
+  (technical graphs: code_implements) and to the data they use (database graphs: uses_data, concerns). One graph
+  per application, written over time by several contributors (an agent run per document, the elevation skill,
+  workshops): it is never replaced by one producer. Submit pure deltas and retire with remove items; replace_scope
+  "graph" exists only to migrate the graph to a newer version of this ontology, and such a submission is reviewed.
+  Search before create (VISION 4.2): modules, screens, treatments, webservices and business rules are shared by every
+  document that talks about them. Find them first with search_existing and find_elements; when one exists, re-submit
+  it with its current attributes merged with yours, because an upsert carries the complete state. Facts that belong
+  to one document (section, cost, kind of change) go on change and requirement nodes, never on shared nodes. Keys
+  never hold a position: a change is keyed by its document and its subject, a requirement by its identifier, and a
+  section number is an attribute (a locator). A rename the agent knows (a screen retitled, a treatment renamed) is
+  declared with previous_keys; the fallback keys of the shared types only flag a likely rename as derived.
+  Natural keys use norm(x): x decomposed (NFKD) with diacritics removed, lower case, every run of characters outside
+  [a-z0-9] replaced by "-", leading and trailing "-" removed. Evidence: what a document states is family document and
+  targets the document node of this graph, with the section and requirement id in citation (document is resolvable:
+  a document evidence that targets a URI is downgraded to inference). Document evidence caps at hypothesis; code or
+  configuration evidence deposited by the elevation skill on a technical or database node raises a link to asserted;
+  a workshop confirms. A reference to code or data that resolves to nothing is an unresolved_reference gap with the
+  name kept, and the link to it is declared a gap of reason unresolved_target.
+
+graph:
+  scope_anchor_types: [application]
+  cardinality: one_per_scope
+  id_pattern: "functional/{application}"
+  default_owner: submitter_team
+  always_review: false
+  replace: anchors
+
+type_groups:
+  subject: [screen, treatment, webservice]
+  statement: [requirement, business_rule]
+  functional_object: [module, screen, treatment, webservice, business_rule]
+
+# Holders for YAML merge keys; top-level keys starting with "x-" are ignored by the loader.
+x-shared: &shared
+  anchor: inherit
+  gap: never
+  duplicate_check: true
+  form: []
+  fallback_keys: []
+  locator: []
+
+x-per-document: &per_document
+  anchor: inherit
+  gap: never
+  form: []
+  fallback_keys: []
+  locator: [document, section]
+
+node_types:
+  document:
+    description: >
+      A specification document (pilot: a SPEC, spécification fonctionnelle détaillée; later a CDC or a test
+      book). The target of every document evidence of this graph. Its version is the latest one read; earlier
+      versions are in its history.
+    natural_key: { template: "document:{reference}", example: "document:SPEC600", pattern: '^document:[A-Za-z0-9][A-Za-z0-9._-]*$' }
+    anchor: inherit
+    gap: never
+    label_attribute: title
+    resolves_evidence: [document]
+    duplicate_check: true
+    form: []
+    fallback_keys: []
+    locator: [file_name]
+    attributes:
+      reference:       { type: string, required: true, description: "Reference as the document gives it, for example SPEC600 or SPEC564B." }
+      title:           { type: string, required: true, max_length: 300 }
+      document_type:   { type: string, description: "SPEC, CDC, ... as the document says." }
+      version:         { type: string, required: true, description: "Version of the document read, as written (V1.0, 1.1)." }
+      state:           { type: string, description: "Review state as written." }
+      issued_on:       { type: date, description: "Date of the version read." }
+      authors:         { type: "string[]" }
+      reviewers:       { type: "string[]" }
+      change_requests: { type: "string[]", description: "Change request or tracker identifiers the document answers (its reference documents)." }
+      delivered_in:    { type: string, description: "Application version the change is delivered in." }
+      cost_days:       { type: number, description: "Total cost of the document's costing section." }
+      cost_unit:       { type: string, description: "Unit of the costs, as written." }
+      file_name:       { type: string, required: true, description: "File name of the document as delivered (never its content)." }
+      sha256:          { type: string, volatile: true, description: "sha256 of the file read." }
+
+  change:
+    <<: *per_document
+    description: >
+      What one document specifies on one subject (a screen, menu, treatment, shell, webservice, set of business
+      rules, report, extract, table, view or trigger), with its cost. Contains the requirements of its sections and
+      sub-sections; concerns its subject. Keyed by the document and the subject, never by the section number: a
+      section number is a position, and a new version of the document that inserts a section would re-attach the
+      change, its requirements and the evidence on it to another subject. subject is the slug of the subject's node
+      key when the subject has a node (treatment XPILCA05, screen detail-actionnaire, a table or column name as the
+      database graph keys it), else norm(name as written). When a document has several sections on the same subject
+      and kind, they are one change: section is the first, sections lists them all.
+    natural_key: { template: "change:{reference}:{subject_kind}:{subject}", example: "change:SPEC600:treatment:XPILCA05", pattern: '^change:[A-Za-z0-9][A-Za-z0-9._-]*:(screen|menu|treatment|shell|webservice|business_rule|report|extract|table|view|trigger|bi_model|other):[A-Za-z0-9][A-Za-z0-9_.-]*$' }
+    label_attribute: title
+    fallback_keys:
+      - [document, section]
+    attributes:
+      document:     { type: string, required: true, description: "Reference of the document." }
+      subject:      { type: string, required: true, description: "Subject part of the key (see the description)." }
+      section:      { type: string, required: true, volatile: true, description: "Section number in the outline of the version read, for example 2.1.1: a locator, never identity." }
+      sections:     { type: "string[]", volatile: true, description: "Every section of the version read that specifies this change, when there are several." }
+      title:        { type: string, required: true, max_length: 300, description: "Section heading." }
+      subject_kind: { type: enum, values: [screen, menu, treatment, shell, webservice, business_rule, report, extract, table, view, trigger, bi_model, other], required: true }
+      change_kind:  { type: enum, values: [create, modify, delete, unknown], required: true }
+      cost_days:    { type: number, description: "Cost of the section as its heading gives it." }
+      cost_unit:    { type: string }
+      cost_items:   { type: "string[]", description: "Costing lines of the section, one per item, as written." }
+
+  requirement:
+    <<: *per_document
+    description: >
+      One row of a requirement table (ID, short description, description, source ID, version). A row whose short
+      description is empty continues the subject of the row above it (continues_previous). SPECs cost per section,
+      not per requirement: cost_days is set only when a document gives a cost per requirement.
+    natural_key: { template: "requirement:{id}", example: "requirement:S_PIL_PIL05_600_010", pattern: '^requirement:[A-Za-z0-9][A-Za-z0-9_.-]*$' }
+    label_attribute: requirement_id
+    attributes:
+      requirement_id:     { type: string, required: true, description: "Identifier as written in the ID column." }
+      short_description:  { type: string, max_length: 500 }
+      description:        { type: text, required: true }
+      source_id:          { type: string, description: "Source ID column: the upstream requirement or change request." }
+      version:            { type: string, description: "Version column: the application version the requirement applies from." }
+      cost_days:          { type: number }
+      continues_previous: { type: boolean }
+      document:           { type: string, required: true }
+      section:            { type: string, required: true, volatile: true, description: "Section of the version read (a locator)." }
+
+  business_rule:
+    <<: *shared
+    description: >
+      A named business rule of the application (a control, a computation, a routing or numbering rule), as the
+      documents name it in their costing lines and short descriptions. It derives from the requirements that state
+      it; treatments, screens and webservices realize it; code may implement it. Shared by every document that
+      changes it.
+    natural_key: { template: "rule:{norm(scope)}:{norm(title)}", example: "rule:xpilca05:sepa-batch-numbering", pattern: '^rule:[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*$' }
+    label_attribute: title
+    fallback_keys:
+      - [scope, module]
+    attributes:
+      title:  { type: string, required: true, max_length: 300 }
+      scope:  { type: string, required: true, description: "What the rule belongs to: the executable or screen it is applied by, or the module for a module-wide rule." }
+      module: { type: string }
+
+  module:
+    <<: *shared
+    description: A functional domain of the application as its documents name it (pilot modules such as Référentiel, Administration, Stock-option, Règlement).
+    natural_key: { template: "module:{norm(title)}", example: "module:reglement", pattern: '^module:[a-z0-9][a-z0-9-]*$' }
+    label_attribute: title
+    attributes:
+      title: { type: string, required: true }
+
+  screen:
+    <<: *shared
+    description: A screen or menu of the application, as documents title it.
+    natural_key: { template: "screen:{norm(title)}", example: "screen:detail-actionnaire", pattern: '^screen:[a-z0-9][a-z0-9-]*$' }
+    label_attribute: title
+    fallback_keys:
+      - [module, screen_kind]
+    attributes:
+      title:       { type: string, required: true, description: "Title as written after the word 'Ecran' (or 'menu'), without quotes." }
+      module:      { type: string }
+      screen_kind: { type: enum, values: [detail, list, search, mixed, menu, dialog, other] }
+
+  treatment:
+    <<: *shared
+    description: >
+      A server treatment: a batch executable and the shell that runs it, or a report or extract run by a shell. One
+      node for the executable and its shell. code_implements links it to the technical node of the executable (its
+      main file).
+    natural_key: { template: "treatment:{PROGRAM}", example: "treatment:XPILCA05", pattern: '^treatment:[A-Z0-9_]+$' }
+    label_attribute: program
+    fallback_keys:
+      - [executable]
+      - [shell]
+    attributes:
+      program:        { type: string, required: true, description: "Executable (or shell, when there is no executable) as written, for example XPilca05.exe. The key is its base name in upper case without extension." }
+      executable:     { type: string }
+      shell:          { type: string }
+      title:          { type: string, description: "Name of the treatment as documents give it." }
+      module:         { type: string }
+      treatment_kind: { type: enum, values: [batch, file_intake, report, extract, other] }
+      technology:     { type: string, description: "For a report: the reporting tool, as written." }
+      files:          { type: "string[]", description: "Name patterns of the files it reads or writes." }
+
+  webservice:
+    <<: *shared
+    description: A webservice of the application, with the call and return message formats its documents specify (the latest version read).
+    natural_key: { template: "webservice:{norm(title)}", example: "webservice:referentiel", pattern: '^webservice:[a-z0-9][a-z0-9-]*$' }
+    label_attribute: title
+    fallback_keys:
+      - [operation]
+    attributes:
+      title:         { type: string, required: true }
+      module:        { type: string }
+      operation:     { type: string }
+      protocol:      { type: string }
+      call_format:   { type: text, description: "Call message format as specified (field tables as text)." }
+      return_format: { type: text, description: "Return message format as specified." }
+
+  unresolved_reference:
+    description: >
+      A name a document cites that resolves to nothing in the graphs searched: an executable or shell with no
+      technical node, a table or column absent from the database graph, a screen or webservice with no counterpart.
+      Always a gap (unresolved_target, or external_dependency for another application). The links that cite it are
+      declared gaps too. Kept so that the list of gaps is the list of names to find or create.
+    natural_key: { template: "unresolved:{expected_kind}:{name}", example: "unresolved:column:BRANCH.BRANCH_FLAG_TRGT2", pattern: '^unresolved:(executable|shell|class|table|view|column|sequence|trigger|procedure|function|package|screen|webservice|other):.+$' }
+    anchor: inherit
+    gap: always
+    label_attribute: name
+    form: []
+    fallback_keys: []
+    locator: []
+    attributes:
+      name:            { type: string, required: true, description: "As written in the document (TABLE.COLUMN in upper case for a column)." }
+      expected_kind:   { type: enum, values: [executable, shell, class, table, view, column, sequence, trigger, procedure, function, package, screen, webservice, other], required: true }
+      searched_graphs: { type: "string[]", description: "Graphs searched before declaring the gap." }
+      hint:            { type: text, description: "What the document says about it, in a few words." }
+
+link_types:
+  document_part:
+    class: contains
+    description: The document contains this change or requirement; a change contains its sub-sections and requirements.
+    source: [document, change]
+    target: [change, requirement]
+    gap: never
+    typical: ["document->change", "change->change", "change->requirement", "document->requirement"]
+
+  module_member:
+    class: contains
+    description: The module contains this screen, treatment, webservice, business rule or sub-module.
+    source: [module]
+    target: ["@functional_object"]
+    gap: never
+
+  concerns:
+    class: concerns
+    description: >
+      The document, change or requirement is about this object: role subject for what a change or requirement
+      specifies, role cited for what its text names (another screen, a treatment it calls, a table or column).
+      Targets in database graphs are any-graph; an unresolved name points to an unresolved_reference and the link
+      is a declared gap.
+    source: [document, change, requirement]
+    target: ["@functional_object", requirement, unresolved_reference, "database/@data", "database/@program", "database/undefined_object"]
+    gap: allowed
+    attributes:
+      role: { type: enum, values: [subject, cited], required: true }
+
+  rule_derives_from:
+    class: derives_from
+    description: The business rule is obtained from this requirement (the requirement states the rule or one of its cases).
+    source: [business_rule]
+    target: [requirement]
+    gap: never
+
+  refines:
+    class: derives_from
+    description: The requirement refines or replaces this earlier or upstream requirement (by its source ID), when that requirement is in the graph.
+    source: [requirement]
+    target: [requirement]
+    gap: never
+
+  realizes_rule:
+    class: implements
+    description: The treatment, screen or webservice applies this business rule.
+    source: ["@subject"]
+    target: [business_rule]
+    gap: never
+
+  launches:
+    class: depends_on
+    description: The screen, treatment or webservice starts this treatment or calls this webservice.
+    source: ["@subject"]
+    target: [treatment, webservice, unresolved_reference]
+    gap: allowed
+
+  uses_data:
+    class: depends_on
+    description: >
+      The treatment, screen, webservice or rule reads or writes this table, view or column (or calls this database
+      routine), as the document states it. Document evidence gives hypothesis; the elevation skill raises it with
+      code evidence on the technical node that reads the data, reached from the implementing code, or contradicts it.
+    source: ["@subject", business_rule]
+    target: ["database/@accessible", "database/undefined_object", unresolved_reference]
+    gap: allowed
+    attributes:
+      access: { type: enum, values: [read, write, read_write, unknown], required: true }
+
+  code_implements:
+    class: implements
+    description: >
+      This code realizes the treatment, screen, webservice or business rule. Stored from the code to the functional
+      node, so that "what implements X" is one incoming implements hop as for every implements link (VISION 6.6);
+      it reads "the treatment is implemented by this file". The source is a node of a technical graph (the main file
+      of an executable, a dialog class, a webservice class) or of a database graph (a trigger or package that applies
+      a rule); an executable that has no technical node is an unresolved_reference and the link is a declared gap.
+    source: ["technical/@code", "database/@program", unresolved_reference]
+    target: ["@subject", business_rule]
+    gap: allowed
+    attributes:
+      basis: { type: string, description: "How the code was found, for example 'executable directory name' or 'dialog class title'." }
+
+  contradicts:
+    class: contradicts
+    description: The two requirements or rules cannot both hold (two documents, or two versions of one document).
+    source: ["@statement"]
+    target: ["@statement"]
+    gap: never
+    attributes:
+      reason: { type: text, required: true }
+
+constraints:
+  - id: requirements_are_in_a_document
+    kind: node_has_link_of_class
+    node_types: [requirement]
+    class: contains
+    direction: in
+    description: Every requirement is contained by a document or by one of its changes.
+  - id: changes_are_in_a_document
+    kind: node_has_link_of_class
+    node_types: [change]
+    class: contains
+    direction: in
+    description: Every change is a section of a document.
+  - id: treatments_are_implemented
+    kind: node_has_link_of_class
+    node_types: [treatment]
+    class: implements
+    direction: in
+    description: Every treatment has a code_implements link, from its technical node or, when none was found, as a declared gap from an unresolved_reference.
+  - id: screens_and_webservices_are_implemented
+    kind: node_has_link_of_class
+    node_types: [screen, webservice]
+    class: implements
+    direction: in
+    description: Every screen and webservice is linked to the code that implements it (the worklist of the elevation).
+  - id: subjects_belong_to_a_module
+    kind: node_has_link_of_class
+    node_types: ["@subject"]
+    class: contains
+    direction: in
+    description: Every screen, treatment and webservice belongs to a module.
+  - id: rules_derive_from_requirements
+    kind: node_has_link_of_class
+    node_types: [business_rule]
+    class: derives_from
+    direction: out
+    description: Every business rule is stated by at least one requirement.
+  - id: requirements_have_a_version
+    kind: node_has_attribute
+    node_types: [requirement]
+    attribute: version
+    description: Every requirement says the application version it applies from.
+  - id: cited_targets_resolved_or_gap
+    kind: link_target_resolved_or_gap
+    link_types: [concerns, uses_data, launches]
+    description: Every cited table, column, treatment or webservice resolves to a non-gap node, or the link is a declared gap. A violation is a citation of an object that is itself a gap (for example a column the DDL does not define) or that a re-index removed.

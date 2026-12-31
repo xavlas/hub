@@ -1,0 +1,792 @@
+{
+  "view": {
+    "id": "n-7b1d2b19891bdd7eb6a5e5e7",
+    "natural_key": "view:unread_material",
+    "name": "Material the hub did not read",
+    "presentation": "table",
+    "scope": "anchor",
+    "parameters": [
+      {
+        "name": "application",
+        "type": "anchor",
+        "optional": false
+      }
+    ]
+  },
+  "columns": [
+    "graph",
+    "kind",
+    "reason",
+    "extension",
+    "gap_nodes",
+    "gap_links",
+    "examples",
+    "coverage",
+    "perimeter_covers",
+    "perimeter_excludes"
+  ],
+  "rows": [
+    [
+      "technical/ofbiz",
+      "unresolved_reference",
+      "unresolved_target",
+      null,
+      16112,
+      47853,
+      ["\" \".equals", "\"\".equals", "\"**\".equals", "\"-crypt\".equals", "\"-digest\".equals"],
+      "complete",
+      "Every file of repository:ofbiz that CodeGraph 1.6.2 discovers (2670 files), except the 59 files under src/test",
+      [".git", ".codegraph", "src/test"]
+    ],
+    [
+      "technical/ofbiz",
+      "unresolved_reference",
+      "external_dependency",
+      null,
+      12109,
+      73874,
+      ["\" File = \".concat", "\"\".equalsIgnoreCase", "\"%\".concat", "\"%\".concat().concat", "\"/\".concat"],
+      "complete",
+      "Every file of repository:ofbiz that CodeGraph 1.6.2 discovers (2670 files), except the 59 files under src/test",
+      [".git", ".codegraph", "src/test"]
+    ],
+    [
+      "web_ui/ofbiz-framework",
+      "unresolved_reference",
+      "unresolved_target",
+      null,
+      118,
+      163,
+      [
+        "${formName}@${formLocation}",
+        "${menuName}@${menuLocation}",
+        "${portalPortlet.editFormName}@${portalPortlet.editFormLocation}",
+        "${screenName}@${screenLocation}",
+        "AjaxGlobalDecorator@${groovy:commonScreenLocations.AjaxGlobalDecorator?commonScreenLocations.AjaxGlobalDecorator:commonDecoratorLocation}"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components base, catalina, common, datafile, entity, entityext, minilang, security, service, testtools, webapp, webtools, widget of repository:ofbiz (web applications: webtools), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (11 service actions, 45 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-order",
+      "unresolved_reference",
+      "unresolved_target",
+      null,
+      70,
+      101,
+      [
+        "service:getProjectTask",
+        "${templateName}@${templateLocation}",
+        "CommonAllocationPlanDecorator@${parameters.commonAllocationPlanDecoratorLocation}",
+        "CommonAllocationPlanDecorator@${parameters.commonAllocationPlanDecorator}",
+        "CommonOrderReturnDecorator@${parameters.orderReturnDecoratorLocation}"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components order of repository:ofbiz (web applications: order), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (23 service actions, 110 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-accounting",
+      "unresolved_reference",
+      "unresolved_target",
+      null,
+      61,
+      211,
+      [
+        "${templateName}@${templateLocation}",
+        "CommonAgreementDecorator@${parameters.agreementDecoratorLocation}",
+        "CommonBillingAccountDecorator@${parameters.billingAccountDecoratorLocation}",
+        "CommonBudgetDecorator@${parameters.budgetDecoratorLocation}",
+        "CommonFinAccountDecorator@${parameters.finAccountDecoratorLocation}"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components accounting of repository:ofbiz (web applications: accounting, ar, ap), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (95 service actions, 93 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-product",
+      "unresolved_reference",
+      "unresolved_target",
+      null,
+      58,
+      125,
+      [
+        "CommonProductDecorator@${parameters.productDecoratorLocation}",
+        "CommonShipmentDecorator@${parameters.commonShipmentDecoratorLocation}",
+        "CommonShipmentMainDecorator@${parameters.commonShipmentDecoratorLocation}",
+        "CommonSubscriptionDecorator@${parameters.subscriptionDecoratorLocation}",
+        "CommonSubscriptionResourceDecorator@${parameters.subscriptionResourceDecoratorLocation}"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components product of repository:ofbiz (web applications: catalog, facility), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (40 service actions, 93 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-workeffort",
+      "unresolved_reference",
+      "unresolved_target",
+      null,
+      52,
+      67,
+      [
+        "component:///workeffort/src/main/groovy/org/apache/ofbiz/workeffort/ical/IsCalOwner.groovy",
+        "component://commonext/widget/CommonScreens.xml#ApplicationDecorator",
+        "component://content/widget/content/ContentScreens.xml#LookupContent",
+        "component://workeffort/widget/WorkEffortForms.xml#DisplayWorkEffortFixedAssetAssigns",
+        "component://workeffort/widget/WorkEffortMenus.xml#FoundWorkEffortInLineBar"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components workeffort of repository:ofbiz (web applications: workeffort), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (10 service actions, 11 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-party",
+      "unresolved_reference",
+      "unresolved_target",
+      null,
+      48,
+      77,
+      [
+        "component://projectmgr/src/main/groovy/org/apache/ofbiz/projectmgr/GetLastRequestAssignment.groovy",
+        "Common${my}CommunicationEventDecorator@${parameters.communicationEventDecoratorLocation}",
+        "CommonCommunicationEventDecorator@${parameters.communicationEventDecoratorLocation}",
+        "component://commonext/widget/CommonScreens.xml#ApplicationDecorator",
+        "component://content/widget/content/ContentScreens.xml#LookupContent"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components party of repository:ofbiz (web applications: party), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (23 service actions, 57 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-order",
+      "unresolved_reference",
+      "external_dependency",
+      null,
+      42,
+      83,
+      [
+        "component://common-theme/template/includes/SetDependentDropdownValuesJs.ftl",
+        "component://common-theme/template/includes/SetMultipleSelectJs.ftl",
+        "component://common-theme/template/includes/SetMultipleSelectJsList.ftl",
+        "/accounting/control/AuthorizeTransaction",
+        "/accounting/control/CaptureTransaction"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components order of repository:ofbiz (web applications: order), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (23 service actions, 110 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-content",
+      "unresolved_reference",
+      "unresolved_target",
+      null,
+      38,
+      59,
+      [
+        "commonForumDecorator@${parameters.forumDecoratorLocation}",
+        "component://commonext/widget/CommonScreens.xml#ApplicationDecorator",
+        "component://content/template/website/WebSiteCMSEditor.ftl",
+        "component://content/widget/forum/ForumMenus.xml#${tabBar}",
+        "${formAction}"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components content of repository:ofbiz (web applications: content), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (21 service actions, 32 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-party",
+      "unresolved_reference",
+      "external_dependency",
+      null,
+      27,
+      39,
+      [
+        "component://common-theme/template/includes/GoogleGeoLocation.ftl",
+        "component://common-theme/template/includes/SetDependentDropdownValuesJs.ftl",
+        "component://common-theme/template/includes/SetMultipleSelectJs.ftl",
+        "/accounting/control/EditFinAccount",
+        "/accounting/control/FindBillingAccount"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components party of repository:ofbiz (web applications: party), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (23 service actions, 57 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-marketing",
+      "unresolved_reference",
+      "unresolved_target",
+      null,
+      26,
+      37,
+      [
+        "applications/marketing/widget/ContactListScreens.xml#${screenName}",
+        "component://commonext/widget/CommonScreens.xml#ApplicationDecorator",
+        "component://marketing/widget/CommonScreens.xml#CommonAccountDecorator",
+        "component://marketing/widget/MarketingMenus.xml#AccountFindTabBar",
+        "component://marketing/widget/MarketingMenus.xml#AccountSubTabBar"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components marketing of repository:ofbiz (web applications: marketing, SalesForceAutomation), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (41 service actions, 20 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "transaction_engine/ofbiz-product",
+      "unresolved_reference",
+      "unsupported_format",
+      null,
+      24,
+      195,
+      [
+        "applications/product/src/main/groovy/org/apache/ofbiz/product/facility/facility/FacilityGeoServices.groovy",
+        "applications/product/src/main/groovy/org/apache/ofbiz/product/facility/storage/StorageServices.groovy",
+        "applications/product/src/main/groovy/org/apache/ofbiz/product/product/catalog/CatalogServices.groovy",
+        "applications/product/src/main/groovy/org/apache/ofbiz/product/product/category/CategoryContentServicesScript.groovy",
+        "applications/product/src/main/groovy/org/apache/ofbiz/product/product/category/CategoryServicesScript.groovy"
+      ],
+      "complete",
+      "The service-resource type model and eca files of the component(s) product of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+      [
+        "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+        "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+        "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+        "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+        "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+        "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+        "ECA conditions are kept as text; condition-service targets are not followed",
+        "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-product",
+      "unresolved_reference",
+      "external_dependency",
+      null,
+      24,
+      64,
+      [
+        "component://common-theme/template/includes/SetDependentDropdownValuesJs.ftl",
+        "component://common-theme/template/includes/SetMultipleSelectJsList.ftl",
+        "/accounting/control/EditAgreement",
+        "/accounting/control/EditAgreementItemFacility",
+        "/accounting/control/EditAgreementItemProduct"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components product of repository:ofbiz (web applications: catalog, facility), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (40 service actions, 93 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "transaction_engine/ofbiz-accounting",
+      "unresolved_reference",
+      "unsupported_format",
+      null,
+      12,
+      86,
+      [
+        "applications/accounting/src/main/groovy/org/apache/ofbiz/accounting/admin/AcctgAdminServices.groovy",
+        "applications/accounting/src/main/groovy/org/apache/ofbiz/accounting/agreement/AgreementServicesScript.groovy",
+        "applications/accounting/src/main/groovy/org/apache/ofbiz/accounting/budget/BudgetServices.groovy",
+        "applications/accounting/src/main/groovy/org/apache/ofbiz/accounting/fixedasset/FixedAssetServices.groovy",
+        "applications/accounting/src/main/groovy/org/apache/ofbiz/accounting/invoice/InvoiceServicesScript.groovy"
+      ],
+      "complete",
+      "The service-resource type model and eca files of the component(s) accounting of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+      [
+        "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+        "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+        "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+        "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+        "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+        "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+        "ECA conditions are kept as text; condition-service targets are not followed",
+        "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-humanres",
+      "unresolved_reference",
+      "unresolved_target",
+      null,
+      12,
+      12,
+      [
+        "component:///workeffort/src/main/groovy/org/apache/ofbiz/workeffort/ical/IsCalOwner.groovy",
+        "component://commonext/widget/CommonScreens.xml#ApplicationDecorator",
+        "component://workeffort/template/calendar/Day.ftl",
+        "component://workeffort/template/calendar/Month.ftl",
+        "component://workeffort/template/calendar/Upcoming.ftl"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components humanres of repository:ofbiz (web applications: humanres), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (43 service actions, 9 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "transaction_engine/ofbiz-order",
+      "unresolved_reference",
+      "unsupported_format",
+      null,
+      10,
+      68,
+      [
+        "applications/order/src/main/groovy/org/apache/ofbiz/order/OrderBlacklistServices.groovy",
+        "applications/order/src/main/groovy/org/apache/ofbiz/order/communications/CommunicationServices.groovy",
+        "applications/order/src/main/groovy/org/apache/ofbiz/order/order/CheckoutServices.groovy",
+        "applications/order/src/main/groovy/org/apache/ofbiz/order/order/OrderDeliveryServices.groovy",
+        "applications/order/src/main/groovy/org/apache/ofbiz/order/order/OrderRequirementServicesScript.groovy"
+      ],
+      "complete",
+      "The service-resource type model and eca files of the component(s) order of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+      [
+        "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+        "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+        "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+        "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+        "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+        "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+        "ECA conditions are kept as text; condition-service targets are not followed",
+        "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-accounting",
+      "unresolved_reference",
+      "external_dependency",
+      null,
+      10,
+      49,
+      [
+        "component://common-theme/template/includes/SetMultipleSelectJs.ftl",
+        "component://common-theme/template/includes/SetMultipleSelectJsList.ftl",
+        "/catalog/control/EditProduct",
+        "/facility/control/EditShipment",
+        "/ordermgr/control/orderview"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components accounting of repository:ofbiz (web applications: accounting, ar, ap), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (95 service actions, 93 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-manufacturing",
+      "unresolved_reference",
+      "external_dependency",
+      null,
+      8,
+      11,
+      [
+        "component://common-theme/template/includes/SetMultipleSelectJs.ftl",
+        "component://common-theme/template/includes/SetMultipleSelectJsList.ftl",
+        "/catalog/control/EditProduct",
+        "/catalog/control/EditProductCosts",
+        "/catalog/control/ViewProductManufacturing"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components manufacturing of repository:ofbiz (web applications: manufacturing), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (5 service actions, 32 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "transaction_engine/ofbiz-party",
+      "unresolved_reference",
+      "unsupported_format",
+      null,
+      7,
+      69,
+      [
+        "applications/party/src/main/groovy/org/apache/ofbiz/party/communication/CommunicationEventServicesScript.groovy",
+        "applications/party/src/main/groovy/org/apache/ofbiz/party/contact/ContactMechServicesScript.groovy",
+        "applications/party/src/main/groovy/org/apache/ofbiz/party/party/LookupServices.groovy",
+        "applications/party/src/main/groovy/org/apache/ofbiz/party/party/PartyInvitationServices.groovy",
+        "applications/party/src/main/groovy/org/apache/ofbiz/party/party/PartyPermissionServices.groovy"
+      ],
+      "complete",
+      "The service-resource type model and eca files of the component(s) party of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+      [
+        "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+        "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+        "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+        "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+        "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+        "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+        "ECA conditions are kept as text; condition-service targets are not followed",
+        "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+      ]
+    ],
+    [
+      "data_access/ofbiz",
+      "unresolved_object",
+      "unresolved_target",
+      null,
+      7,
+      10,
+      ["OdbcPackageIn", "OdbcPackageOut", "OdbcShipmentOut", "PosTerminalState", "ProductAndAssocTo"],
+      "partial",
+      "The Java and Groovy files of repository:ofbiz outside src/test: the entity accesses that name an entity by a string literal (EntityQuery.use(delegator).from, the script's from and select().from, delegator.find*, makeValue, makeValidValue, create, storeByCondition, remove*), each one link from the technical method (Java) or file (Groovy) that holds it to the table or view of the entity in database/ofbiz, with the usage read or write; the <entity-one> and <entity-condition> actions of the widget files and the entity-auto services and auto-attributes of the service definitions, where technical/ofbiz holds a node for the XML file; sources resolved in technical/ofbiz",
+      [
+        "accesses whose entity is not a string literal (a variable, a concatenation) and calls that take a value (store, storeAll, createOrStore, removeValue, getRelated, getRelatedOne): the entity is not named; counted by form in the log",
+        "widget actions and service definitions when the technical graph has no node for the XML file: counted as not written",
+        "the SQL of the entity engine and relations followed from a value (getRelated); entities of other repositories (plugins)",
+        "src/test sources"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-accounting",
+      "unresolved_reference",
+      "unsupported_format",
+      null,
+      7,
+      9,
+      [
+        "service:acctgPrefPermissionCheck",
+        "service:basicGeneralLedgerPermissionCheck",
+        "service:getFinAccountTransListAndTotals",
+        "service:getGlAccountFromAccountType",
+        "service:getGlAcctgAndAmountPercentage"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components accounting of repository:ofbiz (web applications: accounting, ar, ap), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (95 service actions, 93 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-workeffort",
+      "unresolved_reference",
+      "external_dependency",
+      null,
+      7,
+      9,
+      [
+        "/accounting/control/viewInvoice",
+        "/manufacturing/control/ShowProductionRun",
+        "/ordermgr/control/EditQuote",
+        "/ordermgr/control/ViewRequest",
+        "/ordermgr/control/orderview"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components workeffort of repository:ofbiz (web applications: workeffort), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (10 service actions, 11 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "transaction_engine/ofbiz-framework",
+      "unresolved_reference",
+      "unsupported_format",
+      null,
+      6,
+      35,
+      [
+        "framework/common/src/main/groovy/org/apache/ofbiz/common/CommonServicesScript.groovy",
+        "framework/common/src/main/groovy/org/apache/ofbiz/common/PortalPageServices.groovy",
+        "framework/common/src/main/groovy/org/apache/ofbiz/common/SetTimeZoneFromBrowser.groovy",
+        "framework/common/src/main/groovy/org/apache/ofbiz/common/email/EmailServicesScript.groovy",
+        "framework/common/src/main/groovy/org/apache/ofbiz/common/permission/CommonPermissionServices.groovy"
+      ],
+      "complete",
+      "The service-resource type model and eca files of the component(s) base, catalina, common, datafile, entity, entityext, minilang, security, service, testtools, webapp, webtools, widget of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+      [
+        "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+        "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+        "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+        "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+        "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+        "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+        "ECA conditions are kept as text; condition-service targets are not followed",
+        "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-product",
+      "unresolved_reference",
+      "unsupported_format",
+      null,
+      6,
+      8,
+      [
+        "service:findOrdersToPickMove",
+        "service:findProductInventorylocations",
+        "service:findStockMovesNeeded",
+        "service:findStockMovesRecommended",
+        "service:getPickAndPackReportInfo"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components product of repository:ofbiz (web applications: catalog, facility), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (40 service actions, 93 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-framework",
+      "unresolved_reference",
+      "external_dependency",
+      null,
+      6,
+      6,
+      [
+        "component://common-theme/template/includes/CommonMacros.ftl",
+        "component://common-theme/template/includes/GoogleGeoLocation.ftl",
+        "component://common-theme/template/includes/ServerHour24HourFormatJs.ftl",
+        "component://common-theme/template/includes/SetMultipleSelectJs.ftl",
+        "component://common-theme/template/portal/ListPortalPortlets.ftl"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components base, catalina, common, datafile, entity, entityext, minilang, security, service, testtools, webapp, webtools, widget of repository:ofbiz (web applications: webtools), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (11 service actions, 45 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-manufacturing",
+      "unresolved_reference",
+      "unresolved_target",
+      null,
+      5,
+      15,
+      [
+        "CommonJobshopDecorator@${parameters.commonJobshopDecorator}",
+        "component://commonext/widget/CommonScreens.xml#ApplicationDecorator",
+        "component://manufacturing/widget/manufacturing/JobshopScreens.xml#AssocProdRunParty",
+        "component://manufacturing/widget/manufacturing/ProductionRunForms.xml#${formName}",
+        "UpdateCalendarWeek"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components manufacturing of repository:ofbiz (web applications: manufacturing), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (5 service actions, 32 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "web_ui/ofbiz-marketing",
+      "unresolved_reference",
+      "external_dependency",
+      null,
+      5,
+      5,
+      [
+        "component://common-theme/template/includes/SetDependentDropdownValuesJs.ftl",
+        "/partymgr/control/NewDraftCommunicationEvent",
+        "/partymgr/control/viewprofile",
+        "/partymgr/control/visitdetail",
+        "/workeffort/control/WorkEffortSummary"
+      ],
+      "partial",
+      "The controller request maps of the web applications of the components marketing of repository:ofbiz (web applications: marketing, SalesForceAutomation), with the controllers they include; the screens, forms, grids and menus of the widget files of those components, the FreeMarker templates they show and what these name: includes, decorators, forms, links, lookups, the services and scripts of their actions (41 service actions, 20 scripts); services resolved through the service definitions of every component and technical/ofbiz",
+      [
+        "conditions of screens, sections, menus and menu items, and the field definitions of forms (display, drop-down, lookups' fields)",
+        "entity actions of widgets (entity-one, entity-condition, entity-and: the entity accesses are in data_access)",
+        "views of the types screenfop, screencsv, screenxml, screenxls and screentext (documents, not pages), include-portal-page, include-tree and html-template-decorator",
+        "forms that extend another form (extends, extends-resource) and the fields they inherit",
+        "targets and locations built at run time (declared as gaps), except a location named by a context parameter of web.xml (parameters.mainDecoratorLocation)",
+        "services of an engine without code to link (entity-auto, group, interface, simple, soap, http, jms, rmi...: declared as gaps)",
+        "the themes (themes/), the plugins, and the web applications of components other than the selected ones: their requests are gaps external_dependency; their widgets and FreeMarker templates are linked to the graph web_ui/<application> of the application that reads them when the hub holds that graph and the node, else gaps unresolved_target naming the graph",
+        "the handlers, filters, security and the preprocessors of the controllers, and the Java classes that CodeGraph did not index"
+      ]
+    ],
+    [
+      "transaction_engine/ofbiz-content",
+      "unresolved_reference",
+      "unsupported_format",
+      null,
+      4,
+      37,
+      [
+        "applications/content/src/main/groovy/org/apache/ofbiz/content/BlogServices.groovy",
+        "applications/content/src/main/groovy/org/apache/ofbiz/content/content/ContentServicesScript.groovy",
+        "applications/content/src/main/groovy/org/apache/ofbiz/content/data/DataServicesScript.groovy",
+        "applications/content/src/main/groovy/org/apache/ofbiz/content/permission/ContentPermissionServices.groovy"
+      ],
+      "complete",
+      "The service-resource type model and eca files of the component(s) content of repository:ofbiz (service definitions, with their implements, permission-service and required-permissions), and the ECA rules of every component of the repository that trigger one of these services; Java classes resolved in technical/ofbiz",
+      [
+        "service-resource type group and mca (service groups and mail condition actions), entity ECAs and entity-resource files",
+        "the bodies of the services: Java, Groovy and minilang code is linked or counted, not read; a service another service calls from code is not a link",
+        "Groovy scripts: the technical graph holds them as files and the ontology links classes, so a service run by a script is a declared gap (unsupported_format) whose script path is the attribute script_file of the service and of its link; a Groovy class is linked",
+        "engines other than java and groovy (entity-auto, group, simple, interface, http, soap, jms...) have no code link: counted by engine",
+        "the parameters of a service (attribute, override) and its auto-attributes beyond their entity name",
+        "the steps of an engine=group service: its invoked services are an attribute, not next_step links",
+        "ECA conditions are kept as text; condition-service targets are not followed",
+        "the rules of an ECA whose trigger service is defined in another component: they belong to the graph of that component"
+      ]
+    ],
+    [
+      "technical/ofbiz",
+      "unresolved_reference",
+      "missing_source",
+      null,
+      3,
+      8,
+      [
+        "excluded:framework/base/src/test/java/org/apache/ofbiz/base/conversion/MiscTests.java",
+        "excluded:framework/base/src/test/java/org/apache/ofbiz/base/util/collections/GenericMapTest.java",
+        "excluded:framework/entity/src/test/java/org/apache/ofbiz/entity/EntityConditionVisitorTests.java"
+      ],
+      "complete",
+      "Every file of repository:ofbiz that CodeGraph 1.6.2 discovers (2670 files), except the 59 files under src/test",
+      [".git", ".codegraph", "src/test"]
+    ]
+  ],
+  "truncated": false,
+  "next_cursor": null,
+  "elapsed_ms": 603,
+  "applying_graphs": []
+}
